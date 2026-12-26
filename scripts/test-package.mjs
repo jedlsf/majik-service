@@ -143,16 +143,11 @@ try {
     }
   }
 
-  const extractionRoot = path.join(temporaryRoot, "extracted");
   const consumerRoot = path.join(temporaryRoot, "consumer");
-  mkdirSync(extractionRoot, { recursive: true });
+  const consumerNodeModules = path.join(consumerRoot, "node_modules");
   mkdirSync(consumerRoot, { recursive: true });
 
   const tarballPath = path.join(temporaryRoot, packResult.filename);
-  run("tar", ["-xzf", tarballPath, "-C", extractionRoot]);
-
-  const extractedPackage = path.join(extractionRoot, "package");
-  const consumerNodeModules = path.join(consumerRoot, "node_modules");
 
   // Make the package's installed runtime dependencies available to the
   // isolated consumer without resolving the source checkout as the package.
@@ -180,17 +175,16 @@ try {
     }
   }
 
-  const scopedModules = path.join(
-    consumerNodeModules,
-    "@thezelijah"
-  );
+  const scopedModules = path.join(consumerNodeModules, "@thezelijah");
   const consumerPackage = path.join(scopedModules, "majik-service");
-  mkdirSync(scopedModules, { recursive: true });
-  symlinkSync(
-    extractedPackage,
+  mkdirSync(consumerPackage, { recursive: true });
+  run("tar", [
+    "-xzf",
+    tarballPath,
+    "-C",
     consumerPackage,
-    isWindows ? "junction" : "dir"
-  );
+    "--strip-components=1"
+  ]);
 
   const consumerModule = path.join(consumerRoot, "consumer.mjs");
   writeFileSync(

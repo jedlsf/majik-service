@@ -80,7 +80,7 @@ function readOwnDataProperty(
 
 function snapshotServiceInit<
   TType extends string,
-  TId extends string,
+  TId extends ServiceId,
   TAttributes extends ServiceAttributes,
   TCapability extends MajikSKUCapability
 >(
