@@ -399,6 +399,48 @@ describe("MajikService pricing boundary behavior", () => {
     expect(exactBoundary.lines[0]?.billableQuantity).toBeCloseTo(0.3);
     expect(roundedUp.lines[0]?.billableQuantity).toBeCloseTo(0.4);
     expect(() => quoteServicePricing(pricing, { quantities: { duration: 0.6 } })).toThrow(/maximum billable/i);
+
+    const floorPricing = normalizeServicePricing({
+      currency: "PHP",
+      components: [{
+        id: "duration",
+        name: "Duration",
+        kind: "time",
+        unitPrice: money(10),
+        unit: "hour",
+        increment: 0.1,
+        rounding: "floor"
+      }]
+    });
+    const nearestPricing = normalizeServicePricing({
+      currency: "PHP",
+      components: [{
+        id: "duration",
+        name: "Duration",
+        kind: "time",
+        unitPrice: money(10),
+        unit: "hour",
+        increment: 0.1,
+        rounding: "nearest"
+      }]
+    });
+    const minimumPricing = normalizeServicePricing({
+      currency: "PHP",
+      components: [{
+        id: "duration",
+        name: "Duration",
+        kind: "time",
+        unitPrice: money(10),
+        unit: "hour",
+        increment: 0.5,
+        rounding: "floor",
+        minimumBillableUnits: 1
+      }]
+    });
+
+    expect(quoteServicePricing(floorPricing, { quantities: { duration: 0.31 } }).lines[0]?.billableQuantity).toBeCloseTo(0.3);
+    expect(quoteServicePricing(nearestPricing, { quantities: { duration: 0.15 } }).lines[0]?.billableQuantity).toBeCloseTo(0.2);
+    expect(quoteServicePricing(minimumPricing, { quantities: { duration: 0.1 } }).lines[0]?.billableQuantity).toBe(1);
   });
 
   it("rejects explicit null values for quote collections instead of treating them as omitted", () => {
