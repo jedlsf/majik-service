@@ -566,8 +566,8 @@ export class MajikService<
   }
 
   /**
-   * Create a standalone booking tied to this service. When availability is
-   * configured, an explicit occupancy/resource snapshot is mandatory.
+   * Create a standalone booking tied to this service. When availability or
+   * capacity is configured, an explicit occupancy/resource snapshot is mandatory.
    */
   createBooking(input: CreateServiceBookingInput): ServiceBooking {
     this.assertValid();
