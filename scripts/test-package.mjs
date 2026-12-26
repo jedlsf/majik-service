@@ -69,12 +69,25 @@ try {
     { shell: isWindows }
   );
   const parsedPackOutput = JSON.parse(packOutput);
+
+  // npm 11 emits an array, while npm 12 emits an object keyed by package
+  // name. Normalize both formats before validating the single-package pack.
+  const packResults = Array.isArray(parsedPackOutput)
+    ? parsedPackOutput
+    : parsedPackOutput !== null && typeof parsedPackOutput === "object"
+      ? Object.values(parsedPackOutput)
+      : [];
+
   assert.ok(
-    Array.isArray(parsedPackOutput) && parsedPackOutput.length === 1,
-    "npm pack did not return exactly one package result."
+    packResults.length === 1,
+    "npm pack did not return exactly one package result. Received " +
+      packResults.length +
+      " result(s) from a " +
+      (Array.isArray(parsedPackOutput) ? "array" : typeof parsedPackOutput) +
+      " JSON response."
   );
 
-  const packResult = parsedPackOutput[0];
+  const packResult = packResults[0];
   assert.ok(
     packResult !== null &&
       typeof packResult === "object" &&
