@@ -218,7 +218,7 @@ try {
       'assert.equal(typeof root.normalizeServicePricing, "function");',
       'assert.equal(typeof root.quoteServicePricing, "function");',
       "",
-      "const service = root.createService({
+      "const service = root.createService({",
       '  id: root.assertServiceId("package-tarball-smoke"),',
       '  name: "Package Tarball Smoke Test",',
       '  category: "Package Verification",',
