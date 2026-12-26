@@ -239,7 +239,7 @@ export function quoteServicePricing(
   const quantitiesRecord = record(
     quantitiesValue,
     "quantities",
-    Object.keys(quantitiesValue),
+    Object.keys(quantitiesValue ?? {}),
     []
   ) as Readonly<Record<string, number>>;
   const expectedQuantityIds = new Set(
