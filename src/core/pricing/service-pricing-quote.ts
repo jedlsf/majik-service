@@ -143,24 +143,27 @@ function getExtension(
   key: string
 ): ServicePricingExtension | undefined {
   if (registry === undefined) return undefined;
-  const mapLike = registry as ReadonlyMap<string, ServicePricingExtension>;
-  if (typeof mapLike.get === "function") {
-    return mapLike.get.call(registry, key);
-  }
   let plain = false;
   try {
     plain = isPlainRecord(registry);
   } catch {
     fail("pricing extensions", "cannot be inspected safely.");
   }
-  if (!plain) fail("pricing extensions", "must be a plain record or ReadonlyMap.");
-  const recordValue = registry as Readonly<Record<string, ServicePricingExtension>>;
-  const descriptor = Object.getOwnPropertyDescriptor(recordValue, key);
-  if (descriptor === undefined) return undefined;
-  if (!descriptor.enumerable || !("value" in descriptor) || typeof descriptor.value !== "function") {
-    fail("pricing extensions." + key, "must be an own enumerable data property containing a function.");
+  if (plain) {
+    const recordValue = registry as Readonly<Record<string, ServicePricingExtension>>;
+    const descriptor = Object.getOwnPropertyDescriptor(recordValue, key);
+    if (descriptor === undefined) return undefined;
+    if (!descriptor.enumerable || !("value" in descriptor) || typeof descriptor.value !== "function") {
+      fail("pricing extensions." + key, "must be an own enumerable data property containing a function.");
+    }
+    return descriptor.value as ServicePricingExtension;
   }
-  return descriptor.value as ServicePricingExtension;
+
+  const mapLike = registry as ReadonlyMap<string, ServicePricingExtension>;
+  if (typeof mapLike.get !== "function") {
+    fail("pricing extensions", "must be a plain record or ReadonlyMap.");
+  }
+  return mapLike.get.call(registry, key);
 }
 
 function roundTimeUnits(value: number, mode: "ceil" | "floor" | "nearest"): number {
