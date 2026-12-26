@@ -1,4 +1,6 @@
-export * from "./majik-service";
-export * from "./utils";
-export * from "./enums";
-export * from "./types";
+/**
+ * Package-root public facade.
+ *
+ * The supported public API is assembled by the focused MajikService facade.
+ */
+export * from "./majik-service.js";

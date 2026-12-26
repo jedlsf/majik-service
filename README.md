@@ -1,10 +1,12 @@
 # MajikService
 
-**MajikService 2.0 is in design.** This document describes the proposed 2.0 architecture; it is not a statement that the new API is already implemented or published.
+**MajikService 2.0 is under active implementation.** The architecture and implementation plan are approved. The Phase 0 branch establishes the new package foundation and retires the 1.x source, while the usable service-domain API is introduced in Phase 1.
 
-MajikService is planned as a service-centric TypeScript domain SDK for service management, composable pricing, costing, availability, bookings, usage quotas, rentals, capacity planning and financial modelling.
+MajikService is a service-centric TypeScript domain SDK for service management, composable pricing, costing, availability, bookings, usage quotas, rentals, capacity planning and financial modelling.
 
 It is designed to extend [MajikSKU](https://github.com/jedlsf/majik-sku) and use [MajikMoney](https://github.com/jedlsf/majik-money) for all monetary values and calculations.
+
+> **Implementation status:** The Phase 0 scaffold is not a release-ready SDK. Its root, focused and utility entry points intentionally expose no service-domain API yet. Do not publish or deploy this intermediate state. The existing published 1.x release remains separate from this breaking 2.0 rewrite.
 
 ## Planned architecture
 
@@ -55,11 +57,14 @@ const service = createService({
 ## Design and implementation status
 
 - [x] Initial repository inspection and architecture direction.
-- [x] Hybrid service/booking/rental model selected for design.
-- [ ] Architecture design review.
-- [ ] Implementation plan approval.
-- [ ] 2.0.0 foundation and domain implementation.
-- [ ] Security, package and release verification.
+- [x] Hybrid service/booking/rental model selected and approved.
+- [x] Architecture design reviewed and approved.
+- [x] Phase 0 implementation plan approved.
+- [x] Phase 0 package/source scaffold opened for review.
+- [ ] Regenerate the npm lockfile and complete Phase 0 verification.
+- [ ] Implement the MajikSKU-backed service foundation.
+- [ ] Implement pricing, costing, availability, booking, usage and rental domains.
+- [ ] Complete security, package and release verification.
 
 See [MASTERPLAN.md](./MASTERPLAN.md), [ROADMAP.md](./ROADMAP.md), [Architecture](./docs/ARCHITECTURE.md), [API Reference](./docs/API_REFERENCE.md) and [Protocol](./docs/PROTOCOL.md).
 
@@ -69,4 +74,4 @@ The intended 2.0.0 release is a breaking rewrite. The current 1.x API and JSON r
 
 ## License
 
-The current repository license is ISC. This design does not propose a license change.
+ISC.
