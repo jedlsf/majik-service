@@ -107,6 +107,10 @@ majik-service/
 │           │   └── service-pricing.test.ts
 │           ├── costing/
 │           │   └── service-costing.test.ts
+│           ├── availability/
+│           │   └── service-availability.test.ts
+│           ├── capacity/
+│           │   └── service-capacity.test.ts
 │           ├── service-data.test.ts
 │           └── service-factory.test.ts
 ├── .gitignore
