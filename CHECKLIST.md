@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Do not mark an item complete until its implementation and verification exist on the branch.
 
-> The Phase 0 scaffold and regenerated npm lockfile are merged. Confirm Phase 0 with `npm ci` and `npm run check`. The Phase 1 service-foundation implementation is under review; do not mark its items complete until its runtime tests and strict typecheck pass.
+> Phase 0 and Phase 1 are merged. Phase 2 pricing implementation is present on the current PR branch, but pricing checklist items remain unchecked until the full `npm run check` has been run successfully on this branch.
 
 ## Architecture and boundaries
 

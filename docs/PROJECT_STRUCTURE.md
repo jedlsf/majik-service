@@ -1,6 +1,6 @@
 # MajikService 2.0 — Project Structure
 
-This document is the canonical overview of the repository layout. The complete `src/core` domain tree is created in Phase 1; only the service foundation, shared contracts and helpers are implemented at this stage.
+This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phase 2 implements the pricing domain; later operational and financial domains remain structural placeholders until their roadmap phases.
 
 ## Repository tree
 
@@ -17,8 +17,10 @@ majik-service/
 │   └── superpowers/
 │       ├── plans/
 │       │   ├── 2026-12-26-majik-service-phase-1-service-foundation.md
+│       │   ├── 2026-12-26-majik-service-phase-2-pricing.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
+│           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -35,10 +37,11 @@ majik-service/
 │   │   │   └── index.ts              # Phase 4 scaffold
 │   │   ├── constants/
 │   │   │   ├── index.ts
-│   │   │   └── service.ts
+│   │   │   └── service.ts             # Service and pricing limits
 │   │   ├── contracts/
 │   │   │   ├── index.ts
-│   │   │   └── service-domain.ts
+│   │   │   ├── service-domain.ts
+│   │   │   └── service-pricing.ts
 │   │   ├── costing/
 │   │   │   └── index.ts              # Phase 3 scaffold
 │   │   ├── factory/
@@ -49,7 +52,9 @@ majik-service/
 │   │   ├── planning/
 │   │   │   └── index.ts              # Phase 8 scaffold
 │   │   ├── pricing/
-│   │   │   └── index.ts              # Phase 2 scaffold
+│   │   │   ├── index.ts
+│   │   │   ├── service-pricing.ts
+│   │   │   └── service-pricing-quote.ts
 │   │   ├── protocol/
 │   │   │   └── index.ts              # Phase 10 scaffold
 │   │   ├── rental/
@@ -64,7 +69,8 @@ majik-service/
 │   │   │   └── index.ts              # Phase 6 scaffold
 │   │   ├── utils/
 │   │   │   ├── index.ts
-│   │   │   └── service-data.ts
+│   │   │   ├── service-data.ts
+│   │   │   └── service-money-data.ts
 │   │   ├── validation/
 │   │   │   ├── index.ts
 │   │   │   └── service-validation.ts
@@ -74,6 +80,7 @@ majik-service/
 │   └── majik-service.ts
 ├── tests/
 │   ├── types/
+│   │   ├── majik-service-pricing.types.ts
 │   │   └── majik-service.types.ts
 │   └── unit/
 │       └── core/
@@ -81,6 +88,8 @@ majik-service/
 │           ├── majik-service.test.ts
 │           ├── package-exports.test.ts
 │           ├── package-foundation.test.ts
+│           ├── pricing/
+│           │   └── service-pricing.test.ts
 │           ├── service-data.test.ts
 │           └── service-factory.test.ts
 ├── .gitignore
@@ -99,27 +108,30 @@ majik-service/
 └── vitest.config.ts
 ```
 
-## What is implemented in Phase 1
+## Implemented domains
 
 | Area | Current files | State |
 | --- | --- | --- |
-| Service model | `src/core/majik-service.ts` | Implemented |
-| Service contracts | `src/core/contracts/` | Implemented |
-| Types and IDs | `src/core/types/` | Implemented |
-| Constants | `src/core/constants/` | Implemented |
-| Factory | `src/core/factory/` | Implemented |
-| Validation | `src/core/validation/` | Implemented |
-| Safe data utilities | `src/core/utils/` | Implemented |
+| Service model | `src/core/majik-service.ts` | Phase 1 implemented |
+| Service and pricing contracts | `src/core/contracts/` | Phase 1–2 implemented |
+| Types and IDs | `src/core/types/` | Phase 1 implemented |
+| Constants and limits | `src/core/constants/` | Phase 1–2 implemented |
+| Factory | `src/core/factory/` | Phase 1–2 implemented |
+| Pricing normalization | `src/core/pricing/service-pricing.ts` | Phase 2 implemented |
+| Quote calculation | `src/core/pricing/service-pricing-quote.ts` | Phase 2 implemented |
+| Pricing validation | `src/core/validation/service-validation.ts` | Phase 2 implemented |
+| Money-aware data boundary | `src/core/utils/service-money-data.ts` | Phase 2 internal helper |
 | MajikSKU capabilities | `src/core/capabilities/` | Integrated |
-| All later domain directories | `src/core/{pricing,costing,availability,capacity,booking,usage,rental,planning,finance,serialization,protocol}/` | Empty scaffolds |
+| Runtime pricing tests | `tests/unit/core/pricing/` | Phase 2 coverage added |
+| Public type tests | `tests/types/` | Phase 1–2 coverage added |
 
-## Scaffolding policy
+## Future-domain scaffolding
 
-- Every planned domain has a stable directory and an `index.ts` module marker from Phase 1.
-- A future-domain placeholder contains only a phase note and `export {}`; it is not an API and does not imply that the domain is implemented.
-- The curated `src/core/index.ts` exports only the Phase 1 service foundation.
-- A roadmap phase replaces its placeholder with focused contracts, implementation modules, tests and explicit exports.
-- Package exports remain limited to the documented root, focused `majik-service` and `utils` entry points. Internal `src/core/**` paths are not package subpaths.
+- Every planned domain has a stable directory from Phase 1.
+- The pricing placeholder has been replaced by the Phase 2 implementation files.
+- Costing, availability, capacity, booking, usage, rental, planning, finance, serialization and protocol placeholders remain empty phase markers and are not functional APIs.
+- The curated `src/core/index.ts` exports only implemented Phase 1 and Phase 2 APIs.
+- The package still exposes only the root, focused `majik-service` and curated `utils` subpaths; internal `src/core/**` paths are not package imports.
 - Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`.
 
-This layout is an architectural scaffold, not a promise that future domain behavior already exists. See [ROADMAP.md](../ROADMAP.md) for implementation order and [ARCHITECTURE.md](./ARCHITECTURE.md) for module responsibilities.
+This layout distinguishes implemented behavior from planned domain directories. See [ROADMAP.md](../ROADMAP.md) for delivery order and [ARCHITECTURE.md](./ARCHITECTURE.md) for module responsibilities.

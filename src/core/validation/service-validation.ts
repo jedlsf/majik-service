@@ -2,6 +2,7 @@ import { isPlainRecord } from "@thezelijah/majik-sku";
 import { MajikSKUValidationResult } from "@thezelijah/majik-sku/majik-sku";
 import { ServiceStatus, ServiceVisibility } from "../constants/service.js";
 import { cloneServiceData } from "../utils/service-data.js";
+import { normalizeServicePricing } from "../pricing/service-pricing.js";
 
 /** Stable service-domain validation issue codes. */
 export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
@@ -9,7 +10,8 @@ export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
   attributesInvalid: "majik-service.metadata.attributes.invalid",
   settingsInvalid: "majik-service.settings.invalid",
   statusInvalid: "majik-service.settings.status.invalid",
-  visibilityInvalid: "majik-service.settings.visibility.invalid"
+  visibilityInvalid: "majik-service.settings.visibility.invalid",
+  pricingInvalid: "majik-service.pricing.invalid"
 } as const);
 
 /** Union of stable service-domain validation issue codes. */
@@ -83,13 +85,28 @@ export function validateMajikService(
 
   if (!hasOnlySupportedFields(
     metadataValue,
-    new Set(["sku", "category", "type", "description", "photos", "attributes"])
+    new Set(["sku", "category", "type", "description", "photos", "attributes", "pricing"])
   )) {
     issues.push({
       code: MAJIK_SERVICE_VALIDATION_CODES.metadataInvalid,
       field: "metadata",
       message: "must contain only supported own data fields."
     });
+  }
+
+  if (Object.prototype.hasOwnProperty.call(metadataValue, "pricing")) {
+    const pricing = readOwnValue(metadataValue, "pricing");
+    try {
+      normalizeServicePricing(pricing);
+    } catch (error) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.pricingInvalid,
+        field: "metadata.pricing",
+        message: error instanceof Error
+          ? error.message
+          : "must be a valid declarative service price plan."
+      });
+    }
   }
 
   const attributes = readOwnValue(metadataValue, "attributes");

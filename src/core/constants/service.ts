@@ -41,3 +41,19 @@ import { MAJIK_SKU_SECURITY_LIMITS } from "@thezelijah/majik-sku";
 export const MAJIK_SERVICE_LIMITS = Object.freeze({
   capabilities: MAJIK_SKU_SECURITY_LIMITS.capabilityRegistrations
 } as const);
+
+
+/** Bounded declarative pricing limits; values are shared by validation and quoting. */
+export const MAJIK_SERVICE_PRICING_LIMITS = Object.freeze({
+  components: 250,
+  options: 100,
+  adjustments: 100,
+  tiersPerComponent: 250,
+  quoteTaxes: 100,
+  idLength: 128,
+  nameLength: 200,
+  unitLength: 64,
+  extensionKeyLength: 128,
+  maximumQuantity: 1_000_000_000,
+  maximumIncrement: 1_000_000
+} as const);
