@@ -144,7 +144,14 @@ function getExtension(
 ): ServicePricingExtension | undefined {
   if (registry === undefined) return undefined;
   if (registry instanceof Map) return registry.get(key);
-  const recordValue = record(registry, "pricing extensions", Object.keys(registry), []);
+  let plain = false;
+  try {
+    plain = isPlainRecord(registry);
+  } catch {
+    fail("pricing extensions", "cannot be inspected safely.");
+  }
+  if (!plain) fail("pricing extensions", "must be a plain record or ReadonlyMap.");
+  const recordValue = registry as Readonly<Record<string, ServicePricingExtension>>;
   const descriptor = Object.getOwnPropertyDescriptor(recordValue, key);
   if (descriptor === undefined) return undefined;
   if (!descriptor.enumerable || !("value" in descriptor) || typeof descriptor.value !== "function") {
@@ -154,9 +161,11 @@ function getExtension(
 }
 
 function roundTimeUnits(value: number, mode: "ceil" | "floor" | "nearest"): number {
-  if (mode === "ceil") return Math.ceil(value);
-  if (mode === "floor") return Math.floor(value);
-  return Math.round(value);
+  // Reduce binary floating-point noise at exact decimal increment boundaries.
+  const epsilon = Number.EPSILON * Math.max(1, Math.abs(value)) * 4;
+  if (mode === "ceil") return Math.ceil(value - epsilon);
+  if (mode === "floor") return Math.floor(value + epsilon);
+  return Math.floor(value + 0.5 + epsilon);
 }
 
 function quoteTaxes(
@@ -208,7 +217,7 @@ export function quoteServicePricing(
     []
   );
 
-  const quantitiesValue = quoteInput.quantities ?? {};
+  const quantitiesValue = quoteInput.quantities === undefined ? {} : quoteInput.quantities;
   const quantitiesRecord = record(
     quantitiesValue,
     "quantities",
@@ -424,7 +433,7 @@ export function quoteServicePricing(
   }
 
   const modulesById = new Map((pricing.modules ?? []).map((option) => [option.id, option]));
-  const selectedModulesValue = quoteInput.selectedModules ?? [];
+  const selectedModulesValue = quoteInput.selectedModules === undefined ? [] : quoteInput.selectedModules;
   if (!Array.isArray(selectedModulesValue)) fail("selectedModules", "must be an array.");
   const seenModules = new Set<string>();
   for (let index = 0; index < selectedModulesValue.length; index += 1) {
@@ -449,7 +458,7 @@ export function quoteServicePricing(
   }
 
   const addOnsById = new Map((pricing.addOns ?? []).map((option) => [option.id, option]));
-  const addOnSelections = quoteInput.addOns ?? [];
+  const addOnSelections = quoteInput.addOns === undefined ? [] : quoteInput.addOns;
   if (!Array.isArray(addOnSelections)) fail("addOns", "must be an array.");
   const seenAddOns = new Set<string>();
   for (let index = 0; index < addOnSelections.length; index += 1) {
@@ -485,8 +494,9 @@ export function quoteServicePricing(
 
   const serviceSubtotal = sum(pricing.currency, serviceAmounts);
   const adjustments = pricing.adjustments ?? [];
-  const discountLines: ServicePriceQuoteLine[] = [];
-  const surchargeLines: ServicePriceQuoteLine[] = [];
+  const adjustmentLines: ServicePriceQuoteLine[] = [];
+  const discountAmounts: MajikMoney[] = [];
+  const surchargeAmounts: MajikMoney[] = [];
   for (const adjustment of adjustments) {
     const amount = adjustment.kind === "fixed"
       ? adjustment.amount
@@ -499,19 +509,14 @@ export function quoteServicePricing(
       amount,
       direction: adjustment.direction
     };
-    if (adjustment.direction === "discount") discountLines.push(line);
-    else surchargeLines.push(line);
+    adjustmentLines.push(line);
+    if (adjustment.direction === "discount") discountAmounts.push(amount);
+    else surchargeAmounts.push(amount);
   }
-  lines.push(...discountLines, ...surchargeLines);
+  lines.push(...adjustmentLines);
 
-  const discountTotal = sum(
-    pricing.currency,
-    discountLines.map((line) => line.amount)
-  );
-  const surchargeTotal = sum(
-    pricing.currency,
-    surchargeLines.map((line) => line.amount)
-  );
+  const discountTotal = sum(pricing.currency, discountAmounts);
+  const surchargeTotal = sum(pricing.currency, surchargeAmounts);
   if (discountTotal.greaterThan(serviceSubtotal)) {
     throw new RangeError("Total discounts cannot exceed the service subtotal.");
   }
