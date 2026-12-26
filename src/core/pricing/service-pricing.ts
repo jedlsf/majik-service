@@ -3,6 +3,7 @@ import { isPlainRecord } from "@thezelijah/majik-sku";
 import {
   MAJIK_SERVICE_PRICING_LIMITS
 } from "../constants/service.js";
+import type { ServiceAttributeValue } from "../types/service-attributes.js";
 import type {
   ServicePriceAdjustment,
   ServicePriceComponent,
@@ -422,8 +423,8 @@ function normalizeComponent(
         ...base(record),
         kind: "extension",
         extensionKey,
-        configuration: configuration as ServicePriceComponent & never
-      } as ServicePriceComponent;
+        configuration: configuration as Readonly<Record<string, ServiceAttributeValue>>
+      };
     }
     default:
       fail(field + ".kind", "is not a supported service price component kind.");
