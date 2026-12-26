@@ -202,6 +202,12 @@ function assertPositiveNumber(value: unknown, field: string): number {
   return result;
 }
 
+function assertPositiveQuantity(value: unknown, field: string): number {
+  const result = assertNonNegativeNumber(value, field);
+  if (result === 0) fail(field, "must be greater than zero.");
+  return result;
+}
+
 function normalizeComponent(value: unknown, field: string, currency: string): ServiceCostComponent {
   const commonFields = ["id", "name", "kind", "classification", "category"];
   let kind: unknown;
@@ -275,13 +281,13 @@ function normalizeComponent(value: unknown, field: string, currency: string): Se
         rounding: record.rounding as ServiceCostTimeRounding
       };
       if (hasOwn(record, "minimumBillableUnits")) {
-        output.minimumBillableUnits = assertPositiveNumber(
+        output.minimumBillableUnits = assertPositiveQuantity(
           record.minimumBillableUnits,
           field + ".minimumBillableUnits"
         );
       }
       if (hasOwn(record, "maximumBillableUnits")) {
-        output.maximumBillableUnits = assertPositiveNumber(
+        output.maximumBillableUnits = assertPositiveQuantity(
           record.maximumBillableUnits,
           field + ".maximumBillableUnits"
         );
