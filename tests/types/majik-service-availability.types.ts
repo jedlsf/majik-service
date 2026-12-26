@@ -82,16 +82,10 @@ const resource: ServiceResourceRequirement = {
 const invalidAvailability: ServiceAvailability = { weeklyWindows: [] };
 
 // @ts-expect-error Weekdays use ISO 1–7 values and do not accept arbitrary numbers.
-const invalidWeekday: ServiceAvailability = {
-  timeZone: "Asia/Manila",
-  weeklyWindows: [{ id: "bad", weekday: 8, startTime: "09:00", endTime: "10:00" }]
-};
+const invalidWeekday: ServiceAvailability = { timeZone: "Asia/Manila", weeklyWindows: [{ id: "bad", weekday: 8, startTime: "09:00", endTime: "10:00" }] };
 
 // @ts-expect-error Capacity requirements use integer unit counts.
-const invalidResource: ServiceResourceRequirement = {
-  key: "room",
-  unitsPerBooking: 1.5
-};
+const invalidResource: ServiceResourceRequirement = { key: "room", unitsPerBooking: 1.5 };
 
 // @ts-expect-error Occupancy inputs must explicitly provide a snapshot array.
 const invalidCapacityInput: ServiceCapacityEvaluationInput = {
@@ -100,6 +94,8 @@ const invalidCapacityInput: ServiceCapacityEvaluationInput = {
   units: 1
 };
 
+void service;
+void resource;
 void availabilityResult;
 void capacityResult;
 void serviceEvaluation;
