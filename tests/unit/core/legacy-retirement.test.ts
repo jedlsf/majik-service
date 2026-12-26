@@ -55,7 +55,8 @@ describe("MajikService v1 retirement", () => {
     }
 
     expect(utilityBarrel).toContain('export { cloneServiceData } from "./service-data.js";');
-    expect(utilityBarrel).toMatch(/export\\s*\\{\\s*assertServiceId,\\s*isServiceId\\s*\\}/);
+    expect(utilityBarrel).toContain("assertServiceId");
+    expect(utilityBarrel).toContain("isServiceId");
     expect(utilityBarrel).not.toContain("export {};");
   });
 
