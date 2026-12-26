@@ -70,8 +70,9 @@ function readResourceRequirements(value: unknown): readonly ServiceResourceRequi
     throw new RangeError("capacity.resourceRequirements exceeds the configured limit.");
   }
 
+  const entries: readonly unknown[] = value;
   const seen = new Set<string>();
-  return value.map((entry, index) => {
+  return entries.map((entry, index) => {
     const field = "capacity.resourceRequirements[" + index + "]";
     if (!isRecord(entry)) throw new TypeError(field + " must be a plain object.");
     assertFields(entry, ["key", "unitsPerBooking"], field);
@@ -164,8 +165,9 @@ function readResourceUsage(value: unknown, field: string): readonly ServiceResou
   if (value.length > MAJIK_SERVICE_CAPACITY_LIMITS.resourceRequirements) {
     throw new RangeError(field + " exceeds the configured resource usage limit.");
   }
+  const entries: readonly unknown[] = value;
   const seen = new Set<string>();
-  return value.map((entry, index) => {
+  return entries.map((entry, index) => {
     const itemField = field + "[" + index + "]";
     if (!isRecord(entry)) throw new TypeError(itemField + " must be a plain object.");
     assertFields(entry, ["key", "units"], itemField);
@@ -190,7 +192,8 @@ function readOccupancies(value: unknown): readonly ServiceCapacityOccupancy[] {
     throw new RangeError("input.occupancies exceeds the configured limit.");
   }
   const references = new Set<string>();
-  return value.map((entry, index) => {
+  const entries: readonly unknown[] = value;
+  return entries.map((entry, index) => {
     const field = "input.occupancies[" + index + "]";
     if (!isRecord(entry)) throw new TypeError(field + " must be a plain object.");
     assertFields(entry, ["reference", "startAt", "endAt", "units", "resources"], field);
