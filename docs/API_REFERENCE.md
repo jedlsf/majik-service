@@ -144,6 +144,10 @@ A missing price plan does not imply a zero-priced service. `getPriceQuote(input,
 
 Every component has a caller-supplied unique ID and non-empty name. IDs are unique across components, modules, add-ons and plan adjustments.
 
+Time rounding uses positive-quantity `Math.ceil`, `Math.floor` or `Math.round` semantics; for `nearest`, exact half-increment values round upward.
+
+`MAJIK_SERVICE_PRICING_LIMITS` exports the bounded public limits used by pricing validation: 250 components, 100 modules or add-ons per collection, 100 plan adjustments, 250 tiers per component, 100 quote tax lines, 128-character IDs/extension keys, 200-character names, 64-character unit labels, a maximum quantity of 1,000,000,000 and a maximum time increment of 1,000,000.
+
 ### Modules, add-ons and adjustments
 
 Modules are selected by unique ID and included once. Add-ons are selected by ID and positive safe-integer quantity, subject to an optional maximum quantity.
