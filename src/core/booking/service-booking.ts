@@ -419,10 +419,10 @@ function quoteToDTO(quote: ServicePriceQuote): ServicePriceQuoteDTO {
   });
   return {
     currency: quote.currency,
-    lines: quote.lines.map((line) => ({
+    lines: quote.lines.map(({ amount, unitPrice, ...line }) => ({
       ...line,
-      amount: projectMoney(line.amount),
-      ...(line.unitPrice === undefined ? {} : { unitPrice: projectMoney(line.unitPrice) })
+      amount: projectMoney(amount),
+      ...(unitPrice === undefined ? {} : { unitPrice: projectMoney(unitPrice) })
     })),
     serviceSubtotal: projectMoney(quote.serviceSubtotal),
     discountTotal: projectMoney(quote.discountTotal),
@@ -634,7 +634,7 @@ export class ServiceBooking {
       if (descriptor !== undefined) {
         Object.defineProperty(this, key, {
           value: descriptor.value,
-          enumerable: descriptor.enumerable,
+          enumerable: descriptor.enumerable === true,
           configurable: false,
           writable: false
         });
