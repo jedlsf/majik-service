@@ -170,7 +170,9 @@ describe("MajikService availability evaluation", () => {
         maximumAdvanceDays: 2
       }
     });
-    const tooSoon = evaluateServiceAvailability(availability, undefined, input());
+    const tooSoon = evaluateServiceAvailability(availability, undefined, input({
+      asOf: "2026-12-28T00:30:00Z"
+    }));
     expect(tooSoon.available).toBe(false);
     expect(tooSoon.issues.map((issue) => issue.code)).toContain("minimum-notice");
 
