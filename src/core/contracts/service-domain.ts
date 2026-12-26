@@ -1,5 +1,7 @@
 import type { ServicePricing } from "./service-pricing.js";
 import type { ServiceCosting } from "./service-costing.js";
+import type { ServiceAvailability } from "./service-availability.js";
+import type { ServiceCapacityPlan } from "./service-capacity.js";
 import type { MajikSKUCapability } from "@thezelijah/majik-sku/capabilities";
 import type {
   MajikSKUBaseMetadata,
@@ -28,6 +30,10 @@ export interface ServiceMetadata<
   readonly pricing?: ServicePricing;
   /** Optional declarative cost model; estimates are derived on demand. */
   readonly costing?: ServiceCosting;
+  /** Optional time-zone-aware operating schedule and booking constraints. */
+  readonly availability?: ServiceAvailability;
+  /** Optional service and abstract resource-class capacity limits. */
+  readonly capacity?: ServiceCapacityPlan;
 }
 
 /** Service settings retain MajikSKU lifecycle and visibility contracts. */
@@ -74,6 +80,8 @@ export interface CreateMajikServiceInput<
   readonly attributes?: TAttributes;
   readonly pricing?: ServicePricing;
   readonly costing?: ServiceCosting;
+  readonly availability?: ServiceAvailability;
+  readonly capacity?: ServiceCapacityPlan;
   readonly sku?: string;
   readonly description?: string | MajikSKUDescription;
   readonly photos?: readonly string[];
