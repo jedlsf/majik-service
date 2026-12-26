@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { MajikMoney } from "@thezelijah/majik-money";
 import {
+  assertServiceId,
+  createService,
   normalizeServicePricing,
   quoteServicePricing
 } from "../../../../src/index.js";
@@ -287,5 +289,87 @@ describe("MajikService price quotes", () => {
     expect(() => quoteServicePricing(pricing, {
       addOns: [{ id: "missing", quantity: 1 }]
     })).toThrow(/unknown|add.on/i);
+  });
+});
+
+
+describe("MajikService pricing integration", () => {
+  it("accepts optional pricing in the factory and calculates a service quote", () => {
+    const service = createService({
+      id: assertServiceId("pricing-service"),
+      name: "Consultation",
+      category: "Professional Services",
+      type: "appointment",
+      pricing: fixedPlan()
+    });
+
+    expect(service.metadata.pricing?.currency).toBe("PHP");
+    expect(service.metadata.pricing?.components[0]?.kind).toBe("fixed");
+    expect(service.getPriceQuote({ quantities: { hourly: 2 } }).total.toMinorString()).toBe("22500");
+  });
+
+  it("keeps services without a configured price plan valid but rejects quote requests", () => {
+    const service = createService({
+      id: assertServiceId("custom-quote-service"),
+      name: "Custom Proposal",
+      category: "Professional Services",
+      type: "project"
+    });
+
+    expect(service.assertValid()).toBeUndefined();
+    expect(() => service.getPriceQuote({})).toThrow(/does not have a configured price plan/i);
+  });
+
+  it("replaces pricing atomically and preserves the existing plan on invalid currency", () => {
+    const service = createService({
+      id: assertServiceId("pricing-update-service"),
+      name: "Consultation",
+      category: "Professional Services",
+      type: "appointment",
+      pricing: fixedPlan()
+    });
+    const previousMetadata = service.metadata;
+    const previousTimestamp = service.last_update;
+    const invalidPlan: ServicePricing = {
+      currency: "PHP",
+      components: [{
+        id: "usd",
+        name: "USD component",
+        kind: "fixed",
+        amount: money(10, "USD")
+      }]
+    };
+
+    expect(() => service.setPricing(invalidPlan)).toThrow(/currency/i);
+    expect(service.metadata).toBe(previousMetadata);
+    expect(service.last_update).toBe(previousTimestamp);
+
+    const replacement: ServicePricing = {
+      currency: "PHP",
+      components: [{ id: "new-base", name: "New base", kind: "fixed", amount: money(50) }]
+    };
+    service.setPricing(replacement);
+    expect(service.metadata.pricing?.components[0]?.id).toBe("new-base");
+    expect(service.metadata.pricing).not.toBe(replacement);
+  });
+
+  it("retains live MajikMoney instances when unrelated metadata is updated", () => {
+    const service = createService({
+      id: assertServiceId("pricing-metadata-update"),
+      name: "Consultation",
+      category: "Professional Services",
+      type: "appointment",
+      pricing: fixedPlan()
+    });
+    const originalPrice = service.metadata.pricing?.components[0];
+    service.update({
+      metadata: { attributes: { delivery: "remote" } }
+    });
+
+    expect(service.metadata.pricing?.components[0]).toBe(originalPrice);
+    expect(service.metadata.pricing?.components[0]?.kind).toBe("fixed");
+    if (service.metadata.pricing?.components[0]?.kind === "fixed") {
+      expect(service.metadata.pricing.components[0].amount).toBeInstanceOf(MajikMoney);
+    }
   });
 });
