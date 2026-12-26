@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Do not mark an item complete until its implementation and verification exist on the branch.
 
-> Phase 0 scaffolding is under review. The npm lockfile still needs to be regenerated from the 2.0 manifest, and the full verification command must pass before any Phase 0 checklist items are marked complete. The public service API is not available until Phase 1.
+> The Phase 0 scaffold and regenerated npm lockfile are merged. Confirm Phase 0 with `npm ci` and `npm run check`. The Phase 1 service-foundation implementation is under review; do not mark its items complete until its runtime tests and strict typecheck pass.
 
 ## Architecture and boundaries
 
@@ -33,8 +33,8 @@ Track the breaking 2.0 rewrite here. Do not mark an item complete until its impl
 - [ ] Service metadata extends MajikSKUBaseMetadata.
 - [ ] Service settings extend MajikSKUSettings.
 - [ ] IDs are caller-supplied and validated.
-- [ ] Built-in service types and custom literal types compile.
-- [ ] Optional service attributes are bounded JSON-compatible data.
+- [ ] Built-in and custom service types compile.
+- [ ] Optional attributes are bounded JSON-compatible data.
 - [ ] Factory defaults are conservative and documented.
 - [ ] Service validation composes inherited validation results.
 - [ ] Failed mutations do not partially commit or advance timestamps.

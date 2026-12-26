@@ -4,8 +4,8 @@ This roadmap describes the intended delivery order for the breaking MajikService
 
 | Phase | Area | Intended outcome | Status |
 | --- | --- | --- | --- |
-| 0 | Package foundation | 2.0 package skeleton, strict ESM TypeScript, Vitest, package scripts, dependency and export baseline | In progress — lockfile regeneration and full verification pending |
-| 1 | Service foundation | Direct MajikSKU inheritance, service contracts, types, constants, attributes, factory, validation and capability composition | Not started |
+| 0 | Package foundation | 2.0 package skeleton, strict ESM TypeScript, Vitest, package scripts, dependency and export baseline | Lockfile regenerated; full verification pending |
+| 1 | Service foundation | Direct MajikSKU inheritance, service contracts, types, constants, attributes, factory, validation and capability composition | Implementation PR prepared; runtime/type verification pending |
 | 2 | Pricing | Composable price plans, billing units, base charges, fixed/time/quantity/session/recurring/usage/rental components, volume and graduated tiers, modules, add-ons, adjustments and quote breakdowns | Not started |
 | 3 | Costing | Service cost components, cost drivers, labor/resource costs, unit economics, margins and break-even calculations | Not started |
 | 4 | Availability and capacity | Time-zone-aware schedules, operating windows, blackout periods, durations, resource requirements, capacity plans and availability evaluation | Not started |
@@ -28,7 +28,7 @@ This roadmap describes the intended delivery order for the breaking MajikService
 - Keep all business calculations deterministic from explicit input values.
 - Never claim database-level booking safety, exactly-once usage ingestion, payment settlement, tax compliance or accounting recognition.
 - Add runtime and compile-time tests with each domain phase.
-- Preserve the current repository license unless a separate decision changes it.
+- Preserve the current Apache-2.0 repository license unless a separate decision changes it.
 - Do not add CI workflows, publish the package, create tags or merge implementation work without explicit authorization.
 
 ## Phase exit expectations
