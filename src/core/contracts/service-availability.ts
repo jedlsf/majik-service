@@ -65,7 +65,8 @@ export type ServiceAvailabilityIssueCode =
   | "duration-increment"
   | "start-time-increment"
   | "minimum-notice"
-  | "maximum-advance";
+  | "maximum-advance"
+  | "start-in-past";
 
 export interface ServiceAvailabilityIssue {
   readonly code: ServiceAvailabilityIssueCode;
