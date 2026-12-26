@@ -1,5 +1,5 @@
 const ISO_INSTANT_PATTERN =
-  /^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d{1,3})?)?(?:Z|[+-](?:0\\d|1\\d|2[0-3]):[0-5]\\d)$/;
+  /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:0\d|1\d|2[0-3]):[0-5]\d)$/;
 
 export interface ServiceZonedDateTimeParts {
   readonly year: number;
@@ -24,7 +24,7 @@ export function parseServiceInstant(value: unknown, field: string): number {
 
 /** Parse a calendar date in YYYY-MM-DD form without local machine time-zone influence. */
 export function parseServiceLocalDate(value: unknown, field: string): string {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new TypeError(field + " must use YYYY-MM-DD format.");
   }
   const [yearText, monthText, dayText] = value.split("-");
