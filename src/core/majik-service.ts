@@ -42,7 +42,7 @@ const INIT_FIELDS = new Set([
 
 interface ServiceInitSnapshot<
   TType extends string,
-  TId extends string,
+  TId extends ServiceId,
   TAttributes extends ServiceAttributes
 > {
   readonly skuInit: MajikSKUInit<
@@ -224,7 +224,7 @@ function protectImmutableInstanceField(instance: object, key: string): void {
  */
 export class MajikService<
   TType extends string = ServiceType,
-  TId extends string = ServiceId,
+  TId extends ServiceId = ServiceId,
   TAttributes extends ServiceAttributes = ServiceAttributes,
   TCapability extends MajikSKUCapability = MajikSKUCapability
 > extends MajikSKU<

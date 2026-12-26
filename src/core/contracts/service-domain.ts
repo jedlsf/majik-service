@@ -33,7 +33,7 @@ export type ServiceSettings = MajikSKUSettings<
 /** Initialization contract for a concrete MajikService instance. */
 export interface MajikServiceInit<
   TType extends string = ServiceType,
-  TId extends string = ServiceId,
+  TId extends ServiceId = ServiceId,
   TAttributes extends ServiceAttributes = ServiceAttributes,
   TCapability extends MajikSKUCapability = MajikSKUCapability
 > extends MajikSKUInit<
@@ -57,7 +57,7 @@ export interface MajikServiceUpdate<
 /** Compact input accepted by the service factory. IDs remain caller-owned. */
 export interface CreateMajikServiceInput<
   TType extends string = string,
-  TId extends string = ServiceId,
+  TId extends ServiceId = ServiceId,
   TAttributes extends ServiceAttributes = ServiceAttributes,
   TCapability extends MajikSKUCapability = MajikSKUCapability
 > {

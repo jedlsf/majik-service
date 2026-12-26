@@ -48,6 +48,9 @@ service.setType("seminar");
 // @ts-expect-error ServiceId must be branded by assertServiceId.
 const unbrandedServiceId: ServiceId = "unbranded-service";
 
+// @ts-expect-error The factory accepts only branded caller-supplied ServiceId values.
+createService({ id: "unbranded-service", name: "Unbranded", category: "Examples", type: "other" });
+
 // @ts-expect-error Built-in ServiceType contains only the exported classifications.
 const unknownBuiltInType: ServiceType = "unregistered-type";
 

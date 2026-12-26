@@ -49,7 +49,7 @@ function isPlainInputRecord(value: unknown): value is Record<string, unknown> {
 
 function snapshotFactoryInput<
   TType extends string,
-  TId extends string,
+  TId extends ServiceId,
   TAttributes extends ServiceAttributes,
   TCapability extends MajikSKUCapability
 >(
@@ -116,7 +116,7 @@ function snapshotFactoryInput<
  */
 export function createMajikService<
   const TType extends string = string,
-  TId extends string = ServiceId,
+  TId extends ServiceId = ServiceId,
   TAttributes extends ServiceAttributes = ServiceAttributes,
   TCapability extends MajikSKUCapability = MajikSKUCapability
 >(
