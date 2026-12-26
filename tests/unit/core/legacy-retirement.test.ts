@@ -35,14 +35,51 @@ describe("MajikService v1 retirement", () => {
     expect(focusedFacade).not.toMatch(/financeDirty|capacityPlan|MonthlyCapacity/);
   });
 
-  it("establishes the internal core and public utility barrels", () => {
+  it("exposes the Phase 1 service API through the curated core and utility barrels", () => {
     const coreBarrel = readFileSync(sourcePath("src/core/index.ts"), "utf8");
     const utilityBarrel = readFileSync(
       sourcePath("src/core/utils/index.ts"),
       "utf8"
     );
 
-    expect(coreBarrel).toContain("export {};");
-    expect(utilityBarrel).toContain("export {};");
+    for (const exportStatement of [
+      'export * from "./constants/index.js";',
+      'export * from "./contracts/index.js";',
+      'export * from "./types/index.js";',
+      'export * from "./validation/index.js";',
+      'export * from "./capabilities/index.js";',
+      'export * from "./factory/index.js";',
+      'export * from "./majik-service.js";'
+    ]) {
+      expect(coreBarrel).toContain(exportStatement);
+    }
+
+    expect(utilityBarrel).toContain('export { cloneServiceData } from "./service-data.js";');
+    expect(utilityBarrel).toContain("assertServiceId");
+    expect(utilityBarrel).toContain("isServiceId");
+    expect(utilityBarrel).not.toContain("export {};");
+  });
+
+  it("establishes the complete planned service-domain source tree", () => {
+    const domainDirectories = [
+      "availability",
+      "booking",
+      "capacity",
+      "costing",
+      "finance",
+      "planning",
+      "pricing",
+      "protocol",
+      "rental",
+      "serialization",
+      "usage"
+    ];
+
+    for (const directory of domainDirectories) {
+      expect(
+        existsSync(sourcePath("src/core/" + directory + "/index.ts")),
+        "src/core/" + directory
+      ).toBe(true);
+    }
   });
 });

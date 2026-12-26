@@ -1,0 +1,80 @@
+import type { MajikSKUCapability } from "@thezelijah/majik-sku/capabilities";
+import type {
+  MajikSKUBaseMetadata,
+  MajikSKUDescription,
+  MajikSKUInit,
+  MajikSKUSettings,
+  MajikSKUUpdate,
+  MajikSKUSystemSettings
+} from "@thezelijah/majik-sku/majik-sku";
+import type {
+  ServiceStatus,
+  ServiceType,
+  ServiceVisibility
+} from "../constants/service.js";
+import type { ServiceAttributes } from "../types/service-attributes.js";
+import type { ServiceId } from "../types/service-id.js";
+
+/** Service-specific metadata layered on MajikSKU's common catalogue metadata. */
+export interface ServiceMetadata<
+  TType extends string = ServiceType,
+  TAttributes extends ServiceAttributes = ServiceAttributes
+> extends MajikSKUBaseMetadata<TType> {
+  /** Typed, bounded JSON-compatible attributes owned by the service domain. */
+  readonly attributes: TAttributes;
+}
+
+/** Service settings retain MajikSKU lifecycle and visibility contracts. */
+export type ServiceSettings = MajikSKUSettings<
+  ServiceStatus,
+  ServiceVisibility
+>;
+
+/** Initialization contract for a concrete MajikService instance. */
+export interface MajikServiceInit<
+  TType extends string = ServiceType,
+  TId extends ServiceId = ServiceId,
+  TAttributes extends ServiceAttributes = ServiceAttributes,
+  TCapability extends MajikSKUCapability = MajikSKUCapability
+> extends MajikSKUInit<
+    ServiceMetadata<TType, TAttributes>,
+    ServiceSettings,
+    TId
+  > {
+  /** Runtime capabilities; deliberately excluded from service JSON. */
+  readonly capabilities?: readonly TCapability[];
+}
+
+/** Shallow update contract following MajikSKU update semantics. */
+export interface MajikServiceUpdate<
+  TType extends string = ServiceType,
+  TAttributes extends ServiceAttributes = ServiceAttributes
+> extends MajikSKUUpdate<
+    ServiceMetadata<TType, TAttributes>,
+    ServiceSettings
+  > {}
+
+/** Compact input accepted by the service factory. IDs remain caller-owned. */
+export interface CreateMajikServiceInput<
+  TType extends string = string,
+  TId extends ServiceId = ServiceId,
+  TAttributes extends ServiceAttributes = ServiceAttributes,
+  TCapability extends MajikSKUCapability = MajikSKUCapability
+> {
+  readonly id: TId;
+  readonly name: string;
+  readonly category: string;
+  readonly type: TType;
+  readonly attributes?: TAttributes;
+  readonly sku?: string;
+  readonly description?: string | MajikSKUDescription;
+  readonly photos?: readonly string[];
+  readonly status?: ServiceStatus;
+  readonly visibility?: ServiceVisibility;
+  readonly system?: MajikSKUSystemSettings;
+  readonly slug?: string;
+  readonly timestamp?: string;
+  readonly last_update?: string;
+  /** Runtime-only capabilities; never included in metadata or JSON. */
+  readonly capabilities?: readonly TCapability[];
+}

@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules.
+- `src/core/` contains internal domain modules, with the complete v2 domain directory tree scaffolded in Phase 1. Future-phase `index.ts` placeholders export nothing and are not public APIs until their phase is implemented and tested.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
@@ -31,6 +31,17 @@ Repository guidance for developers and coding agents working on MajikService.
 - ServiceBooking and ServiceRentalAgreement remain standalone records with their own lifecycle and protocol.
 - Usage events and operational history are supplied/persisted by the consuming application; do not add unbounded history to MajikService metadata.
 - Derived quotes, cost totals and financial projections are calculated on demand, not cached in mutable metadata.
+
+## Phase 1 service foundation
+
+- Use `ServiceMetadata<TType, TAttributes>` extending `MajikSKUBaseMetadata<TType>`.
+- Use `ServiceSettings` extending `MajikSKUSettings<ServiceStatus, ServiceVisibility>`.
+- Require caller-supplied branded `ServiceId`; do not generate identifiers.
+- Keep custom service type literals inferable through factory/class generics.
+- Service attributes are bounded JSON data; inspect only own data properties and never invoke getters.
+- Compose service validation with `MajikSKUValidationResult.combine(super.validateSelf(), ...)`.
+- Keep runtime capabilities in `MajikSKUCapabilityRegistry`, outside metadata and JSON.
+- Preserve MajikSKU rollback/timestamp behavior for rejected updates.
 
 ## Domain invariants
 
@@ -83,6 +94,6 @@ Do not claim checks passed without current command output. Package scripts are f
 - Add JSDoc for new public APIs.
 - Do not add CI workflows unless explicitly requested.
 - Do not publish, tag, merge or modify external services unless explicitly authorized.
-- Preserve the current ISC license unless separately approved.
+- Preserve the current Apache-2.0 license unless separately approved.
 - Do not reintroduce 1.x compatibility code.
 - Keep design and implementation planning documents separate from customer-facing API claims.

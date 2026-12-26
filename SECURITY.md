@@ -8,8 +8,9 @@ MajikService 2.0 is intended to process service definitions, price plans, costin
 
 The implementation must validate untrusted input at public parsing and update boundaries. Validation should:
 - use bounded plain-data graphs and own data descriptors;
-- reject accessor properties rather than invoking getters;
+- inspect ordinary plain-data inputs through own property descriptors and reject accessors rather than invoking getters;
 - reject cycles, unsupported prototypes, symbol properties, sparse arrays and unsupported values;
+- require callers to pass ordinary objects and arrays: JavaScript Proxy traps may execute during structural introspection, so arbitrary proxies cannot be treated as passive data. Traps that throw are converted into validation failures, but non-throwing traps cannot be reliably detected without invoking them;
 - enforce documented limits for payload bytes, nesting depth, arrays, strings and object properties;
 - reject unknown fields and unsupported protocol versions;
 - validate all nested Money DTOs and currency consistency;

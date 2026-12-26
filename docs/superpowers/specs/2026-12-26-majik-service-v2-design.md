@@ -1,6 +1,6 @@
 # MajikService 2.0 — Design Specification
 
-**Status:** Proposed for review  
+**Status:** Approved  
 **Date:** 2026-12-26  
 **Package:** `@thezelijah/majik-service`  
 **Foundation:** `@thezelijah/majik-sku` and `@thezelijah/majik-money`
@@ -182,7 +182,7 @@ Internal `src/core/**` paths are not public imports.
 - No explicit/inferred `any`.
 - Use Vitest; type tests must be included in typecheck.
 - Include package-tarball import tests and documentation link checks.
-- Preserve current ISC license unless separately approved.
+- Preserve the explicitly selected Apache-2.0 license.
 - No CI workflow addition unless separately requested.
 - Keep version 2.0.0 as the target package version.
 - Do not merge, publish, tag or release without explicit approval.

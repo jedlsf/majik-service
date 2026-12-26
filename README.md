@@ -1,77 +1,71 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** The architecture and implementation plan are approved. The Phase 0 branch establishes the new package foundation and retires the 1.x source, while the usable service-domain API is introduced in Phase 1.
+**MajikService 2.0 is under active implementation.** Phase 1 introduces the MajikSKU-backed service foundation: a typed service model, caller-supplied identity, bounded JSON attributes, safe validation and a factory. The pricing, costing, availability, booking, usage, rental and planning domains are delivered in later phases.
 
-MajikService is a service-centric TypeScript domain SDK for service management, composable pricing, costing, availability, bookings, usage quotas, rentals, capacity planning and financial modelling.
+MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-It is designed to extend [MajikSKU](https://github.com/jedlsf/majik-sku) and use [MajikMoney](https://github.com/jedlsf/majik-money) for all monetary values and calculations.
+> **Implementation status:** The Phase 1 implementation is under review in the service-foundation PR. The intermediate 2.0 package must not be published until the roadmap, package checks and release criteria are complete. The published 1.x release remains a separate breaking-change predecessor.
 
-> **Implementation status:** The Phase 0 scaffold is not a release-ready SDK. Its root, focused and utility entry points intentionally expose no service-domain API yet. Do not publish or deploy this intermediate state. The existing published 1.x release remains separate from this breaking 2.0 rewrite.
+## Phase 1 service foundation
 
-## Planned architecture
+A service represents one independently configurable offering or plan. MajikSKU owns shared identity, name, slug, category, description, photos, timestamps, lifecycle, visibility, restrictions, validated update behavior and the base JSON projection.
 
-- **Service definition:** identity, metadata, price plans, costs, availability, capacity and optional service policies.
-- **Bookings:** standalone booking records with their own lifecycle and pricing snapshots.
-- **Usage:** meter definitions, quota policies and deterministic usage/overage calculations over caller-supplied usage events.
-- **Rentals:** service rental configuration and standalone rental agreements.
-- **Planning and finance:** demand forecasts, supply/capacity plans and derived service-level financial projections.
+The complete repository and `src/core` domain layout is documented in [Project Structure](./docs/PROJECT_STRUCTURE.md). Phase 1 creates the stable directory tree; future-domain folders contain placeholders only until their roadmap phases implement them.
 
-The service definition does not contain unbounded collections of bookings, rentals or usage events. Applications own persistence, payments, notifications, distributed locking, idempotency and audit history.
+MajikService adds:
 
-## Planned pricing support
+- Built-in service classifications such as appointment, project, usage-based, rental, recurring, event and digital, while preserving custom string-literal types.
+- Typed, bounded JSON-compatible service attributes.
+- Service lifecycle states and visibility values.
+- A caller-supplied, branded service identifier. The SDK does not generate IDs.
+- Runtime capabilities through the MajikSKU capability registry. Capabilities are not serialized with service metadata.
 
-The pricing engine is intended to support fixed/base pricing, hourly and daily rates, other time units, sessions, projects, quantities, modules, add-ons, volume tiers, graduated tiers, recurring charges, usage/quota overages, rental duration, deposits, discounts, surcharges and explicit adjustments.
-
-Pricing plans will be composable and declarative. Custom strategies may use typed runtime extension points, while serialized configuration remains bounded data and never contains executable callbacks.
-
-## Example target API (illustrative, not yet implemented)
+## Example
 
 ```ts
 import {
-  MajikService,
-  ServiceType,
-  createService
+  assertServiceId,
+  createService,
+  ServiceType
 } from "@thezelijah/majik-service";
-import { MajikMoney } from "@thezelijah/majik-money";
 
-// Target API sketch only. Names and exact signatures remain subject
-// to the approved design and implementation review.
 const service = createService({
-  id: "studio-hourly",
-  name: "Studio Rental",
-  category: "Facilities",
-  type: ServiceType.RENTAL,
-  pricing: {
-    components: [
-      {
-        id: "hourly-rate",
-        kind: "time",
-        unit: "hour",
-        unitPrice: MajikMoney.fromMajor(1500, "PHP")
-      }
-    ]
+  id: assertServiceId("consulting-hourly"),
+  name: "Professional Consultation",
+  category: "Professional Services",
+  type: ServiceType.APPOINTMENT,
+  attributes: {
+    delivery: "remote",
+    durationMinutes: 60
   }
 });
+
+console.log(service.id);
+console.log(service.metadata.attributes.durationMinutes);
+console.log(service.status); // "draft"
 ```
 
-## Design and implementation status
+The factory defaults the description to the service name, attributes to an empty object, status to `draft`, and visibility to `private`. The supplied ID is retained; invalid identifiers are rejected.
 
-- [x] Initial repository inspection and architecture direction.
-- [x] Hybrid service/booking/rental model selected and approved.
-- [x] Architecture design reviewed and approved.
-- [x] Phase 0 implementation plan approved.
-- [x] Phase 0 package/source scaffold opened for review.
-- [ ] Regenerate the npm lockfile and complete Phase 0 verification.
-- [ ] Implement the MajikSKU-backed service foundation.
-- [ ] Implement pricing, costing, availability, booking, usage and rental domains.
-- [ ] Complete security, package and release verification.
+## Planned domains
 
-See [MASTERPLAN.md](./MASTERPLAN.md), [ROADMAP.md](./ROADMAP.md), [Architecture](./docs/ARCHITECTURE.md), [API Reference](./docs/API_REFERENCE.md) and [Protocol](./docs/PROTOCOL.md).
+- **Pricing:** composable fixed, time, session, project, quantity, recurring, tiered, module, add-on, usage and rental pricing.
+- **Costing:** cost components and driver-based unit economics.
+- **Availability and capacity:** time-zone-aware operating windows, blackouts and capacity evaluation.
+- **Bookings:** standalone booking records and lifecycle transitions.
+- **Usage and quotas:** meter definitions, allowance, limits and deterministic overage calculations.
+- **Rentals:** rental policies and standalone rental agreements.
+- **Planning and finance:** demand forecasts, supply plans and financial projections.
+- **Protocol:** explicit versioned service and operational-record serialization.
 
-## Compatibility
+Applications own persistence, transactions, distributed locking, payment settlement, notifications, event history, audit storage and external resource/customer directories.
 
-The intended 2.0.0 release is a breaking rewrite. The current 1.x API and JSON representation are not compatibility targets. There will be no implicit legacy parser or compatibility façade.
+## Compatibility and release
+
+MajikService 2.0 is a breaking rewrite. The 1.x class, API and serialized representation are not compatibility targets. There is no legacy parser or compatibility façade.
+
+Do not publish or tag the intermediate 2.0 implementation. See [MASTERPLAN.md](./MASTERPLAN.md), [ROADMAP.md](./ROADMAP.md), [Architecture](./docs/ARCHITECTURE.md), [API Reference](./docs/API_REFERENCE.md) and [Protocol](./docs/PROTOCOL.md).
 
 ## License
 
-ISC.
+Apache-2.0.

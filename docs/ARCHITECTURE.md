@@ -2,25 +2,20 @@
 
 ## Overview
 
-MajikService is a service-domain extension of MajikSKU. It uses MajikSKU for shared catalogue identity and lifecycle behavior, and MajikMoney for monetary values and arithmetic.
+MajikService is a service-domain extension of MajikSKU. It uses MajikSKU for shared catalogue identity and lifecycle behavior, and MajikMoney for all monetary values and arithmetic.
 
 ```text
 Application
   |
   +-- MajikService
-  |     +-- Service identity and metadata
-  |     +-- Pricing plans and quote calculation
-  |     +-- Cost components and unit economics
-  |     +-- Availability, schedules and capacity policies
-  |     +-- Booking policies
-  |     +-- Usage meters and quota policies
-  |     +-- Rental configuration
-  |     +-- Forecasts and financial projections
-  |     +-- Service JSON protocol
+  |     +-- Shared MajikSKU identity and catalogue metadata
+  |     +-- Service classification and bounded attributes
+  |     +-- Runtime-only capability registry
+  |     +-- Future pricing, costing and operational policy domains
   |
-  +-- ServiceBooking (standalone operational record)
-  +-- ServiceRentalAgreement (standalone operational record)
-  +-- ServiceUsageEvent (caller-persisted usage input)
+  +-- ServiceBooking (standalone operational record — later phase)
+  +-- ServiceRentalAgreement (standalone operational record — later phase)
+  +-- ServiceUsageEvent (caller-persisted usage input — later phase)
   |
   +-- MajikSKU: common catalogue model and base envelope
   +-- MajikMoney: currency-aware monetary model and arithmetic
@@ -30,27 +25,66 @@ Application
 
 ### MajikSKU
 
-MajikService should extend `MajikSKU<TMetadata, TSettings, TId>` directly and reuse its shared identity, name, slug, category, SKU metadata, descriptions, photos, timestamps, lifecycle, visibility, restrictions, safe updates, validation result composition, base serialization and capability registry contracts.
+MajikService directly extends `MajikSKU<TMetadata, TSettings, TId>` and reuses its shared identity, name, slug, category, SKU metadata, descriptions, photos, timestamps, lifecycle, visibility, restrictions, safe updates, validation result composition and base serialization.
 
-Use public entry points and types from MajikSKU. Do not copy or reimplement its common behavior.
+Use public MajikSKU entry points and contracts. Do not copy or reimplement common SKU behavior.
 
 ### MajikMoney
 
-MajikMoney is the only money representation for prices, costs, deposits, surcharges and financial adjustments. Values participating in one service calculation must use the configured service currency. Mixed currencies are rejected; conversion is never implicit and must be explicit in the consuming application.
+MajikMoney is the sole money representation for future prices, costs, deposits, surcharges and financial adjustments. Values participating in a calculation must use the same currency. Mixed currencies are rejected; conversion is never implicit and belongs to the consuming application.
 
-## Identity and aggregate boundaries
+## Phase 1 implementation
 
-One MajikService represents one independently configurable offering or plan. Related services may share an optional grouping identifier, but no embedded parent/child catalogue aggregate is required.
+### Complete source tree
 
-ServiceBooking and ServiceRentalAgreement are separate entities because their count and lifecycle can grow independently of the service definition. ServiceUsageEvent is an input record, not a persistent history collection owned by MajikService.
+Phase 1 establishes the full planned `src/core` domain layout so later phases can add their implementations without moving the service foundation. The scaffold includes `pricing`, `costing`, `availability`, `capacity`, `booking`, `usage`, `rental`, `planning`, `finance`, `serialization` and `protocol`, alongside the active `capabilities`, `constants`, `contracts`, `factory`, `types`, `utils` and `validation` modules.
 
-The SDK does not own a database, booking ledger, event store, asset register, customer directory, payment system or audit store.
+Each future-domain folder initially contains only a documented `index.ts` placeholder with `export {};`. These placeholders are internal structure markers, not functional domain modules and not public package exports. The curated `src/core/index.ts` exports only implemented Phase 1 APIs. Future phases replace the placeholders with tested domain modules and add explicit exports when their contracts are ready.
 
-## Module responsibilities
+The complete repository tree is maintained in [Project Structure](./PROJECT_STRUCTURE.md).
+
+### Service model
+
+`src/core/majik-service.ts` implements `MajikService<TType, TId, TAttributes, TCapability>` as a direct MajikSKU subclass.
+
+- `ServiceMetadata` extends `MajikSKUBaseMetadata` with typed JSON-compatible `attributes`.
+- `ServiceSettings` extends the common `MajikSKUSettings` using service status and visibility literals.
+- `ServiceType` is an extensible classification; custom string-literal types remain supported and do not disable future capabilities.
+- `ServiceId` is branded and caller-supplied. The SDK never allocates IDs.
+- `createService` and `createMajikService` provide conservative draft/private defaults.
+- `validateSelf` combines inherited SKU validation with service-specific attribute, status and visibility validation.
+- Updates snapshot nested data before delegating to MajikSKU. Rejected candidate state is rolled back by the inherited update implementation.
+- `setAttributes` provides a focused, detached update for the typed attribute record.
+
+### Data safety
+
+`cloneServiceData` walks own data descriptors only. It rejects accessors, cycles, sparse arrays, symbol keys, non-enumerable hidden data, custom `toJSON` properties, undefined values, non-finite numbers, functions, class instances and unsupported values. It applies MajikSKU depth/property/aggregate-payload limits.
+
+Input getters are not invoked while initializing, updating or creating a service. Runtime capability lists are inspected separately from serializable metadata.
+
+### Capabilities
+
+Each service owns a `MajikSKUCapabilityRegistry<TCapability>`. Capability keys are unique and capability count is bounded. Capability instances are excluded from metadata and the base JSON projection. The consuming application supplies capability implementations; MajikService does not serialize runtime callbacks or instances.
+
+### JSON boundary
+
+Phase 1 deliberately reuses the MajikSKU base JSON shape. The service validates its complete state before `toBaseJSON()` or `toJSON()`, and does not include the capability registry. A separate service `schemaVersion`, parser and domain DTO projection are reserved for the protocol phase.
+
+## Later domain boundaries
+
+One MajikService represents one independently configurable service offering or plan. Operational records that can grow independently remain separate:
+
+- ServiceBooking is a standalone booking lifecycle.
+- ServiceRentalAgreement is a standalone rental lifecycle.
+- ServiceUsageEvent is a caller-persisted usage input, not an embedded service history.
+
+The SDK provides deterministic validation and calculations. The consuming application owns persistence, distributed coordination, access control, payment collection, notifications, transaction identity and audit history.
+
+## Planned module responsibilities
 
 | Module | Responsibility |
 | --- | --- |
-| `core/majik-service.ts` | MajikSKU subclass, service metadata, cohesive service operations |
+| `core/majik-service.ts` | MajikSKU subclass, service metadata, service-owned operations |
 | `core/factory/` | Service initialization and conservative defaults |
 | `core/contracts/` | Service, pricing, booking, usage, rental, planning and protocol contracts |
 | `core/constants/` | Service classifications, lifecycle values, schema versions and limits |
@@ -76,9 +110,9 @@ The implementation may split or combine files within these responsibilities when
 
 ### Service metadata
 
-Service metadata extends MajikSKU's base metadata with typed JSON-compatible attributes and service-owned configuration. Pricing and costing are core domain data. Availability, booking, usage and rental configuration are optional capabilities; not every service must be bookable, metered or rentable. Planning may be empty by default.
+Phase 1 service metadata extends MajikSKU base metadata with bounded JSON-compatible attributes. Pricing and costing are introduced in their own phases. Availability, booking, usage and rental configuration will be optional capabilities; not every service must be bookable, metered or rentable.
 
-Built-in service types are classifications such as appointment, project, usage-based, rental, recurring, event, digital and other. The type generic remains extensible. Capability support must not be hard-coded to one service type.
+Built-in service types are classifications such as appointment, project, usage-based, rental, recurring, event, digital and other. The type generic remains extensible. Capability support is not hard-coded to a service type.
 
 ### Pricing
 
@@ -86,9 +120,7 @@ Pricing is a composable plan of typed components. Components can represent a fix
 
 Time pricing specifies the billing unit, increment, rounding rule and min/max billable amount. Tiered pricing distinguishes volume tiers from graduated bands. Modules/add-ons are selected inputs, not hidden mutable service state.
 
-A quote returns normalized line items, component references, quantities, unit rates, adjustments, deposits/tax amounts where supplied, and a total breakdown. The exact public union and quote signatures are finalized during implementation planning.
-
-Persisted pricing configuration is declarative and JSON-compatible. Custom pricing extensions are runtime registrations with typed input/output contracts; callbacks are not serialized, parsed or executed from untrusted JSON.
+A quote returns normalized line items, component references, quantities, unit rates, adjustments, deposits/tax amounts where supplied, and a total breakdown. Persisted pricing configuration is declarative and JSON-compatible. Custom pricing extensions are runtime registrations with typed input/output contracts; callbacks are not serialized or executed from untrusted data.
 
 ### Costing
 
@@ -100,21 +132,13 @@ Schedules use an explicit IANA time-zone identifier. Absolute intervals use unam
 
 Availability evaluation is deterministic over the service's policy and caller-supplied existing bookings/holds. The application is responsible for transactional enforcement and concurrency.
 
-Capacity plans describe planned supply, staff/resource capacity or available service units. They are not actual bookings, inventory movements or usage records.
-
 ### Booking
 
 A ServiceBooking contains a caller-supplied identifier, service reference, schedule, opaque participant references, optional resource references, selected modules/add-ons, pricing snapshot and status. Lifecycle transitions are explicit and validated.
 
-A booking quote snapshot preserves the agreed price even when current service pricing changes. The SDK provides state transition rules; the application stores the record, audit events and payment state.
+### Usage and rental
 
-### Usage
-
-Service metadata may define usage meters, quota periods, included allowances, rollover, soft/hard limits and overage pricing. ServiceUsageEvent records are passed to aggregation functions. The SDK does not persist the event stream or guarantee distributed exactly-once delivery.
-
-### Rental
-
-Rental policies are part of service configuration. A ServiceRentalAgreement is standalone and contains a service reference, optional booking reference, rental interval, deposit snapshot, lifecycle and explicit charges. Deposits are not automatically classified as earned revenue.
+Service usage events are caller-persisted inputs. Rental configuration belongs to a service definition; each agreement is a standalone record. Deposits remain separate from earned service revenue.
 
 ### Planning and finance
 
@@ -128,6 +152,8 @@ Input inspection must use own data descriptors and bounded plain-data graph chec
 
 ## Protocol ownership
 
-MajikService owns `MAJIK_SERVICE_SCHEMA_VERSION` and also includes the independently owned MajikSKU base schema version. ServiceBooking and ServiceRentalAgreement are not MajikSKU records and own separate protocol versions. All Money fields are explicitly projected to MajikMoney JSON DTOs.
+MajikService currently reuses the MajikSKU base JSON shape. A service-owned schema version and explicit parser will be added in the protocol phase. ServiceBooking and ServiceRentalAgreement are standalone records and will own separate protocol versions.
+
+All Money fields are explicitly projected to canonical MajikMoney JSON DTOs in the protocol phase. Runtime capability instances and operational histories are never embedded in the service envelope.
 
 See [Protocol](./PROTOCOL.md).

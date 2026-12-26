@@ -1,96 +1,100 @@
-# MajikService 2.0 — Target API Reference
+# MajikService 2.0 — API Reference
 
-> **Design proposal:** This is the intended public API surface, not a claim that the APIs below are already implemented. Exact names and signatures will be fixed in the approved implementation plan and verified against declarations.
+> **Implementation status:** Phase 1 service foundation is implemented on the current service-foundation branch and is awaiting runtime/type verification and review. Later domain APIs below are targets, not implemented APIs.
 
-## Supported package imports
+## Package imports
 
-The intended public entry points are:
+The supported package entry points are:
 
-- `@thezelijah/majik-service` — complete curated service-domain API.
-- `@thezelijah/majik-service/majik-service` — focused service and domain facade.
-- `@thezelijah/majik-service/utils` — supported public pure utility functions.
+- `@thezelijah/majik-service` — curated MajikService public API.
+- `@thezelijah/majik-service/majik-service` — focused service facade.
+- `@thezelijah/majik-service/utils` — supported pure service helpers.
 
 Internal `src/core/**` paths are not supported package imports.
 
-## Service model
+## Phase 1 — service foundation
 
-Target public class: `MajikService<TType, TId, TAttributes, TCapability>`.
+### `MajikService<TType, TId, TAttributes, TCapability>`
 
-It directly extends `MajikSKU<ProductMetadata, ServiceSettings, TId>`-style generic contracts using service-specific metadata and settings. It inherits shared name, slug, category, SKU, description, photos, timestamps, lifecycle, visibility, restrictions, safe update behavior, validation result composition and base serialization.
+`MajikService` directly extends:
 
-Target supporting APIs:
+```ts
+MajikSKU<ServiceMetadata<TType, TAttributes>, ServiceSettings, TId>
+```
 
-- `ServiceType`, `ServiceStatus`, `ServiceVisibility`.
-- `ServiceMetadata`, `ServiceSettings`, `MajikServiceInit`, `MajikServiceUpdate`.
-- `ServiceAttributes`, `ServiceId`.
-- `createService(input)`.
+MajikSKU owns shared identity, name, slug, category, SKU, description, photos, timestamps, status, visibility, restrictions, validated updates, validation composition and the base JSON projection.
 
-A service type is an extensible classification. It is not a switch that disables other service capabilities.
+MajikService adds service-specific metadata and a runtime capability registry. It does not own bookings, usage history, rental agreements, pricing calculations or financial caches.
 
-## Pricing
+### Classifications and settings
 
-Target contracts include:
+- `ServiceType`: `appointment`, `project`, `usage-based`, `rental`, `recurring`, `event`, `digital`, `other`.
+- `ServiceStatus`: `draft`, `active`, `archived`, `discontinued`.
+- `ServiceVisibility`: `private`, `public`, `unlisted`.
 
-- `ServicePricing` and `ServicePriceComponent`.
-- `ServiceBillingUnit` and duration billing rules.
-- `ServicePriceTier` with explicit `volume` or `graduated` semantics.
-- `ServiceModule` and `ServiceAddOn`.
-- `ServicePricingAdjustment`.
-- `ServicePriceQuote` and `ServicePriceLineItem`.
-- Pure helpers for normalizing a plan, resolving tiers and calculating a quote.
+`TType extends string` allows consumers to define custom classifications. Service classification does not constrain which future service capabilities may be composed.
 
-The quote API accepts explicit billable inputs (duration, quantity, participants, usage, selected modules/add-ons and applicable schedule context). It returns a currency-safe breakdown rather than only a scalar total.
+### Identity
 
-Custom pricing strategies use typed runtime extension contracts. Serializable configuration remains data-only.
+`ServiceId` is a branded string. Use `assertServiceId(value)` to validate and brand a caller-supplied identifier, or `isServiceId(value)` to test it. Identifiers must be non-empty, trimmed and within the shared MajikSKU identifier limit. MajikService does not allocate or generate IDs.
 
-## Costing
+### Metadata and attributes
 
-Target contracts include `ServiceCostComponent`, `ServiceCostDriver`, `ServiceCosting` and derived cost/profitability results.
+`ServiceMetadata<TType, TAttributes>` extends `MajikSKUBaseMetadata<TType>` with:
 
-Expected operations calculate cost by unit, hour, session, booking, resource, usage quantity or service period, together with unit profit, gross margin, markup and contribution where the inputs support those metrics.
+- `attributes: TAttributes` — a typed, bounded JSON-compatible record.
 
-## Availability and capacity
+Supported attribute values are strings, finite numbers, booleans, null, dense arrays and plain nested records. Accessors, cycles, sparse arrays, symbol keys, undefined, non-finite numbers, custom `toJSON` values and class instances are rejected. Attribute snapshots are detached from caller-owned objects.
 
-Target contracts include `ServiceSchedule`, `ServiceAvailability`, `ServiceBlackoutPeriod`, `ServiceResourceRequirement`, `ServiceCapacityPlan` and availability query/result types.
+Pass ordinary objects and arrays, not JavaScript `Proxy` instances. Proxy traps may execute during structural introspection; traps that throw become validation failures, but JavaScript does not provide a trap-free way to identify all proxies.
 
-The schedule has an explicit IANA time zone. Availability evaluation consumes caller-supplied existing bookings/holds. This is a deterministic check, not a distributed lock.
+`ServiceSettings` extends `MajikSKUSettings<ServiceStatus, ServiceVisibility>`, preserving the shared restriction settings.
 
-## Booking
+### Construction
 
-Target standalone class: `ServiceBooking<TId, TAttributes>`.
+Direct construction accepts `MajikServiceInit<TType, TId, TAttributes, TCapability>`, including caller-supplied ID, name, complete service metadata/settings and optional runtime capabilities.
 
-Its state includes a service reference, caller-supplied booking ID, schedule interval, participant references/counts, resource references, selected modules/add-ons, quote snapshot and lifecycle status.
+The recommended factory is `createService(input)`; `createMajikService(input)` is its explicit-name equivalent. The factory:
 
-Expected public operations include validation, controlled status transitions, rescheduling, cancellation and JSON serialization/parsing. The exact transition graph and policy API will be specified before implementation.
+- requires a caller-supplied valid ID;
+- defaults description text to the service name;
+- defaults attributes to `{}`;
+- defaults status to `draft`;
+- defaults visibility to `private`;
+- preserves custom type and attribute generic inference;
+- validates/snapshots factory input without invoking getters.
 
-## Usage and quotas
+### Updates and validation
 
-Target contracts include `ServiceMeter`, `ServiceUsageEvent`, `ServiceQuotaPolicy`, `ServiceUsageSummary` and quota evaluation results.
+MajikService inherits the MajikSKU update API and lifecycle methods. The service override snapshots update input before delegating to MajikSKU. The inherited update path validates the complete candidate and restores the previous name, slug, metadata, settings and timestamp when validation fails.
 
-Pure functions aggregate supplied events for a meter and period, calculate remaining allowance and derive overage charges. Persisting events, deduplicating distributed ingestion and enforcing limits across concurrent requests remain application responsibilities.
+`validateSelf()` combines MajikSKU validation with service-owned validation. Stable service-specific issue codes are exported as `MAJIK_SERVICE_VALIDATION_CODES`. `setAttributes(attributes)` replaces the typed service attribute record through the validated update path.
 
-## Rental
+### Runtime capabilities and JSON
 
-Target standalone class: `ServiceRentalAgreement<TId, TAttributes>`.
+The `capabilities` property is a `MajikSKUCapabilityRegistry<TCapability>`. Its keys must be unique. Capability instances are runtime-only and are not included in service metadata, `toBaseJSON()` or `toJSON()`.
 
-Rental configuration defines billable durations, minimums, deposits, extension rules, return rules and late-charge policies. Agreements track the actual rental lifecycle and snapshot the applicable price/deposit information.
+Phase 1 returns the inherited MajikSKU base JSON envelope. It does not yet add a service-specific schema version or parser; those belong to the protocol phase.
 
-## Planning and finance
+### Utility subpath
 
-Target contracts include `ServiceDemandForecast`, `ServiceSupplyPlan`, `ServicePlanning`, `ServiceFinancialProjection` and explicit scenario adjustments.
+The `/utils` entry point exports:
 
-Projections use explicit service forecasts, capacity and monetary adjustments. They are estimates, not actual financial records.
+- `cloneServiceData(value, fieldName?)` — clone bounded JSON data using own data descriptors.
+- `assertServiceId(value)` and `isServiceId(value)`.
+- The `ServiceId` type.
 
-## Money and numeric behavior
+## Planned APIs — later phases
 
-Every monetary amount is a `MajikMoney`. No custom money abstraction, implicit currency conversion or floating-point currency arithmetic is permitted. Non-monetary quantities are validated according to their domain: for example, booking participant counts and physical resource counts may require safe integers, while forecast and metered quantities may allow documented fractional values.
+The following areas remain roadmap targets and must not be treated as available in Phase 1:
 
-## Validation and serialization
+- **Pricing:** `ServicePricing`, `ServicePriceComponent`, `ServicePriceTier`, modules/add-ons, adjustments, quote lines and pure quote functions.
+- **Costing:** `ServiceCostComponent`, cost drivers, derived unit costs, profit, margin and markup.
+- **Availability/capacity:** `ServiceSchedule`, blackouts, resource requirements, capacity plans and availability queries.
+- **Booking:** standalone `ServiceBooking` identity, participants, resource references, quote snapshots and lifecycle.
+- **Usage/quotas:** meters, usage-event aggregation, quota windows, limits and overage calculations.
+- **Rental:** rental configuration and standalone `ServiceRentalAgreement` lifecycle.
+- **Planning/finance:** demand forecasts, supply plans and financial projections.
+- **Protocol:** service, booking and rental schema versions, parsing and serialization.
 
-Expected public APIs include structured validation results and stable issue codes. Parsers accept versioned data inputs, not live class instances masquerading as wire DTOs. Unknown fields, unsupported versions, unsafe object graphs, malformed Money values and invalid domain state are rejected.
-
-Runtime capabilities and pricing extension implementations are not serialized.
-
-## Explicit application responsibilities
-
-This SDK does not expose a database adapter or claim to provide distributed booking locks, payment settlement, customer storage, notifications, audit-event retention, exactly-once metering, asset inventory, tax compliance or accounting recognition.
+The application owns persistence, transactions, access control, payment collection, notifications, distributed locking, exactly-once event deduplication, audit storage and external directories. MajikService does not claim to provide these systems.

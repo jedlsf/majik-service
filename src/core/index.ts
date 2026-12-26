@@ -1,6 +1,12 @@
 /**
- * Internal MajikService domain barrel.
- *
- * Domain modules are introduced incrementally by the approved v2 roadmap.
+ * Curated public surface for the MajikService domain.
+ * Internal src/core implementation paths remain unsupported package imports.
  */
-export {};
+export * from "./constants/index.js";
+export * from "./contracts/index.js";
+export * from "./types/index.js";
+export * from "./validation/index.js";
+export * from "./capabilities/index.js";
+export * from "./factory/index.js";
+export * from "./majik-service.js";
+export { cloneServiceData } from "./utils/service-data.js";
