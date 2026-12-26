@@ -72,14 +72,15 @@ Track the breaking 2.0 rewrite here. Do not mark an item complete until its impl
 
 ## Availability and capacity
 
-- [ ] Time-zone-aware operating windows and schedule definitions are validated.
-- [ ] Absolute intervals use unambiguous ISO timestamps.
-- [ ] Blackout dates and unavailable periods are supported.
-- [ ] Service duration, booking interval and lead-time constraints are supported.
-- [ ] Capacity and resource requirements are distinct from actual bookings.
-- [ ] Availability evaluation accepts externally supplied existing bookings/holds.
-- [ ] Overlap, boundary, daylight-saving and time-zone cases are tested.
-- [ ] The SDK does not claim distributed locking or concurrency guarantees.
+- [ ] IANA-zone weekly windows use ISO weekdays and local HH:mm values, including overnight windows.
+- [ ] Local-date closures/replacements and absolute-offset blackout intervals are validated.
+- [ ] DST gaps and repeated wall-clock times follow documented deterministic resolution rules.
+- [ ] Duration bounds/increments, local start increments, minimum notice and elapsed advance horizon are enforced.
+- [ ] Service concurrency limits and abstract resource-class requirements are distinct from actual bookings and directories.
+- [ ] Availability evaluation requires explicit asOf, occupancy and configured resource-capacity snapshots.
+- [ ] Half-open overlap, pre/post buffers, resource demand and capacity boundaries are tested.
+- [ ] Getters are not invoked; failed policy replacements leave metadata and timestamps unchanged.
+- [ ] The SDK does not claim reservation, persistence, distributed locking or concurrency guarantees.
 
 ## Booking
 
