@@ -167,16 +167,23 @@ function getExtension(
 }
 
 function roundTimeUnits(value: number, mode: "ceil" | "floor" | "nearest"): number {
-  if (mode === "nearest") return Math.round(value);
-  // Snap only near positive integer boundaries, avoiding binary floating-point
-  // noise such as 0.3 / 0.1 while preserving ceil(very small positive values) = 1.
-  const nearestInteger = Math.round(value);
+  // Snap decimal division noise at integer and half-integer boundaries.
   const tolerance = Number.EPSILON * Math.max(1, Math.abs(value)) * 4;
+  const nearestInteger = Math.round(value);
   const normalized =
     nearestInteger > 0 && Math.abs(value - nearestInteger) <= tolerance
       ? nearestInteger
       : value;
-  return mode === "ceil" ? Math.ceil(normalized) : Math.floor(normalized);
+
+  if (mode === "ceil") return Math.ceil(normalized);
+  if (mode === "floor") return Math.floor(normalized);
+
+  // Math.round ties positive values upward; normalize exact decimal half
+  // increments such as 0.15 / 0.1, which can be represented just below 1.5.
+  const lowerInteger = Math.floor(value);
+  const halfBoundary = lowerInteger + 0.5;
+  if (Math.abs(value - halfBoundary) <= tolerance) return lowerInteger + 1;
+  return Math.round(value);
 }
 
 function quoteTaxes(
