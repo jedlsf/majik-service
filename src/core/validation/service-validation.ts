@@ -1,0 +1,154 @@
+import { isPlainRecord } from "@thezelijah/majik-sku";
+import { MajikSKUValidationResult } from "@thezelijah/majik-sku/majik-sku";
+import { ServiceStatus, ServiceVisibility } from "../constants/service.js";
+import { cloneServiceData } from "../utils/service-data.js";
+
+/** Stable service-domain validation issue codes. */
+export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
+  metadataInvalid: "majik-service.metadata.invalid",
+  attributesInvalid: "majik-service.metadata.attributes.invalid",
+  settingsInvalid: "majik-service.settings.invalid",
+  statusInvalid: "majik-service.settings.status.invalid",
+  visibilityInvalid: "majik-service.settings.visibility.invalid"
+} as const);
+
+/** Union of stable service-domain validation issue codes. */
+export type MajikServiceValidationCode =
+  (typeof MAJIK_SERVICE_VALIDATION_CODES)[keyof typeof MAJIK_SERVICE_VALIDATION_CODES];
+
+interface IssueInput {
+  readonly code: MajikServiceValidationCode;
+  readonly field: string;
+  readonly message: string;
+}
+
+function readOwnValue(record: object, key: string): unknown {
+  try {
+    const descriptor = Object.getOwnPropertyDescriptor(record, key);
+    if (descriptor === undefined || !("value" in descriptor)) return undefined;
+    return descriptor.value;
+  } catch {
+    return undefined;
+  }
+}
+
+function hasOnlySupportedFields(
+  record: object,
+  supportedFields: ReadonlySet<string>
+): boolean {
+  let keys: PropertyKey[];
+  try {
+    keys = Reflect.ownKeys(record);
+  } catch {
+    return false;
+  }
+  for (const key of keys) {
+    if (typeof key !== "string" || !supportedFields.has(key)) return false;
+    let descriptor: PropertyDescriptor | undefined;
+    try {
+      descriptor = Object.getOwnPropertyDescriptor(record, key);
+    } catch {
+      return false;
+    }
+    if (descriptor === undefined || !descriptor.enumerable || !("value" in descriptor)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  try {
+    return isPlainRecord(value);
+  } catch {
+    return false;
+  }
+}
+
+/** Validate service-owned metadata and settings without invoking getters. */
+export function validateMajikService(
+  metadataValue: unknown,
+  settingsValue: unknown
+): MajikSKUValidationResult {
+  const issues: IssueInput[] = [];
+
+  if (!isRecord(metadataValue)) {
+    issues.push({
+      code: MAJIK_SERVICE_VALIDATION_CODES.metadataInvalid,
+      field: "metadata",
+      message: "must be a plain object."
+    });
+    return new MajikSKUValidationResult(issues);
+  }
+
+  if (!hasOnlySupportedFields(
+    metadataValue,
+    new Set(["sku", "category", "type", "description", "photos", "attributes"])
+  )) {
+    issues.push({
+      code: MAJIK_SERVICE_VALIDATION_CODES.metadataInvalid,
+      field: "metadata",
+      message: "must contain only supported own data fields."
+    });
+  }
+
+  const attributes = readOwnValue(metadataValue, "attributes");
+  if (!isRecord(attributes)) {
+    issues.push({
+      code: MAJIK_SERVICE_VALIDATION_CODES.attributesInvalid,
+      field: "metadata.attributes",
+      message: "must be a plain object containing bounded JSON-compatible values."
+    });
+  } else {
+    try {
+      cloneServiceData(attributes, "metadata.attributes");
+    } catch (error) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.attributesInvalid,
+        field: "metadata.attributes",
+        message: error instanceof Error
+          ? error.message
+          : "must contain only bounded JSON-compatible values."
+      });
+    }
+  }
+
+  if (!isRecord(settingsValue)) {
+    issues.push({
+      code: MAJIK_SERVICE_VALIDATION_CODES.settingsInvalid,
+      field: "settings",
+      message: "must be a plain object."
+    });
+  } else {
+    if (!hasOnlySupportedFields(
+      settingsValue,
+      new Set(["status", "visibility", "system"])
+    )) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.settingsInvalid,
+        field: "settings",
+        message: "must contain only supported own data fields."
+      });
+    }
+
+    const status = readOwnValue(settingsValue, "status");
+    if (!Object.values(ServiceStatus).some((supported) => supported === status)) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.statusInvalid,
+        field: "settings.status",
+        message: "must be a supported service status."
+      });
+    }
+
+    const visibility = readOwnValue(settingsValue, "visibility");
+    if (!Object.values(ServiceVisibility).some((supported) => supported === visibility)) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.visibilityInvalid,
+        field: "settings.visibility",
+        message: "must be a supported service visibility."
+      });
+    }
+  }
+
+  return new MajikSKUValidationResult(issues);
+}
