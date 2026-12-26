@@ -35,6 +35,14 @@ MajikMoney is the sole money representation for future prices, costs, deposits, 
 
 ## Phase 1 implementation
 
+### Complete source tree
+
+Phase 1 establishes the full planned `src/core` domain layout so later phases can add their implementations without moving the service foundation. The scaffold includes `pricing`, `costing`, `availability`, `capacity`, `booking`, `usage`, `rental`, `planning`, `finance`, `serialization` and `protocol`, alongside the active `capabilities`, `constants`, `contracts`, `factory`, `types`, `utils` and `validation` modules.
+
+Each future-domain folder initially contains only a documented `index.ts` placeholder with `export {};`. These placeholders are internal structure markers, not functional domain modules and not public package exports. The curated `src/core/index.ts` exports only implemented Phase 1 APIs. Future phases replace the placeholders with tested domain modules and add explicit exports when their contracts are ready.
+
+The complete repository tree is maintained in [Project Structure](./PROJECT_STRUCTURE.md).
+
 ### Service model
 
 `src/core/majik-service.ts` implements `MajikService<TType, TId, TAttributes, TCapability>` as a direct MajikSKU subclass.

@@ -223,6 +223,53 @@
 - [ ] **Step 5: Commit documentation and phase status**
   `git commit -m "docs: record MajikService Phase 1 foundation"`
 
+
+---
+
+### Task 5: Scaffold the complete v2 domain and repository structure
+
+**Files:**
+- Create: `src/core/availability/index.ts`
+- Create: `src/core/booking/index.ts`
+- Create: `src/core/capacity/index.ts`
+- Create: `src/core/costing/index.ts`
+- Create: `src/core/finance/index.ts`
+- Create: `src/core/planning/index.ts`
+- Create: `src/core/pricing/index.ts`
+- Create: `src/core/protocol/index.ts`
+- Create: `src/core/rental/index.ts`
+- Create: `src/core/serialization/index.ts`
+- Create: `src/core/usage/index.ts`
+- Create: `docs/PROJECT_STRUCTURE.md`
+- Modify: `tests/unit/core/legacy-retirement.test.ts`
+- Modify: `scripts/test-package.mjs`
+
+- [ ] **Step 1: Test the Phase 1 structure contract**
+  - Replace Phase 0 assertions that expected empty `src/core/index.ts` and `src/core/utils/index.ts` barrels.
+  - Assert the populated core barrel exports only current Phase 1 modules and the utility barrel exports the safe helpers.
+  - Assert all 11 future domain directories have an `index.ts` placeholder.
+
+- [ ] **Step 2: Scaffold future domain folders**
+  - Add a concise, phase-labelled module comment and `export {};` to each placeholder.
+  - Do not add business logic, contracts or package subpath exports for future phases.
+  - Do not re-export placeholders from `src/core/index.ts`.
+
+- [ ] **Step 3: Document the complete repository tree**
+  - Add `docs/PROJECT_STRUCTURE.md` showing root tooling, docs/plans, scripts, source modules and tests.
+  - Distinguish implemented Phase 1 modules from empty future-phase scaffolds.
+  - Link the structure document from README and the documentation index.
+
+- [ ] **Step 4: Extend package structure verification**
+  - Require `docs/PROJECT_STRUCTURE.md` in the packed package file allowlist.
+  - Keep internal source files out of the package tarball.
+
+- [ ] **Step 5: Verify the structural contract**
+  Run: `npm test -- tests/unit/core/legacy-retirement.test.ts`.
+  Expected: PASS with all legacy v1 paths absent, Phase 1 barrels populated, and all future domain folders present.
+
+---
+
+
 ## Completion Contract
 
 Phase 1 is complete only when:
@@ -238,5 +285,6 @@ Phase 1 is complete only when:
 - Runtime capabilities are registered outside serializable service metadata.
 - Runtime tests and compile-time API tests pass.
 - Documentation and public exports match the implemented API.
+- The complete v2 domain source tree exists, with future phases represented only by non-exported placeholders.
 
 The package remains at version 2.0.0. Do not add pricing, costing, booking, availability, usage, rental, planning, financial projection or protocol implementation to this phase.

@@ -2,6 +2,7 @@
 
 This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released.
 
+- [Project Structure](./PROJECT_STRUCTURE.md) — complete repository tree and Phase 1 domain scaffolding.
 - [Architecture](./ARCHITECTURE.md) — domain boundaries, dependency ownership and implemented Phase 1 foundation.
 - [API Reference](./API_REFERENCE.md) — implemented service foundation and planned later domain APIs.
 - [Protocol](./PROTOCOL.md) — proposed versioned serialization envelopes; protocol implementation is a later phase.

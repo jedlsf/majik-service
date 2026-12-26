@@ -39,6 +39,7 @@ Track the breaking 2.0 rewrite here. Do not mark an item complete until its impl
 - [ ] Service validation composes inherited validation results.
 - [ ] Failed mutations do not partially commit or advance timestamps.
 - [ ] Runtime capabilities are excluded from serialized service state.
+- [x] Complete v2 domain folder tree is scaffolded under `src/core/`; future-phase placeholders do not expose unimplemented APIs.
 
 ## Pricing
 

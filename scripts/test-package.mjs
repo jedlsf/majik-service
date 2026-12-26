@@ -96,6 +96,7 @@ try {
     "SECURITY.md",
     "docs/README.md",
     "docs/ARCHITECTURE.md",
+    "docs/PROJECT_STRUCTURE.md",
     "docs/API_REFERENCE.md",
     "docs/PROTOCOL.md",
     "docs/superpowers/specs/2026-12-26-majik-service-v2-design.md",
