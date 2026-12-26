@@ -375,6 +375,9 @@ describe("MajikService pricing integration", () => {
 });
 
 
+describe("MajikService pricing boundary behavior", () => {
+
+
   it("handles decimal time increments at exact boundaries and enforces maximum billable units", () => {
     const pricing = normalizeServicePricing({
       currency: "PHP",
@@ -411,3 +414,4 @@ describe("MajikService pricing integration", () => {
     expect(() => quoteServicePricing(pricing, { addOns: null } as never)).toThrow();
     expect(() => quoteServicePricing(pricing, { taxes: null } as never)).toThrow();
   });
+});
