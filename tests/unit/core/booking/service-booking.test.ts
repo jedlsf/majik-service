@@ -345,6 +345,11 @@ describe("MajikService Phase 5 booking domain", () => {
         }]
       }
     };
+    expect(() => service.createBooking({
+      id: input.id,
+      schedule: input.schedule,
+      createdAt
+    } as never)).toThrow(/availabilitySnapshot is required/i);
     expect(() => service.createBooking({ ...input, availabilitySnapshot: undefined } as never))
       .toThrow(/availabilitySnapshot is required/i);
     expect(() => service.createBooking(input)).toThrow(/Booking is unavailable/i);

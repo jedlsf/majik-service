@@ -571,6 +571,29 @@ export class MajikService<
    */
   createBooking(input: CreateServiceBookingInput): ServiceBooking {
     this.assertValid();
+    const requiresAvailabilitySnapshot =
+      this.metadata.availability !== undefined ||
+      this.metadata.capacity !== undefined;
+    if (requiresAvailabilitySnapshot) {
+      let availabilitySnapshotDescriptor: PropertyDescriptor | undefined;
+      try {
+        availabilitySnapshotDescriptor = Object.getOwnPropertyDescriptor(
+          input,
+          "availabilitySnapshot"
+        );
+      } catch {
+        throw new TypeError("booking input cannot be inspected safely.");
+      }
+      if (
+        availabilitySnapshotDescriptor === undefined ||
+        ("value" in availabilitySnapshotDescriptor &&
+          availabilitySnapshotDescriptor.value === undefined)
+      ) {
+        throw new TypeError(
+          "availabilitySnapshot is required when this service has availability or capacity configured."
+        );
+      }
+    }
     const snapshot = cloneServiceMoneyData(input, "booking input");
     const allowedFields = new Set([
       "id", "schedule", "participantCount", "participants", "resources",
