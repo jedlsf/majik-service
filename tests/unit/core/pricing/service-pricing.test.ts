@@ -316,7 +316,7 @@ describe("MajikService pricing integration", () => {
       type: "project"
     });
 
-    expect(service.assertValid()).toBeUndefined();
+    expect(() => service.assertValid()).not.toThrow();
     expect(() => service.getPriceQuote({})).toThrow(/does not have a configured price plan/i);
   });
 
@@ -373,3 +373,41 @@ describe("MajikService pricing integration", () => {
     }
   });
 });
+
+
+  it("handles decimal time increments at exact boundaries and enforces maximum billable units", () => {
+    const pricing = normalizeServicePricing({
+      currency: "PHP",
+      components: [{
+        id: "duration",
+        name: "Duration",
+        kind: "time",
+        unitPrice: money(10),
+        unit: "hour",
+        increment: 0.1,
+        rounding: "ceil",
+        maximumBillableUnits: 0.5
+      }]
+    });
+
+    const exactBoundary = quoteServicePricing(pricing, { quantities: { duration: 0.3 } });
+    const roundedUp = quoteServicePricing(pricing, { quantities: { duration: 0.31 } });
+
+    expect(exactBoundary.lines[0]?.billableQuantity).toBeCloseTo(0.3);
+    expect(roundedUp.lines[0]?.billableQuantity).toBeCloseTo(0.4);
+    expect(() => quoteServicePricing(pricing, { quantities: { duration: 0.6 } })).toThrow(/maximum billable/i);
+  });
+
+  it("rejects explicit null values for quote collections instead of treating them as omitted", () => {
+    const pricing = normalizeServicePricing({
+      currency: "PHP",
+      components: [],
+      modules: [{ id: "module", name: "Module", unitPrice: money(10) }],
+      addOns: [{ id: "addon", name: "Add-on", unitPrice: money(10) }]
+    });
+
+    expect(() => quoteServicePricing(pricing, { quantities: null } as never)).toThrow();
+    expect(() => quoteServicePricing(pricing, { selectedModules: null } as never)).toThrow();
+    expect(() => quoteServicePricing(pricing, { addOns: null } as never)).toThrow();
+    expect(() => quoteServicePricing(pricing, { taxes: null } as never)).toThrow();
+  });
