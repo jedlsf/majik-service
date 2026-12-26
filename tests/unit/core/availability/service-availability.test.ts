@@ -272,6 +272,6 @@ describe("MajikService availability evaluation", () => {
       type: "other"
     });
     expect(() => service.evaluateAvailability(input())).toThrow(/availability policy/i);
-    expect(service.assertValid()).toBe(true);
+    expect(service.validateSelf().valid).toBe(true);
   });
 });
