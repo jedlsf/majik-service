@@ -2,6 +2,8 @@
 
 Track the breaking 2.0 rewrite here. Do not mark an item complete until its implementation and verification exist on the branch.
 
+> Phase 0 scaffolding is under review. The npm lockfile still needs to be regenerated from the 2.0 manifest, and the full verification command must pass before any Phase 0 checklist items are marked complete. The public service API is not available until Phase 1.
+
 ## Architecture and boundaries
 
 - [ ] MajikService directly extends MajikSKU.
