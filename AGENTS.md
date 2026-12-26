@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing and Phase 3 implements costing. Later-domain `index.ts` placeholders export nothing and are not public APIs until their phase is implemented and tested.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Booking, usage, rental, planning, finance, serialization and protocol placeholders remain unavailable until their phase is implemented and tested.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
@@ -70,6 +70,22 @@ Repository guidance for developers and coding agents working on MajikService.
 - Break-even is unavailable when unit contribution is non-positive. Zero denominators yield null ratios.
 - Cost outputs are estimates, not actual expenses, payroll, tax computations or accounting recognition.
 
+## Phase 4 availability and capacity
+
+- Service availability and capacity are optional service metadata and remain independent of service classification and pricing.
+- Weekly operating windows use ISO weekdays (Monday = 1 through Sunday = 7) and local HH:mm values in an explicit IANA time zone.
+- A window ending earlier than it starts crosses midnight. Equal start/end values are invalid.
+- Date overrides replace the weekly windows anchored on that local date, or close that date. Previous-day overnight windows may still extend across the date boundary.
+- Candidate, blackout and occupancy intervals require ISO-8601 instants with explicit offsets. Candidate start/end align to whole minutes.
+- DST fold policy: opening boundary resolves to the earlier instant; closing boundary resolves to the later instant. DST gap policy: shift the nonexistent wall-clock boundary forward by the gap.
+- Duration is elapsed instant time. maximumAdvanceDays is an elapsed 24-hour horizon from caller-supplied asOf. Reject a candidate start earlier than asOf.
+- Buffers affect blackout and capacity overlap checks; they do not extend the required operating-window containment interval.
+- Capacity intervals are half-open [start, end). Only caller-supplied overlapping occupancies count.
+- Resource keys identify abstract caller-owned classes, not concrete directory entries. When configured, every overlapping occupancy must report usage for every required class and the caller must supply capacity for every required class.
+- Capacity/availability results describe the supplied snapshot only; do not claim reservation, persistence, locking, or race-free concurrency.
+- Keep all policies and evaluation inputs bounded and own-data-only. Do not invoke getters or silently infer omitted occupancy/resource data.
+- Service setters must use the normal service update path so failed replacements leave metadata and timestamps unchanged.
+
 ## Domain invariants
 
 - Classification does not restrict capability composition.
@@ -77,7 +93,7 @@ Repository guidance for developers and coding agents working on MajikService.
 - Price tiers distinguish volume from graduated semantics.
 - Refundable deposits are not automatically recognized as earned revenue.
 - Forecasts, capacity plans, actual bookings, usage events and rental agreements are different concepts.
-- Booking availability evaluation is not distributed locking or transactional reservation.
+- Availability and capacity evaluation is a snapshot decision, not distributed locking or transactional reservation.
 - Usage aggregation is not exactly-once event ingestion.
 - Customer, resource and asset directories remain application-owned.
 - Financial projections are estimates, not actual ledger entries or tax calculations.
