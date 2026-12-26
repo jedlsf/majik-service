@@ -492,7 +492,7 @@ export class MajikService<
     this.assertValid();
     const costing = this.metadata.costing;
     if (costing === undefined) {
-      throw new RangeError("This service does not have a configured cost plan.");
+      throw new RangeError("This service does not have a configured costing plan.");
     }
     return estimateServiceCosting(costing, input);
   }
