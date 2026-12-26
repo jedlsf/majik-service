@@ -7,8 +7,8 @@ This roadmap describes the intended delivery order for the breaking MajikService
 | 0 | Package foundation | 2.0 package skeleton, strict ESM TypeScript, Vitest, package scripts, dependency and export baseline | Merged |
 | 1 | Service foundation | Direct MajikSKU inheritance, service contracts, types, constants, attributes, factory, validation and capability composition | Merged |
 | 2 | Pricing | Composable price plans, billing units, base charges, fixed/time/quantity/session/recurring/usage/rental components, volume and graduated tiers, modules, add-ons, adjustments and quote breakdowns | Merged |
-| 3 | Costing | Service cost components, cost drivers, labor/resource costs, unit economics, margins and break-even calculations | Implemented on Phase 3 PR branch; verification pending |
-| 4 | Availability and capacity | Time-zone-aware schedules, operating windows, blackout periods, durations, resource requirements, capacity plans and availability evaluation | Not started |
+| 3 | Costing | Service cost components, cost drivers, labor/resource costs, unit economics, margins and break-even calculations | Merged |
+| 4 | Availability and capacity | Time-zone-aware schedules, operating windows, blackout periods, durations, resource requirements, capacity plans and availability evaluation | Implemented on Phase 4 PR branch; verification pending |
 | 5 | Booking | Standalone ServiceBooking model, policy checks, participant/resource references, holds, lifecycle transitions, quote snapshots and booking protocol | Not started |
 | 6 | Usage and quotas | Meter definitions, usage event contracts, quota windows, included allowances, limits, rollover and overage calculations | Not started |
 | 7 | Rental | Rental configuration, standalone agreements, deposits, checkout/return, extensions, late charges and rental protocol | Not started |
