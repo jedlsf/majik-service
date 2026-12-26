@@ -74,7 +74,7 @@ function readIdentifier(value: unknown, field: string): string {
 function readClockTime(value: unknown, field: string): string {
   if (
     typeof value !== "string" ||
-    !/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(value)
+    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)
   ) {
     throw new TypeError(field + " must use 24-hour HH:mm format.");
   }
@@ -467,6 +467,8 @@ function intervalContaining(
 function readEvaluationInput(value: ServiceAvailabilityEvaluationInput): {
   readonly start: number;
   readonly end: number;
+  readonly startAt: string;
+  readonly endAt: string;
   readonly asOf: number;
   readonly units: number;
   readonly occupancies: ServiceAvailabilityEvaluationInput["occupancies"];
@@ -505,6 +507,8 @@ function readEvaluationInput(value: ServiceAvailabilityEvaluationInput): {
   return {
     start,
     end,
+    startAt: snapshot.startAt as string,
+    endAt: snapshot.endAt as string,
     asOf,
     units: snapshot.units,
     occupancies: snapshot.occupancies as ServiceAvailabilityEvaluationInput["occupancies"],
@@ -630,8 +634,8 @@ export function evaluateServiceAvailability(
   const capacity = evaluateServiceCapacity(
     capacityValue === undefined ? undefined : normalizeServiceCapacity(capacityValue),
     {
-      startAt: inputValue.startAt,
-      endAt: inputValue.endAt,
+      startAt: input.startAt,
+      endAt: input.endAt,
       units: input.units,
       occupancies: input.occupancies,
       ...(input.resourceCapacities === undefined
@@ -644,8 +648,8 @@ export function evaluateServiceAvailability(
 
   return {
     available: issues.length === 0 && capacity.available,
-    startAt: inputValue.startAt,
-    endAt: inputValue.endAt,
+    startAt: input.startAt,
+    endAt: input.endAt,
     timeZone: availability.timeZone,
     issues,
     capacity,
