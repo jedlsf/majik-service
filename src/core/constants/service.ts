@@ -35,7 +35,9 @@ export const ServiceVisibility = Object.freeze({
 export type ServiceVisibility =
   (typeof ServiceVisibility)[keyof typeof ServiceVisibility];
 
-/** Additional service-owned resource bounds; graph limits come from MajikSKU. */
+import { MAJIK_SKU_SECURITY_LIMITS } from "@thezelijah/majik-sku";
+
+/** Service-owned bounds aligned with the shared MajikSKU capability registry. */
 export const MAJIK_SERVICE_LIMITS = Object.freeze({
-  capabilities: 100
+  capabilities: MAJIK_SKU_SECURITY_LIMITS.capabilityRegistrations
 } as const);

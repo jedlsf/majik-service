@@ -197,6 +197,19 @@ describe("MajikService Phase 1 foundation", () => {
     expect(getterCalls).toBe(0);
   });
 
+  it("rejects capability lists above the shared registry limit", () => {
+    const capabilities = Array.from(
+      { length: 513 },
+      (_, index): MajikSKUCapability => ({
+        key: "majik.service.test-" + index
+      })
+    );
+
+    expect(() => new MajikService(createServiceInit({ capabilities }))).toThrow(
+      /more than 512 entries/i
+    );
+  });
+
   it("rejects a malformed capability list", () => {
     const sparse = new Array(1);
     expect(() => new MajikService(createServiceInit({
