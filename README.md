@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phase 1 introduces the MajikSKU-backed service foundation: a typed service model, caller-supplied identity, bounded JSON attributes, safe validation and a factory. The pricing, costing, availability, booking, usage, rental and planning domains are delivered in later phases.
+**MajikService 2.0 is under active implementation.** Phase 1 establishes the MajikSKU-backed service foundation. Phase 2 adds optional composable price plans and deterministic quotes built entirely with MajikMoney. Costing, availability, booking, usage, rental and planning remain later phases.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** The Phase 1 implementation is under review in the service-foundation PR. The intermediate 2.0 package must not be published until the roadmap, package checks and release criteria are complete. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phase 1 is merged. Phase 2 pricing is being reviewed in the current pricing PR; run `npm run check` on that branch before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -47,9 +47,50 @@ console.log(service.status); // "draft"
 
 The factory defaults the description to the service name, attributes to an empty object, status to `draft`, and visibility to `private`. The supplied ID is retained; invalid identifiers are rejected.
 
+## Phase 2 composable pricing
+
+A service may optionally define a price plan combining fixed fees, time-based charges, per-unit/session/booking/project charges, recurring periods, volume or graduated tiers, modules, add-ons, explicit adjustments and deposits.
+
+All amounts are `MajikMoney` instances in one plan currency. A quote is calculated on demand from explicit quantities and selections:
+
+```ts
+import { MajikMoney } from "@thezelijah/majik-money";
+import { assertServiceId, createService } from "@thezelijah/majik-service";
+
+const service = createService({
+  id: assertServiceId("consulting-session"),
+  name: "Professional Consultation",
+  category: "Professional Services",
+  type: "appointment",
+  pricing: {
+    currency: "PHP",
+    components: [
+      { id: "base", name: "Base fee", kind: "fixed", amount: MajikMoney.fromMajor(500, "PHP") },
+      {
+        id: "hourly",
+        name: "Consultation time",
+        kind: "time",
+        unitPrice: MajikMoney.fromMajor(1200, "PHP"),
+        unit: "hour",
+        increment: 0.5,
+        rounding: "ceil"
+      }
+    ]
+  }
+});
+
+const quote = service.getPriceQuote({
+  quantities: { hourly: 1.25 }
+});
+
+console.log(quote.total.format());
+```
+
+Pricing remains optional for custom-quoted or externally priced services. Explicit taxes are supplied by the application; the SDK does not infer tax rules. Refundable deposits remain separate from service charges and earned revenue. Custom pricing extensions receive typed runtime callbacks separately from persisted declarative configuration.
+
 ## Planned domains
 
-- **Pricing:** composable fixed, time, session, project, quantity, recurring, tiered, module, add-on, usage and rental pricing.
+- **Pricing:** implemented in Phase 2; optional composable plans, tiers, add-ons, adjustments, deposits and quote breakdowns.
 - **Costing:** cost components and driver-based unit economics.
 - **Availability and capacity:** time-zone-aware operating windows, blackouts and capacity evaluation.
 - **Bookings:** standalone booking records and lifecycle transitions.
