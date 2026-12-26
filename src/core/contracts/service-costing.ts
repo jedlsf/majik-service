@@ -118,7 +118,7 @@ export interface ServiceUnitEconomics {
   readonly costPerUnit: MajikMoney;
   readonly profitPerUnit: MajikMoney;
   readonly contributionPerUnit: MajikMoney;
-  /** Null when unit contribution is zero/negative; zero when there are no fixed costs. */
+  /** Null when unit contribution is zero/negative; zero when fixed cost is zero and contribution is positive. */
   readonly breakEvenUnits: number | null;
   readonly breakEvenRevenue: MajikMoney | null;
 }

@@ -306,9 +306,12 @@ describe("MajikService costing integration", () => {
       category: "Professional Services",
       type: "project"
     });
+    expect(() => service.getCostEstimate({})).toThrow(/costing/i);
+
+    service.setCosting(costingPlan());
+    const previousCosting = service.metadata.costing;
     const timestamp = service.last_update;
 
-    expect(() => service.getCostEstimate({})).toThrow(/costing/i);
     expect(() => service.setCosting({
       currency: "PHP",
       components: [{
@@ -319,7 +322,7 @@ describe("MajikService costing integration", () => {
         amount: money(1, "USD")
       }]
     })).toThrow(/currency/i);
-    expect(service.metadata.costing).toBeUndefined();
+    expect(service.metadata.costing).toBe(previousCosting);
     expect(service.last_update).toBe(timestamp);
   });
 });
