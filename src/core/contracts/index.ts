@@ -7,3 +7,5 @@ export type {
   ServiceMetadata,
   ServiceSettings
 } from "./service-domain.js";
+export type * from "./service-availability.js";
+export type * from "./service-capacity.js";
