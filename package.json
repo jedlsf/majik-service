@@ -2,7 +2,7 @@
   "name": "@thezelijah/majik-service",
   "version": "2.0.0",
   "description": "A service-domain SDK for composable pricing, costing, availability, bookings, usage, rentals, capacity planning and financial modelling, built on MajikSKU and MajikMoney.",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "author": "Zelijah",
   "type": "module",
   "sideEffects": false,
@@ -60,6 +60,10 @@
     "majik-money"
   ],
   "homepage": "https://github.com/jedlsf/majik-service#readme",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/jedlsf"
+  },
   "bugs": {
     "url": "https://github.com/jedlsf/majik-service/issues"
   },
@@ -74,10 +78,11 @@
     "check:docs": "node scripts/check-doc-links.mjs"
   },
   "dependencies": {
-    "@thezelijah/majik-sku": "^0.1.0",
-    "@thezelijah/majik-money": "^2.2.0"
+    "@thezelijah/majik-money": "^2.2.0",
+    "@thezelijah/majik-sku": "^0.1.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
