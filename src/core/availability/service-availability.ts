@@ -96,8 +96,9 @@ function readWindows(
     throw new RangeError(field + " exceeds the configured operating-window limit.");
   }
 
+  const entries: readonly unknown[] = value;
   const seen = new Set<string>();
-  const windows = value.map((entry, index) => {
+  const windows = entries.map((entry, index) => {
     const itemField = field + "[" + index + "]";
     if (!isRecord(entry)) throw new TypeError(itemField + " must be a plain object.");
     assertFields(
@@ -195,8 +196,9 @@ function readDateOverrides(value: unknown): readonly ServiceDateOverride[] {
     throw new RangeError("availability.dateOverrides exceeds the configured limit.");
   }
 
+  const entries: readonly unknown[] = value;
   const seen = new Set<string>();
-  return value.map((entry, index) => {
+  return entries.map((entry, index) => {
     const field = "availability.dateOverrides[" + index + "]";
     if (!isRecord(entry)) throw new TypeError(field + " must be a plain object.");
     assertFields(entry, ["date", "mode", "windows"], field);
@@ -231,8 +233,9 @@ function readBlackouts(value: unknown): readonly ServiceAvailabilityBlackout[] {
     throw new RangeError("availability.blackouts exceeds the configured limit.");
   }
 
+  const entries: readonly unknown[] = value;
   const seen = new Set<string>();
-  return value.map((entry, index) => {
+  return entries.map((entry, index) => {
     const field = "availability.blackouts[" + index + "]";
     if (!isRecord(entry)) throw new TypeError(field + " must be a plain object.");
     assertFields(entry, ["id", "startAt", "endAt", "reason"], field);
@@ -533,6 +536,12 @@ export function evaluateServiceAvailability(
   const duration = availability.duration;
   const durationMinutes = (input.end - input.start) / 60_000;
   const issues: ServiceAvailabilityIssue[] = [];
+  if (input.start < input.asOf) {
+    issues.push({
+      code: "start-in-past",
+      message: "The requested start time is earlier than the supplied evaluation time."
+    });
+  }
 
   if (
     duration?.minimumDurationMinutes !== undefined &&
