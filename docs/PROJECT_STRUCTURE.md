@@ -43,7 +43,7 @@ majik-service/
 │   │   │   └── service-capacity.ts     # Phase 4 capacity normalization and evaluation
 │   │   ├── constants/
 │   │   │   ├── index.ts
-│   │   │   └── service.ts             # Service and pricing limits
+│   │   │   └── service.ts             # Service, pricing, costing, availability and capacity limits
 │   │   ├── contracts/
 │   │   │   ├── index.ts
 │   │   │   ├── service-domain.ts
@@ -154,7 +154,7 @@ majik-service/
 
 - Every planned domain has a stable directory from Phase 1.
 - The pricing and costing placeholders have been replaced by the Phase 2 and Phase 3 implementation files.
-- Availability and capacity scaffolds now contain the Phase 4 policies, normalizers and evaluators; booking, usage, rental, planning, finance, serialization and protocol remain future phases.
+- Availability and capacity now contain the Phase 4 policies, normalizers and evaluators; booking, usage, rental, planning, finance, serialization and protocol remain future phases.
 - The curated `src/core/index.ts` exports the implemented Phase 1–4 APIs.
 - The package still exposes only the root, focused `majik-service` and curated `utils` subpaths; internal `src/core/**` paths are not package imports.
 - Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`.
