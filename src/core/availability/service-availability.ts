@@ -119,12 +119,13 @@ function readWindows(
     if (weekly) {
       return {
         id,
+        // The range check narrows this runtime value to the ISO weekday domain.
         weekday: readBoundedInteger(
           entry.weekday,
           itemField + ".weekday",
           1,
           7
-        ),
+        ) as ServiceWeeklyOperatingWindow["weekday"],
         startTime,
         endTime
       } satisfies ServiceWeeklyOperatingWindow;
