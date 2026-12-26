@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phase 1 establishes the MajikSKU-backed service foundation. Phase 2 adds optional composable price plans and deterministic quotes built entirely with MajikMoney. Costing, availability, booking, usage, rental and planning remain later phases.
+**MajikService 2.0 is under active implementation.** Phase 1 establishes the MajikSKU-backed service foundation. Phase 2 adds optional composable price plans and deterministic quotes. Phase 3 adds optional service-owned costing, aggregate cost estimates and unit-economics analysis, all using MajikMoney.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phase 1 is merged. Phase 2 pricing is being reviewed in the current pricing PR; run `npm run check` on that branch before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–2 are merged. Phase 3 costing is implemented on the current feature branch; run `npm run check` before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -88,10 +88,44 @@ console.log(quote.total.format());
 
 Pricing remains optional for custom-quoted or externally priced services. Explicit taxes are supplied by the application; the SDK does not infer tax rules. Refundable deposits remain separate from service charges and earned revenue. Custom pricing extensions receive typed runtime callbacks separately from persisted declarative configuration.
 
+## Phase 3 service costing
+
+A service may optionally define a costing plan independently of its price plan. Plans combine fixed allocations, variable driver costs, labor and resource costs, each classified as direct or indirect.
+
+```ts
+import { MajikMoney } from "@thezelijah/majik-money";
+import { assertServiceId, createService } from "@thezelijah/majik-service";
+
+const service = createService({
+  id: assertServiceId("studio-production"),
+  name: "Studio Production",
+  category: "Creative Services",
+  type: "project",
+  costing: {
+    currency: "PHP",
+    components: [
+      { id: "facility", name: "Facility allocation", kind: "fixed", classification: "indirect", amount: MajikMoney.fromMajor(500, "PHP") },
+      { id: "labor", name: "Production labor", kind: "labor", classification: "direct", unit: "hour", unitCost: MajikMoney.fromMajor(800, "PHP"), increment: 0.5, rounding: "ceil" }
+    ]
+  }
+});
+
+const estimate = service.getCostEstimate({ quantities: { labor: 3.25 } });
+const economics = service.getUnitEconomics({
+  revenue: MajikMoney.fromMajor(5000, "PHP"),
+  units: 2,
+  costInput: { quantities: { labor: 3.25 } }
+});
+```
+
+Fixed costs are allocated once across the complete estimate scope. Variable, labor and resource quantities represent aggregate driver use across that scope; every non-fixed component requires an explicit quantity, including zero when there is no usage. Unit economics derives gross profit/margin, contribution/margin, estimated profit, markup, per-unit amounts and break-even. Revenue is supplied by the application, so costing also works for custom-quoted or externally priced services.
+
+These outputs are estimates, not actual accounting records. Payroll, expense capture, depreciation, inventory valuation, resource directories and accounting recognition remain application-owned.
+
 ## Planned domains
 
 - **Pricing:** implemented in Phase 2; optional composable plans, tiers, add-ons, adjustments, deposits and quote breakdowns.
-- **Costing:** cost components and driver-based unit economics.
+- **Costing:** implemented in Phase 3; optional cost plans, driver-based estimates, profitability and break-even.
 - **Availability and capacity:** time-zone-aware operating windows, blackouts and capacity evaluation.
 - **Bookings:** standalone booking records and lifecycle transitions.
 - **Usage and quotas:** meter definitions, allowance, limits and deterministic overage calculations.

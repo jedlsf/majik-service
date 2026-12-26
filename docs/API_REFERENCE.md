@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phase 1 service foundation is merged. Phase 2 composable pricing is implemented on the current pricing branch; run the full package check before treating this branch as verified. Costing and later operational domains remain roadmap targets.
+> **Implementation status:** Phases 1–2 are merged. Phase 3 costing is implemented on the current feature branch; run the full package check before treating the branch as verified. Later operational domains remain roadmap targets.
 
 ## Package imports
 
@@ -24,7 +24,7 @@ MajikSKU<ServiceMetadata<TType, TAttributes>, ServiceSettings, TId>
 
 MajikSKU owns shared identity, name, slug, category, SKU, description, photos, timestamps, status, visibility, restrictions, validated updates, validation composition and the base JSON projection.
 
-MajikService adds service-specific metadata, an optional declarative price plan, validated pricing updates, deterministic quote calculation and a runtime capability registry. It does not own bookings, usage history, rental agreements or cached financial projections.
+MajikService adds service-specific metadata, optional declarative price and cost plans, validated updates, deterministic quote/cost calculations and a runtime capability registry. It does not own bookings, usage history, rental agreements or cached financial projections.
 
 ### Classifications and settings
 
@@ -44,6 +44,7 @@ MajikService adds service-specific metadata, an optional declarative price plan,
 
 - `attributes: TAttributes` — a typed, bounded JSON-compatible record.
 - `pricing?: ServicePricing` — an optional composable price plan. Services without a plan remain valid for custom quotes, complimentary offerings or external pricing.
+- `costing?: ServiceCosting` — an optional service-owned cost plan. Services without a plan remain valid when costs are estimated externally or are not applicable.
 
 Supported attribute values are strings, finite numbers, booleans, null, dense arrays and plain nested records. Accessors, cycles, sparse arrays, symbol keys, undefined, non-finite numbers, custom `toJSON` values and class instances are rejected. Attribute snapshots are detached from caller-owned objects.
 
@@ -189,11 +190,51 @@ No tax is inferred or calculated by rate. Tax amounts are explicit inputs. Depos
 
 All live monetary values are `MajikMoney`. A plan must use a supported MajikMoney currency, and all amounts and extension results must match it. No implicit currency conversion is performed.
 
-## Later APIs — roadmap targets
+## Phase 3 — service costing
 
-The following areas are not implemented by Phase 2:
+### Cost plan
 
-- **Costing:** `ServiceCostComponent`, cost drivers, derived unit costs, profit, margin and markup.
+`ServiceCosting` is optional service metadata with one supported currency and bounded cost components. Every component has a unique ID, name and `classification: "direct" | "indirect"`; an optional category label may further group it.
+
+| Kind | Cost behavior |
+| --- | --- |
+| `fixed` | One `MajikMoney` amount allocated once across the complete estimate scope. |
+| `variable` | Unit cost multiplied by an explicit quantity for quantity, time, booking, session, resource, usage or period driver. |
+| `labor` | Time-based unit cost for minute, hour or day, with increment, ceil/floor/nearest rounding and optional minimum/maximum billable units. |
+| `resource` | Unit cost multiplied by an explicit resource, time, booking, session, usage or period quantity. |
+
+Fixed/variable behavior is independent of direct/indirect classification. Quantities represent aggregate driver use for the complete estimate scope, not automatically one service unit. Every non-fixed component requires an explicit non-negative finite quantity; use zero when there is no usage. Unknown IDs and unsupported inputs are rejected.
+
+### Cost estimate and unit economics
+
+`estimateServiceCosting(costing, input)` returns ordered component lines and reconciled `fixedCostTotal`, `variableCostTotal`, `directCostTotal`, `indirectCostTotal` and `totalCost`. It does not mutate the plan or cache results.
+
+`calculateServiceUnitEconomics(costEstimate, revenue, units)` accepts aggregate revenue as `MajikMoney` and a positive safe-integer unit count representing the same scope as the cost estimate. Revenue must use the cost currency and may be zero but not negative.
+
+- Gross profit = revenue − direct costs; gross margin = gross profit / revenue.
+- Contribution = revenue − variable costs; contribution margin = contribution / revenue.
+- Estimated profit = revenue − total cost; markup = estimated profit / total cost.
+- Per-unit revenue, cost, profit and contribution divide their aggregate values by the supplied unit count.
+- Break-even units = ceiling(fixed cost / contribution per unit), when contribution per unit is positive. With no fixed cost and positive contribution, break-even units are zero. Non-positive contribution produces `null` break-even values.
+- Ratios are finite signed numbers; zero denominators return `null` rather than throwing.
+
+### Service methods and standalone functions
+
+| API | Behavior |
+| --- | --- |
+| `setCosting(costing)` | Normalize and atomically replace the complete cost plan. |
+| `getCostEstimate(input)` | Calculate a fresh aggregate cost estimate from the current plan. |
+| `getUnitEconomics(input)` | Estimate costs from `input.costInput` and analyze against `input.revenue` and `input.units`. |
+| `normalizeServiceCosting(value)` | Validate and return a detached canonical cost plan. |
+| `estimateServiceCosting(costing, input)` | Pure deterministic cost estimate calculator. |
+| `calculateServiceUnitEconomics(costEstimate, revenue, units)` | Pure unit-economics and break-even calculation. |
+
+`MAJIK_SERVICE_COSTING_LIMITS` exports the component, identifier, name, category, unit, quantity and increment bounds. All amounts use live `MajikMoney` values in one plan currency. Costing outputs are estimates, not expense records, payroll, accounting entries or recognized profit. Revenue is supplied by the application; this API does not require a MajikService price plan.
+
+## Later APIs — roadmap targets after Phase 3
+
+The following areas are not implemented by Phase 3:
+
 - **Availability/capacity:** `ServiceSchedule`, blackouts, resource requirements, capacity plans and availability queries.
 - **Booking:** standalone `ServiceBooking` identity, participants, resource references, quote snapshots and lifecycle.
 - **Usage/quotas:** meter definitions, usage-event aggregation, quota windows, limits and overage calculations.

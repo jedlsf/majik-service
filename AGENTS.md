@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules. Phase 1 implements the service foundation; Phase 2 implements pricing. Later-domain `index.ts` placeholders export nothing and are not public APIs until their phase is implemented and tested.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing and Phase 3 implements costing. Later-domain `index.ts` placeholders export nothing and are not public APIs until their phase is implemented and tested.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
@@ -31,7 +31,8 @@ Repository guidance for developers and coding agents working on MajikService.
 - ServiceBooking and ServiceRentalAgreement remain standalone records with their own lifecycle and protocol.
 - Usage events and operational history are supplied/persisted by the consuming application; do not add unbounded history to MajikService metadata.
 - Derived quotes, cost totals and financial projections are calculated on demand, not cached in mutable metadata.
-- Price plans are optional, declarative and bounded. Live monetary values use MajikMoney; extensions are runtime-only and never serialized.
+- Price and cost plans are optional, declarative and bounded. Live monetary values use MajikMoney; pricing extensions are runtime-only and never serialized.
+- Costing estimates use explicit aggregate driver quantities. Fixed cost allocations are applied once per estimate scope; derived cost and unit-economics values are never cached.
 
 ## Phase 1 service foundation
 
@@ -56,6 +57,18 @@ Repository guidance for developers and coding agents working on MajikService.
 - Keep serialized plans declarative; callbacks belong only in quote-time runtime extension registries.
 - Keep Money-aware cloning/projection internal. The public `cloneServiceData` remains JSON-only.
 - Quote calculation must be deterministic and side-effect-free. Never cache the result in service metadata.
+
+## Phase 3 costing
+
+- `ServiceMetadata` has optional `costing?: ServiceCosting`, independent of optional pricing.
+- Supported cost components are fixed, variable, labor and resource; each is classified direct or indirect.
+- Fixed costs apply once per estimate scope. Every non-fixed component requires an explicit non-negative aggregate driver quantity, including zero.
+- Supported drivers are quantity, time, booking, session, resource, usage and period; labor is time-based with explicit increments, rounding and optional min/max units.
+- Cost totals are derived on demand and reconcile fixed + variable and direct + indirect to total.
+- Unit economics accepts aggregate application-supplied MajikMoney revenue and a positive unit count for the same scope.
+- Gross profit uses direct costs; contribution uses variable costs; estimated profit and markup use total costs.
+- Break-even is unavailable when unit contribution is non-positive. Zero denominators yield null ratios.
+- Cost outputs are estimates, not actual expenses, payroll, tax computations or accounting recognition.
 
 ## Domain invariants
 

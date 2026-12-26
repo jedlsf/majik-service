@@ -3,6 +3,7 @@ import { MajikSKUValidationResult } from "@thezelijah/majik-sku/majik-sku";
 import { ServiceStatus, ServiceVisibility } from "../constants/service.js";
 import { cloneServiceData } from "../utils/service-data.js";
 import { normalizeServicePricing } from "../pricing/service-pricing.js";
+import { normalizeServiceCosting } from "../costing/service-costing.js";
 
 /** Stable service-domain validation issue codes. */
 export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
@@ -11,7 +12,8 @@ export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
   settingsInvalid: "majik-service.settings.invalid",
   statusInvalid: "majik-service.settings.status.invalid",
   visibilityInvalid: "majik-service.settings.visibility.invalid",
-  pricingInvalid: "majik-service.pricing.invalid"
+  pricingInvalid: "majik-service.pricing.invalid",
+  costingInvalid: "majik-service.costing.invalid"
 } as const);
 
 /** Union of stable service-domain validation issue codes. */
@@ -85,7 +87,7 @@ export function validateMajikService(
 
   if (!hasOnlySupportedFields(
     metadataValue,
-    new Set(["sku", "category", "type", "description", "photos", "attributes", "pricing"])
+    new Set(["sku", "category", "type", "description", "photos", "attributes", "pricing", "costing"])
   )) {
     issues.push({
       code: MAJIK_SERVICE_VALIDATION_CODES.metadataInvalid,
@@ -105,6 +107,21 @@ export function validateMajikService(
         message: error instanceof Error
           ? error.message
           : "must be a valid declarative service price plan."
+      });
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(metadataValue, "costing")) {
+    const costing = readOwnValue(metadataValue, "costing");
+    try {
+      normalizeServiceCosting(costing);
+    } catch (error) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.costingInvalid,
+        field: "metadata.costing",
+        message: error instanceof Error
+          ? error.message
+          : "must be a valid declarative service cost plan."
       });
     }
   }

@@ -45,6 +45,18 @@ import type {
   ServicePricingExtensionRegistry
 } from "./contracts/service-pricing.js";
 import { validateMajikService } from "./validation/service-validation.js";
+import {
+  normalizeServiceCosting,
+  estimateServiceCosting,
+  calculateServiceUnitEconomics
+} from "./costing/index.js";
+import type {
+  ServiceCosting,
+  ServiceCostEstimate,
+  ServiceCostEstimateInput,
+  ServiceUnitEconomics,
+  ServiceUnitEconomicsInput
+} from "./contracts/service-costing.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -465,6 +477,31 @@ export class MajikService<
     return this.update({
       metadata: { pricing: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
     });
+  }
+
+  /** Replace and validate the complete declarative cost plan atomically. */
+  setCosting(costing: ServiceCosting): this {
+    const normalized = normalizeServiceCosting(costing);
+    return this.update({
+      metadata: { costing: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Calculate a fresh aggregate cost estimate from the current service cost plan. */
+  getCostEstimate(input: ServiceCostEstimateInput): ServiceCostEstimate {
+    this.assertValid();
+    const costing = this.metadata.costing;
+    if (costing === undefined) {
+      throw new RangeError("This service does not have a configured costing plan.");
+    }
+    return estimateServiceCosting(costing, input);
+  }
+
+  /** Calculate cost and unit economics for the same aggregate service scope. */
+  getUnitEconomics(input: ServiceUnitEconomicsInput): ServiceUnitEconomics {
+    const snapshot = cloneServiceMoneyData(input, "unit economics input");
+    const estimate = this.getCostEstimate(snapshot.costInput);
+    return calculateServiceUnitEconomics(estimate, snapshot.revenue, snapshot.units);
   }
 
   /** Calculate a fresh quote from the current service price plan. */

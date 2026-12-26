@@ -1,6 +1,6 @@
 # MajikService 2.0 — Project Structure
 
-This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phase 2 implements the pricing domain; later operational and financial domains remain structural placeholders until their roadmap phases.
+This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phase 2 implements pricing and Phase 3 implements costing; later operational and financial domains remain structural placeholders until their roadmap phases.
 
 ## Repository tree
 
@@ -18,9 +18,11 @@ majik-service/
 │       ├── plans/
 │       │   ├── 2026-12-26-majik-service-phase-1-service-foundation.md
 │       │   ├── 2026-12-26-majik-service-phase-2-pricing.md
+│       │   └── 2026-12-26-majik-service-phase-3-costing.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
+│           └── 2026-12-26-majik-service-phase-3-costing-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -41,9 +43,13 @@ majik-service/
 │   │   ├── contracts/
 │   │   │   ├── index.ts
 │   │   │   ├── service-domain.ts
-│   │   │   └── service-pricing.ts
+│   │   │   ├── service-pricing.ts
+│   │   │   └── service-costing.ts
 │   │   ├── costing/
-│   │   │   └── index.ts              # Phase 3 scaffold
+│   │   │   ├── index.ts
+│   │   │   ├── service-costing.ts
+│   │   │   ├── service-cost-estimate.ts
+│   │   │   └── service-unit-economics.ts
 │   │   ├── factory/
 │   │   │   ├── create-majik-service.ts
 │   │   │   └── index.ts
@@ -81,6 +87,7 @@ majik-service/
 ├── tests/
 │   ├── types/
 │   │   ├── majik-service-pricing.types.ts
+│   │   ├── majik-service-costing.types.ts
 │   │   └── majik-service.types.ts
 │   └── unit/
 │       └── core/
@@ -90,6 +97,8 @@ majik-service/
 │           ├── package-foundation.test.ts
 │           ├── pricing/
 │           │   └── service-pricing.test.ts
+│           ├── costing/
+│           │   └── service-costing.test.ts
 │           ├── service-data.test.ts
 │           └── service-factory.test.ts
 ├── .gitignore
@@ -113,24 +122,26 @@ majik-service/
 | Area | Current files | State |
 | --- | --- | --- |
 | Service model | `src/core/majik-service.ts` | Phase 1 implemented |
-| Service and pricing contracts | `src/core/contracts/` | Phase 1–2 implemented |
+| Service, pricing and costing contracts | `src/core/contracts/` | Phase 1–3 implemented |
 | Types and IDs | `src/core/types/` | Phase 1 implemented |
-| Constants and limits | `src/core/constants/` | Phase 1–2 implemented |
-| Factory | `src/core/factory/` | Phase 1–2 implemented |
+| Constants and limits | `src/core/constants/` | Phase 1–3 implemented |
+| Factory | `src/core/factory/` | Phase 1–3 implemented |
 | Pricing normalization | `src/core/pricing/service-pricing.ts` | Phase 2 implemented |
 | Quote calculation | `src/core/pricing/service-pricing-quote.ts` | Phase 2 implemented |
 | Pricing validation | `src/core/validation/service-validation.ts` | Phase 2 implemented |
-| Money-aware data boundary | `src/core/utils/service-money-data.ts` | Phase 2 internal helper |
+| Money-aware data boundary | `src/core/utils/service-money-data.ts` | Phase 2–3 internal helper |
 | MajikSKU capabilities | `src/core/capabilities/` | Integrated |
 | Runtime pricing tests | `tests/unit/core/pricing/` | Phase 2 coverage added |
-| Public type tests | `tests/types/` | Phase 1–2 coverage added |
+| Costing normalization and calculators | `src/core/costing/` | Phase 3 implementation |
+| Runtime costing tests | `tests/unit/core/costing/` | Phase 3 coverage added |
+| Public type tests | `tests/types/` | Phase 1–3 coverage added |
 
 ## Future-domain scaffolding
 
 - Every planned domain has a stable directory from Phase 1.
-- The pricing placeholder has been replaced by the Phase 2 implementation files.
-- Costing, availability, capacity, booking, usage, rental, planning, finance, serialization and protocol placeholders remain empty phase markers and are not functional APIs.
-- The curated `src/core/index.ts` exports only implemented Phase 1 and Phase 2 APIs.
+- The pricing and costing placeholders have been replaced by the Phase 2 and Phase 3 implementation files.
+- Availability, capacity, booking, usage, rental, planning, finance, serialization and protocol placeholders remain empty phase markers and are not functional APIs.
+- The curated `src/core/index.ts` exports only implemented Phase 1, Phase 2 and Phase 3 APIs.
 - The package still exposes only the root, focused `majik-service` and curated `utils` subpaths; internal `src/core/**` paths are not package imports.
 - Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`.
 

@@ -57,3 +57,15 @@ export const MAJIK_SERVICE_PRICING_LIMITS = Object.freeze({
   maximumQuantity: 1_000_000_000,
   maximumIncrement: 1_000_000
 } as const);
+
+
+/** Bounded declarative costing limits shared by normalization and estimation. */
+export const MAJIK_SERVICE_COSTING_LIMITS = Object.freeze({
+  components: 250,
+  idLength: 128,
+  nameLength: 200,
+  categoryLength: 128,
+  unitLength: 64,
+  maximumQuantity: 1_000_000_000,
+  maximumIncrement: 1_000_000
+} as const);
