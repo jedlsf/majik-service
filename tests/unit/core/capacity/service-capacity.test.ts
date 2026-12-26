@@ -58,6 +58,10 @@ describe("MajikService capacity normalization", () => {
     })).toThrow(/duplicate/i);
 
     expect(() => normalizeServiceCapacity({
+      resourceRequirements: [{ key: "room", unitsPerBooking: 1.5 }]
+    })).toThrow(/safe integer/i);
+
+    expect(() => normalizeServiceCapacity({
       maximumSeats: 10
     })).toThrow(/unsupported field/i);
   });
