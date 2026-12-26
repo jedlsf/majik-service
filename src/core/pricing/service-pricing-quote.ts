@@ -143,7 +143,10 @@ function getExtension(
   key: string
 ): ServicePricingExtension | undefined {
   if (registry === undefined) return undefined;
-  if (registry instanceof Map) return registry.get(key);
+  const mapLike = registry as ReadonlyMap<string, ServicePricingExtension>;
+  if (typeof mapLike.get === "function") {
+    return mapLike.get.call(registry, key);
+  }
   let plain = false;
   try {
     plain = isPlainRecord(registry);
