@@ -223,7 +223,73 @@ try {
     stdio: "inherit"
   });
 
-  console.log("Packed file allowlist and all declared export targets verified.");
+  const consumerTypes = path.join(consumerRoot, "consumer.mts");
+  writeFileSync(
+    consumerTypes,
+    [
+      'import { assertServiceId, createService, ServiceType } from "@thezelijah/majik-service";',
+      'import type { ServiceAttributes, ServiceId } from "@thezelijah/majik-service";',
+      'import { assertServiceId as assertUtilityServiceId } from "@thezelijah/majik-service/utils";',
+      'import type { ServiceId as UtilityServiceId } from "@thezelijah/majik-service/utils";',
+      "",
+      "const id: ServiceId = assertServiceId(\"consumer-type-smoke\");",
+      "const utilityId: UtilityServiceId = assertUtilityServiceId(\"utility-type-smoke\");",
+      "const service = createService({",
+      "  id,",
+      '  name: "External Type Consumer",',
+      '  category: "Package Verification",',
+      '  type: "seminar",',
+      "  attributes: { seats: 48, accessible: true }",
+      "});",
+      "",
+      'const narrowedType: "seminar" = service.type;',
+      "const seatCount: number = service.metadata.attributes.seats;",
+      "const attributes: ServiceAttributes = { enabled: true, count: 2 };",
+      "const builtInType: ServiceType = ServiceType.EVENT;",
+      "",
+      "// @ts-expect-error The published factory requires a branded ServiceId.",
+      'createService({ id: "unbranded-id", name: "Invalid", category: "Tests", type: "other" });',
+      "",
+      "// @ts-expect-error Published service attributes must remain JSON-compatible.",
+      "const invalidAttributes: ServiceAttributes = { value: undefined };",
+      "",
+      "void utilityId;",
+      "void narrowedType;",
+      "void seatCount;",
+      "void attributes;",
+      "void builtInType;",
+      "void invalidAttributes;"
+    ].join("\n"),
+    "utf8"
+  );
+
+  const compilerPath = path.join(
+    repositoryRoot,
+    "node_modules",
+    "typescript",
+    "bin",
+    "tsc"
+  );
+  execFileSync(process.execPath, [
+    compilerPath,
+    consumerTypes,
+    "--noEmit",
+    "--strict",
+    "--exactOptionalPropertyTypes",
+    "--noUncheckedIndexedAccess",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "NodeNext",
+    "--moduleResolution",
+    "NodeNext"
+  ], {
+    cwd: consumerRoot,
+    stdio: "inherit"
+  });
+
+  console.log("Packed runtime entry points, public declarations and export targets verified.");
 } finally {
   rmSync(temporaryRoot, { recursive: true, force: true });
 }
