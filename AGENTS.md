@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules, with the complete v2 domain directory tree scaffolded in Phase 1. Future-phase `index.ts` placeholders export nothing and are not public APIs until their phase is implemented and tested.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation; Phase 2 implements pricing. Later-domain `index.ts` placeholders export nothing and are not public APIs until their phase is implemented and tested.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
@@ -31,6 +31,7 @@ Repository guidance for developers and coding agents working on MajikService.
 - ServiceBooking and ServiceRentalAgreement remain standalone records with their own lifecycle and protocol.
 - Usage events and operational history are supplied/persisted by the consuming application; do not add unbounded history to MajikService metadata.
 - Derived quotes, cost totals and financial projections are calculated on demand, not cached in mutable metadata.
+- Price plans are optional, declarative and bounded. Live monetary values use MajikMoney; extensions are runtime-only and never serialized.
 
 ## Phase 1 service foundation
 
@@ -42,6 +43,19 @@ Repository guidance for developers and coding agents working on MajikService.
 - Compose service validation with `MajikSKUValidationResult.combine(super.validateSelf(), ...)`.
 - Keep runtime capabilities in `MajikSKUCapabilityRegistry`, outside metadata and JSON.
 - Preserve MajikSKU rollback/timestamp behavior for rejected updates.
+
+## Phase 2 pricing
+
+- `ServiceMetadata` has optional `pricing?: ServicePricing`; absence is valid and does not imply a free quote.
+- Use only `MajikMoney` for every price and quote amount. One plan has one supported currency; reject mixed currency and do not perform FX.
+- The supported components are fixed, time, quantity, session, booking, project, usage, rental, recurring, volume/graduated tiers, deposits and keyed runtime extensions.
+- Volume tiers apply one selected rate to all units. Graduated tiers charge each band and require a final unbounded tier.
+- Percentage adjustments use the pre-adjustment service subtotal. Aggregate discounts cannot exceed that subtotal.
+- Tax is caller-supplied as explicit Money lines. Do not infer tax law or calculate taxes from jurisdiction.
+- Deposits are separate from service revenue and have explicit refundable flags.
+- Keep serialized plans declarative; callbacks belong only in quote-time runtime extension registries.
+- Keep Money-aware cloning/projection internal. The public `cloneServiceData` remains JSON-only.
+- Quote calculation must be deterministic and side-effect-free. Never cache the result in service metadata.
 
 ## Domain invariants
 
