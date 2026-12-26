@@ -475,7 +475,7 @@ function readEvaluationInput(value: ServiceAvailabilityEvaluationInput): {
   readonly asOf: number;
   readonly units: number;
   readonly occupancies: ServiceAvailabilityEvaluationInput["occupancies"];
-  readonly resourceCapacities: ServiceAvailabilityEvaluationInput["resourceCapacities"];
+  readonly resourceCapacities?: ServiceAvailabilityEvaluationInput["resourceCapacities"];
 } {
   const snapshot = cloneServiceData(value, "availability evaluation input");
   if (!isRecord(snapshot)) throw new TypeError("availability evaluation input must be a plain object.");
