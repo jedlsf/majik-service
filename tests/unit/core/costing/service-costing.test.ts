@@ -177,6 +177,43 @@ describe("MajikService cost estimates", () => {
     expect(minimum.lines[0]?.billableQuantity).toBe(0.5);
     expect(minimum.totalCost.toMinorString()).toBe("5000");
     expect(() => estimateServiceCosting(costing, { quantities: { labor: 2.1 } })).toThrow(/maximum/i);
+
+    const largeBounds = normalizeServiceCosting({
+      currency: "PHP",
+      components: [{
+        id: "large-labor",
+        name: "Large labor allocation",
+        kind: "labor",
+        classification: "direct",
+        unit: "hour",
+        unitCost: money(1),
+        increment: 1,
+        rounding: "ceil",
+        minimumBillableUnits: 1_000_001,
+        maximumBillableUnits: 1_000_002
+      }]
+    });
+    expect(largeBounds.components[0]?.kind).toBe("labor");
+  });
+
+  it("applies floor, nearest and ceil labor rounding deterministically", () => {
+    const estimateFor = (rounding: "floor" | "nearest" | "ceil") => estimateServiceCosting({
+      currency: "PHP",
+      components: [{
+        id: "labor",
+        name: "Labor",
+        kind: "labor",
+        classification: "direct",
+        unit: "hour",
+        unitCost: money(100),
+        increment: 0.5,
+        rounding
+      }]
+    }, { quantities: { labor: 1.26 } });
+
+    expect(estimateFor("floor").lines[0]?.billableQuantity).toBe(1);
+    expect(estimateFor("nearest").lines[0]?.billableQuantity).toBe(1.5);
+    expect(estimateFor("ceil").lines[0]?.billableQuantity).toBe(1.5);
   });
 
   it("does not mutate a normalized cost plan while estimating", () => {
