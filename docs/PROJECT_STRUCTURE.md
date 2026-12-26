@@ -18,11 +18,13 @@ majik-service/
 │       ├── plans/
 │       │   ├── 2026-12-26-majik-service-phase-1-service-foundation.md
 │       │   ├── 2026-12-26-majik-service-phase-2-pricing.md
-│       │   └── 2026-12-26-majik-service-phase-3-costing.md
+│       │   ├── 2026-12-26-majik-service-phase-3-costing.md
+│       │   ├── 2026-12-27-majik-service-phase-4-availability-capacity.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
-│           └── 2026-12-26-majik-service-phase-3-costing-design.md
+│           ├── 2026-12-26-majik-service-phase-3-costing-design.md
+│           ├── 2026-12-27-majik-service-phase-4-availability-capacity-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -80,7 +82,8 @@ majik-service/
 │   │   ├── utils/
 │   │   │   ├── index.ts
 │   │   │   ├── service-data.ts
-│   │   │   └── service-money-data.ts
+│   │   │   ├── service-money-data.ts
+│   │   │   └── service-date-time.ts
 │   │   ├── validation/
 │   │   │   ├── index.ts
 │   │   │   └── service-validation.ts
@@ -141,7 +144,7 @@ majik-service/
 | Runtime costing tests | `tests/unit/core/costing/` | Phase 3 coverage added |
 | Availability and capacity evaluators | `src/core/availability/`, `src/core/capacity/` | Phase 4 implementation |
 | Runtime availability/capacity tests | `tests/unit/core/availability/`, `tests/unit/core/capacity/` | Phase 4 coverage added |
-| Public type tests | `tests/types/` | Phase 1–3 coverage added |
+| Public type tests | `tests/types/` | Phase 1–4 coverage added |
 
 ## Future-domain scaffolding
 
