@@ -13,11 +13,11 @@ This is a clean breaking rewrite targeting version 2.0.0. The existing 1.x API, 
 
 ## 2. Context and repository findings
 
-The original repository was a small TypeScript package with a flat source layout. Its main model combined service identity, a single rate, Cost of Service components, monthly capacity and cached monthly finance. The package test script was a placeholder.
+The current repository is a small TypeScript package with a flat source layout: `src/majik-service.ts`, `src/types.ts`, `src/enums.ts`, `src/utils.ts` and `src/index.ts`. Its main model combines service identity, a single rate, Cost of Service components, monthly capacity and cached monthly finance. The package test script is a placeholder.
 
 MajikProduct 2.0 provides the relevant migration precedent: a focused domain extension of MajikSKU, domain-oriented `src/core` modules, explicit root and focused facades, contracts, constants, types, validation, factories, protocol and serialization, Vitest runtime/type tests, package verification and comprehensive documentation.
 
-MajikProduct directly extends MajikSKU and uses MajikMoney. MajikService follows the same architecture pattern while owning service-specific domains.
+MajikProduct directly extends MajikSKU and uses MajikMoney. MajikService should follow that same architecture pattern while owning service-specific domains.
 
 ## 3. Approaches considered
 
@@ -89,11 +89,20 @@ Service metadata extends MajikSKU base metadata with service-specific attributes
 
 ### Composable pricing
 
-A ServicePricing plan contains a bounded, ordered set of typed components and adjustments. Component kinds cover fixed/base fee, time/duration, session, booking, project, quantity, recurring charge, volume or graduated tier, usage and quota overage, rental duration, module, add-on, deposit and explicit adjustment.
+A ServicePricing plan contains a bounded, ordered set of typed components and adjustments. Component kinds cover:
+- fixed/base fee;
+- time/duration (minute, hour, day, week, month or application-defined supported unit);
+- session, booking, project or quantity;
+- recurring charge;
+- volume or graduated tier;
+- usage and quota overage;
+- rental duration;
+- module and add-on;
+- deposit and explicit adjustment.
 
-Time components define billable increment, rounding mode and optional minimum/maximum duration. Tier definitions distinguish volume from graduated semantics. Custom pricing uses registered typed extensions. Persisted pricing remains declarative JSON-compatible data.
+Time components define billable increment, rounding mode and optional minimum/maximum duration. Tier definitions distinguish volume from graduated semantics. Conditions/modifiers can use supported declarative context such as day/time windows, quantity and booking lead time. Application-specific pricing uses registered typed extensions.
 
-A quote is deterministic from the plan and explicit quote inputs. It returns line items, quantity/unit information, applied tier/modifier details, subtotal/adjustments/deposit/tax inputs and total. Refundable deposits and tax amounts are distinguishable from earned service revenue. The engine does not calculate tax law or infer external fees.
+A price quote is deterministic from the plan and explicit quote inputs. It returns line items, quantity/unit information, applied tier/modifier details, subtotal/adjustments/deposit/tax inputs and total. Refundable deposits and tax amounts are distinguishable from earned service revenue. The engine does not calculate tax law or infer external fees.
 
 ### Costing
 
@@ -119,7 +128,7 @@ ServiceUsagePolicy defines meters, units, quota periods, included quantities, ro
 
 ### Rental agreements
 
-Rental configuration defines allowed durations, rate basis, minimum rental period, deposit, extension policy, return policy and late charges. ServiceRentalAgreement is a standalone lifecycle entity linked to a service and optionally a booking. It snapshots applicable commercial terms. Deposits are separately tracked from earned revenue; the SDK does not determine when a deposit is legally or financially recognized.
+ServiceRental configuration defines allowed durations, rate basis, minimum rental period, deposit, extension policy, return policy and late charges. ServiceRentalAgreement is a standalone lifecycle entity linked to a service and optionally a booking. It snapshots applicable commercial terms. Deposits are separately tracked from earned revenue; the SDK does not determine when a deposit is legally or financially recognized.
 
 ### Planning
 
@@ -133,7 +142,7 @@ Period projections calculate estimated gross/net revenue, direct cost, gross pro
 
 - Compose inherited and service-specific validation results.
 - Provide stable service-domain validation codes.
-- Validate monetary values, currency, component IDs, quantities, tiers, durations, time zones, intervals, schedules, quota periods, booking transitions, rental states and planning data.
+- Validate all monetary values, currency, component IDs, quantities, tiers, durations, time zones, intervals, schedules, quota periods, booking transitions, rental states and planning data.
 - Inspect bounded own data properties without executing accessors.
 - Reject cycles, sparse arrays, unsupported values and unsafe data graphs at protocol boundaries.
 - Prepare detached candidate state, normalize it, validate the full candidate and commit atomically.
@@ -142,7 +151,7 @@ Period projections calculate estimated gross/net revenue, direct cost, gross pro
 
 ## 9. Protocol and serialization
 
-MajikService will own a service `schemaVersion` and include the independent MajikSKU `baseSchemaVersion`. ServiceBooking and ServiceRentalAgreement are standalone records with their own protocol versions.
+MajikService owns a service `schemaVersion` and includes the independent MajikSKU `baseSchemaVersion`. ServiceBooking and ServiceRentalAgreement are standalone records with their own protocol versions.
 
 All MajikMoney values are explicitly converted to canonical MajikMoney JSON DTOs. Runtime extension/capability instances, callbacks, derived projections and operational histories are not embedded in the service envelope.
 
@@ -168,9 +177,9 @@ Internal `src/core/**` paths are not public imports.
 ## 11. Engineering constraints
 
 - Strict TypeScript and ES modules, following MajikProduct's package and test conventions.
-- MajikSKU is the shared catalogue dependency; MajikMoney is used for every monetary value and calculation.
+- Reuse current MajikProduct dependency conventions: MajikSKU as a dependency and MajikMoney for every money operation. Exact minimum versions are checked when implementation starts.
 - Use import type for type-only imports and explicit named public exports.
-- No explicit or inferred `any`.
+- No explicit/inferred `any`.
 - Use Vitest; type tests must be included in typecheck.
 - Include package-tarball import tests and documentation link checks.
 - Preserve the explicitly selected Apache-2.0 license.
@@ -199,15 +208,15 @@ Each phase requires focused runtime tests and compile-time tests where relevant.
 
 ## 13. Acceptance criteria
 
-The rewrite is acceptable when its goals and boundaries are implemented, verified, documented and independently reviewed. This includes direct MajikSKU inheritance; extensible service types; composable pricing; MajikMoney-only monetary logic; focused costing, availability, capacity, booking, usage, rental and planning domains; standalone operational entities; safe versioned protocols; tested public package exports; and no accidental 1.x compatibility.
+The rewrite is acceptable when the goals and boundaries above are implemented, verified, documented, and independently reviewed. Specifically: direct MajikSKU inheritance; extensible typed service model; deterministic composable pricing; MajikMoney-only monetary logic; domain-separated costing, availability, capacity, booking, usage, rental and planning; standalone operational entities; safe versioned protocols; tested public package exports; and no accidental 1.x compatibility.
 
 ## 14. Builder review
 
-The material architecture choices are specified: hybrid entity ownership, pricing composition, capability extensibility, currency ownership, protocol boundaries and application-owned infrastructure. Exact public signatures, validation limits, state transition names and focused file decomposition remain implementation decisions governed by this specification.
+This proposal was reviewed from the perspective of an implementation engineer. The material choices are specified: hybrid entity ownership, pricing composition, capability extensibility, currency ownership, protocol boundaries and application-owned infrastructure. Exact public signatures, validation limits, state transition names and focused file decomposition are left to the implementation plan, provided they satisfy this specification.
 
 ## 15. Repository evidence reviewed
 
-- Original MajikService main: flat TypeScript source, one rate object, Cost of Service, monthly capacity and cached finance.
+- Current MajikService main: flat TypeScript source, one rate object, Cost of Service, monthly capacity and cached finance; test command is a placeholder.
 - MajikProduct 2.0 main: direct MajikSKU inheritance, domain modules, typed contracts, protocol/serialization, Vitest, package checks and documentation conventions.
 - MajikSKU main: shared SKU superclass, generic metadata/settings, validation/update/serialization, capability registry and safe-data utilities.
-- MajikProduct package metadata provides the nearest existing dependency convention for this rewrite.
+- MajikProduct package metadata currently depends on MajikSKU and MajikMoney, providing the nearest existing dependency convention for this rewrite.
