@@ -69,3 +69,29 @@ export const MAJIK_SERVICE_COSTING_LIMITS = Object.freeze({
   maximumQuantity: 1_000_000_000,
   maximumIncrement: 1_000_000
 } as const);
+
+/** Bounded schedule and time-zone evaluation limits for Phase 4. */
+export const MAJIK_SERVICE_AVAILABILITY_LIMITS = Object.freeze({
+  windows: 112,
+  dateOverrides: 366,
+  blackouts: 512,
+  idLength: 128,
+  reasonLength: 256,
+  timeZoneLength: 128,
+  maximumDurationMinutes: 44_640,
+  maximumNoticeMinutes: 525_600,
+  maximumAdvanceDays: 366,
+  maximumBufferMinutes: 10_080,
+  maximumCapacity: 1_000_000,
+  evaluationLocalDays: 40
+} as const);
+
+/** Bounded service and resource capacity limits for Phase 4. */
+export const MAJIK_SERVICE_CAPACITY_LIMITS = Object.freeze({
+  resourceRequirements: 100,
+  resourceKeyLength: 128,
+  referenceLength: 128,
+  occupancies: 10_000,
+  maximumCapacity: 1_000_000,
+  maximumBufferMinutes: 10_080
+} as const);

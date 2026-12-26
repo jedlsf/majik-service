@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 1–2 are merged. Phase 3 costing is implemented on the current feature branch; run the full package check before treating the branch as verified. Later operational domains remain roadmap targets.
+> **Implementation status:** Phases 1–3 are merged. Phase 4 availability and capacity are implemented on the current feature branch; run the full package check before treating Phase 4 as verified. Booking, usage, rental, planning and protocol domains remain roadmap targets.
 
 ## Package imports
 
@@ -231,11 +231,44 @@ Fixed/variable behavior is independent of direct/indirect classification. Quanti
 
 `MAJIK_SERVICE_COSTING_LIMITS` exports the component, identifier, name, category, unit, quantity and increment bounds. All amounts use live `MajikMoney` values in one plan currency. Costing outputs are estimates, not expense records, payroll, accounting entries or recognized profit. Revenue is supplied by the application; this API does not require a MajikService price plan.
 
-## Later APIs — roadmap targets after Phase 3
+## Phase 4 — availability and capacity
 
-The following areas are not implemented by Phase 3:
+### Availability policy
 
-- **Availability/capacity:** `ServiceSchedule`, blackouts, resource requirements, capacity plans and availability queries.
+ServiceMetadata optionally accepts availability: ServiceAvailability. A policy declares an IANA time zone and weekly local windows using ISO weekdays (Monday = 1, Sunday = 7) and 24-hour HH:mm times. An end time earlier than its start time crosses midnight; equal times are invalid.
+
+Date overrides are keyed by local YYYY-MM-DD dates and either close that date or replace its weekly windows. Blackouts use absolute ISO-8601 timestamps with an explicit UTC offset. Optional duration rules cover minimum, maximum and default elapsed minutes, duration increments, local start-time increments, minimum notice, maximum advance days, and pre/post buffers.
+
+DST wall-clock resolution is deterministic. Repeated fall-back openings resolve to the earlier instant and closings to the later instant. Nonexistent spring-forward boundaries shift forward by the size of the gap. Candidate duration is measured using elapsed instant minutes. maximumAdvanceDays is an elapsed 24-hour horizon from the explicit asOf input. Candidate starts earlier than asOf are unavailable.
+
+### Capacity policy
+
+ServiceMetadata optionally accepts capacity: ServiceCapacityPlan. It can constrain minimum/maximum units per booking, concurrent booking records, concurrent service units and abstract resource-class requirements. A resource requirement has a caller-defined key and integer unitsPerBooking; it does not identify an actual room, worker, device or asset.
+
+The capacity evaluator uses half-open intervals [start, end). It counts only caller-supplied overlapping occupancy records and applies pre/post buffers explicitly. Resource requirements need a capacity snapshot for each configured key. Every overlapping occupancy must provide usage for every configured resource class; missing snapshots are rejected rather than treated as zero.
+
+### Evaluation inputs and results
+
+Availability evaluation requires an explicit startAt, endAt, asOf, positive units and occupancies array. Pass occupancies: [] when no current bookings or holds exist. When the capacity plan has resource requirements, also pass resourceCapacities. The combined result exposes schedule issues, capacity issues, concurrent counts, remaining capacity and per-resource demand/occupancy.
+
+| API | Behavior |
+| --- | --- |
+| setAvailability(availability) | Validate and atomically replace the service operating policy. |
+| setCapacity(capacity) | Validate and atomically replace the service capacity policy. |
+| evaluateAvailability(input) | Evaluate the current schedule and capacity against explicit snapshots. |
+| normalizeServiceAvailability(value) | Validate and detach an availability policy. |
+| evaluateServiceAvailability(availability, capacity, input) | Pure combined schedule and capacity evaluation. |
+| normalizeServiceCapacity(value) | Validate and detach a capacity plan. |
+| evaluateServiceCapacity(capacity, input) | Pure service/resource capacity evaluation. |
+
+MAJIK_SERVICE_AVAILABILITY_LIMITS and MAJIK_SERVICE_CAPACITY_LIMITS expose the bounded policy and input limits.
+
+A successful evaluation is not a reservation or lock. The SDK does not create bookings, store holds, own resource directories or prevent concurrent requests from claiming the same remaining capacity. The application must re-check and enforce the result at its transaction/persistence boundary.
+
+## Later APIs — roadmap targets after Phase 4
+
+The following areas are not implemented by Phase 4:
+
 - **Booking:** standalone `ServiceBooking` identity, participants, resource references, quote snapshots and lifecycle.
 - **Usage/quotas:** meter definitions, usage-event aggregation, quota windows, limits and overage calculations.
 - **Rental lifecycle:** standalone `ServiceRentalAgreement` records, checkout/return and extension transitions.

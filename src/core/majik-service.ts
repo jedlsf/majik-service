@@ -57,6 +57,14 @@ import type {
   ServiceUnitEconomics,
   ServiceUnitEconomicsInput
 } from "./contracts/service-costing.js";
+import { normalizeServiceAvailability, evaluateServiceAvailability } from "./availability/index.js";
+import { normalizeServiceCapacity } from "./capacity/index.js";
+import type {
+  ServiceAvailability,
+  ServiceAvailabilityEvaluation,
+  ServiceAvailabilityEvaluationInput
+} from "./contracts/service-availability.js";
+import type { ServiceCapacityPlan } from "./contracts/service-capacity.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -515,6 +523,34 @@ export class MajikService<
       throw new RangeError("This service does not have a configured price plan.");
     }
     return quoteServicePricing(pricing, input, extensions);
+  }
+
+  /** Replace and validate the complete availability policy atomically. */
+  setAvailability(availability: ServiceAvailability): this {
+    const normalized = normalizeServiceAvailability(availability);
+    return this.update({
+      metadata: { availability: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Replace and validate the complete capacity plan atomically. */
+  setCapacity(capacity: ServiceCapacityPlan): this {
+    const normalized = normalizeServiceCapacity(capacity);
+    return this.update({
+      metadata: { capacity: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Evaluate the current schedule and capacity against caller-supplied occupancy snapshots. */
+  evaluateAvailability(
+    input: ServiceAvailabilityEvaluationInput
+  ): ServiceAvailabilityEvaluation {
+    this.assertValid();
+    const availability = this.metadata.availability;
+    if (availability === undefined) {
+      throw new RangeError("This service does not have a configured availability policy.");
+    }
+    return evaluateServiceAvailability(availability, this.metadata.capacity, input);
   }
 
   /** Validate the complete service before returning the inherited base JSON shape. */

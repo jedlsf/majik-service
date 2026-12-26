@@ -1,6 +1,6 @@
 # MajikService 2.0 — Project Structure
 
-This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phase 2 implements pricing and Phase 3 implements costing; later operational and financial domains remain structural placeholders until their roadmap phases.
+This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–4 implement pricing, costing, availability and capacity; later booking, usage, rental, planning and protocol domains remain structural placeholders until their roadmap phases.
 
 ## Repository tree
 
@@ -18,11 +18,13 @@ majik-service/
 │       ├── plans/
 │       │   ├── 2026-12-26-majik-service-phase-1-service-foundation.md
 │       │   ├── 2026-12-26-majik-service-phase-2-pricing.md
-│       │   └── 2026-12-26-majik-service-phase-3-costing.md
+│       │   ├── 2026-12-26-majik-service-phase-3-costing.md
+│       │   ├── 2026-12-27-majik-service-phase-4-availability-capacity.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
-│           └── 2026-12-26-majik-service-phase-3-costing-design.md
+│           ├── 2026-12-26-majik-service-phase-3-costing-design.md
+│           ├── 2026-12-27-majik-service-phase-4-availability-capacity-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -30,21 +32,25 @@ majik-service/
 ├── src/
 │   ├── core/
 │   │   ├── availability/
-│   │   │   └── index.ts              # Phase 4 scaffold
+│   │   │   ├── index.ts
+│   │   │   └── service-availability.ts # Phase 4 schedule normalization and evaluation
 │   │   ├── booking/
 │   │   │   └── index.ts              # Phase 5 scaffold
 │   │   ├── capabilities/
 │   │   │   └── index.ts              # MajikSKU capability composition
 │   │   ├── capacity/
-│   │   │   └── index.ts              # Phase 4 scaffold
+│   │   │   ├── index.ts
+│   │   │   └── service-capacity.ts     # Phase 4 capacity normalization and evaluation
 │   │   ├── constants/
 │   │   │   ├── index.ts
-│   │   │   └── service.ts             # Service and pricing limits
+│   │   │   └── service.ts             # Service, pricing, costing, availability and capacity limits
 │   │   ├── contracts/
 │   │   │   ├── index.ts
 │   │   │   ├── service-domain.ts
 │   │   │   ├── service-pricing.ts
-│   │   │   └── service-costing.ts
+│   │   │   ├── service-costing.ts
+│   │   │   ├── service-availability.ts
+│   │   │   └── service-capacity.ts
 │   │   ├── costing/
 │   │   │   ├── index.ts
 │   │   │   ├── service-costing.ts
@@ -76,7 +82,8 @@ majik-service/
 │   │   ├── utils/
 │   │   │   ├── index.ts
 │   │   │   ├── service-data.ts
-│   │   │   └── service-money-data.ts
+│   │   │   ├── service-money-data.ts
+│   │   │   └── service-date-time.ts
 │   │   ├── validation/
 │   │   │   ├── index.ts
 │   │   │   └── service-validation.ts
@@ -88,6 +95,7 @@ majik-service/
 │   ├── types/
 │   │   ├── majik-service-pricing.types.ts
 │   │   ├── majik-service-costing.types.ts
+│   │   ├── majik-service-availability.types.ts
 │   │   └── majik-service.types.ts
 │   └── unit/
 │       └── core/
@@ -99,6 +107,10 @@ majik-service/
 │           │   └── service-pricing.test.ts
 │           ├── costing/
 │           │   └── service-costing.test.ts
+│           ├── availability/
+│           │   └── service-availability.test.ts
+│           ├── capacity/
+│           │   └── service-capacity.test.ts
 │           ├── service-data.test.ts
 │           └── service-factory.test.ts
 ├── .gitignore
@@ -122,10 +134,10 @@ majik-service/
 | Area | Current files | State |
 | --- | --- | --- |
 | Service model | `src/core/majik-service.ts` | Phase 1 implemented |
-| Service, pricing and costing contracts | `src/core/contracts/` | Phase 1–3 implemented |
+| Service, pricing, costing, availability and capacity contracts | `src/core/contracts/` | Phase 1–4 implemented |
 | Types and IDs | `src/core/types/` | Phase 1 implemented |
-| Constants and limits | `src/core/constants/` | Phase 1–3 implemented |
-| Factory | `src/core/factory/` | Phase 1–3 implemented |
+| Constants and limits | `src/core/constants/` | Phase 1–4 implemented |
+| Factory | `src/core/factory/` | Phase 1–4 implemented |
 | Pricing normalization | `src/core/pricing/service-pricing.ts` | Phase 2 implemented |
 | Quote calculation | `src/core/pricing/service-pricing-quote.ts` | Phase 2 implemented |
 | Pricing validation | `src/core/validation/service-validation.ts` | Phase 2 implemented |
@@ -134,14 +146,16 @@ majik-service/
 | Runtime pricing tests | `tests/unit/core/pricing/` | Phase 2 coverage added |
 | Costing normalization and calculators | `src/core/costing/` | Phase 3 implementation |
 | Runtime costing tests | `tests/unit/core/costing/` | Phase 3 coverage added |
-| Public type tests | `tests/types/` | Phase 1–3 coverage added |
+| Availability and capacity evaluators | `src/core/availability/`, `src/core/capacity/` | Phase 4 implementation |
+| Runtime availability/capacity tests | `tests/unit/core/availability/`, `tests/unit/core/capacity/` | Phase 4 coverage added |
+| Public type tests | `tests/types/` | Phase 1–4 coverage added |
 
 ## Future-domain scaffolding
 
 - Every planned domain has a stable directory from Phase 1.
 - The pricing and costing placeholders have been replaced by the Phase 2 and Phase 3 implementation files.
-- Availability, capacity, booking, usage, rental, planning, finance, serialization and protocol placeholders remain empty phase markers and are not functional APIs.
-- The curated `src/core/index.ts` exports only implemented Phase 1, Phase 2 and Phase 3 APIs.
+- Availability and capacity now contain the Phase 4 policies, normalizers and evaluators; booking, usage, rental, planning, finance, serialization and protocol remain future phases.
+- The curated `src/core/index.ts` exports the implemented Phase 1–4 APIs.
 - The package still exposes only the root, focused `majik-service` and curated `utils` subpaths; internal `src/core/**` paths are not package imports.
 - Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`.
 

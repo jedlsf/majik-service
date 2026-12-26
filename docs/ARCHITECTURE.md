@@ -12,7 +12,8 @@ Application
   |     +-- Service classification and bounded attributes
   |     +-- Runtime-only capability registry
   |     +-- Optional declarative price plan and deterministic quote calculations
-  |     +-- Future costing and operational policy domains
+  |     +-- Optional service costing and unit-economics calculations
+  |     +-- Optional time-zone availability and capacity policies
   |
   +-- ServiceBooking (standalone operational record — later phase)
   +-- ServiceRentalAgreement (standalone operational record — later phase)
@@ -119,6 +120,16 @@ Fixed amounts are allocated once per estimate scope. Non-fixed components consum
 
 `setCosting` normalizes and atomically replaces the plan. `getCostEstimate` and `getUnitEconomics` produce fresh results from explicit caller inputs. Services without cost plans remain valid. Cost estimates do not represent payroll, expenses, accounting recognition, forecasts or actual financial statements.
 
+## Phase 4 availability and capacity
+
+Availability and capacity are optional service metadata, independent of service classification and pricing. The availability policy expresses weekly local windows in an explicit IANA time zone, date-specific closures/replacements, absolute blackouts and duration/lead-time/buffer constraints. The capacity plan expresses service concurrency limits and requirements for abstract resource classes.
+
+Local wall-clock boundaries are resolved through the runtime IANA time-zone implementation. Repeated fall-back opening boundaries select the earlier instant and closing boundaries select the later instant; nonexistent spring-forward boundaries move forward by the transition gap. Candidate and blackout timestamps require explicit offsets. No calculation reads the implicit system clock; the caller supplies the asOf instant.
+
+Availability and capacity evaluation consumes explicit snapshots of existing bookings/holds and resource-class capacity. It reports a deterministic result for those snapshots only. It does not create a booking, reserve capacity, persist state, acquire locks or guarantee that a later concurrent request will observe the same capacity.
+
+Resource requirements use caller-defined category keys such as room or technician. The SDK does not own concrete rooms, people, equipment or inventory. When resource requirements exist, all overlapping occupancy records must provide their usage for those classes, and the caller must supply the current capacity for each class.
+
 ## Later domain boundaries
 
 One MajikService represents one independently configurable service offering or plan. Operational records that can grow independently remain separate:
@@ -135,15 +146,16 @@ The SDK provides deterministic validation and calculations. The consuming applic
 | --- | --- |
 | `core/majik-service.ts` | MajikSKU subclass, service metadata, service-owned operations |
 | `core/factory/` | Service initialization and conservative defaults |
-| `core/contracts/` | Service, pricing, booking, usage, rental, planning and protocol contracts |
+| `core/contracts/` | Service, pricing, costing, availability, capacity and later operational/protocol contracts |
 | `core/constants/` | Service classifications, lifecycle values, schema versions and limits |
 | `core/types/` | Branded service/booking/rental identifiers and typed attributes |
 | `core/validation/` | Service-specific validation codes and complete-state validation |
 | `core/pricing/` | Price-plan normalization, component calculation, tier selection, runtime extensions and quote breakdowns |
 | `core/costing/` | Cost-plan normalization, fixed/variable/labor/resource estimate lines, direct/indirect totals, unit economics, margins, markup and break-even |
-| `core/costing/` | Cost component normalization and cost-driver calculations |
-| `core/availability/` | Time-zone-aware schedules, windows, blackout periods and overlap evaluation |
-| `core/capacity/` | Service and resource capacity models and utilization calculations |
+
+| `core/availability/` | IANA-zone schedules, windows, date overrides, blackouts, duration rules and schedule evaluation |
+| `core/capacity/` | Service concurrency, abstract resource requirements and snapshot-based capacity calculations |
+| `core/utils/service-date-time.ts` | Internal ISO instant, local date and IANA-zone boundary helpers |
 | `core/booking/` | Standalone booking model, policies, lifecycle and quote snapshots |
 | `core/usage/` | Meter definitions, quota windows, event aggregation and overage calculations |
 | `core/rental/` | Rental configuration, standalone agreement lifecycle and rental charges |

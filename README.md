@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phase 1 establishes the MajikSKU-backed service foundation. Phase 2 adds optional composable price plans and deterministic quotes. Phase 3 adds optional service-owned costing, aggregate cost estimates and unit-economics analysis, all using MajikMoney.
+**MajikService 2.0 is under active implementation.** Phase 1 establishes the MajikSKU-backed service foundation. Phase 2 adds optional composable price plans and deterministic quotes. Phase 3 adds optional service-owned costing, aggregate cost estimates and unit-economics analysis, all using MajikMoney. Phase 4 adds time-zone-aware availability and caller-supplied capacity evaluation.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phases 0–2 are merged. Phase 3 costing is implemented on the current feature branch; run `npm run check` before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–3 are merged. Phase 4 availability and capacity are implemented on the current feature branch; run `npm run check` before treating Phase 4 as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -122,11 +122,62 @@ Fixed costs are allocated once across the complete estimate scope. Variable, lab
 
 These outputs are estimates, not actual accounting records. Payroll, expense capture, depreciation, inventory valuation, resource directories and accounting recognition remain application-owned.
 
+## Phase 4 availability and capacity
+
+A service may optionally define a local operating schedule and a separate capacity plan. Weekly windows use ISO weekdays (Monday = 1 through Sunday = 7) and local 24-hour HH:mm times in an explicit IANA time zone. Overnight windows are supported. Date overrides can close a local date or replace its weekly windows; blackouts are absolute ISO timestamps with an explicit UTC offset.
+
+~~~ts
+import { assertServiceId, createService } from "@thezelijah/majik-service";
+
+const service = createService({
+  id: assertServiceId("consultation-room"),
+  name: "Consultation Room",
+  category: "Appointments",
+  type: "appointment",
+  availability: {
+    timeZone: "Asia/Manila",
+    weeklyWindows: [
+      { id: "weekday", weekday: 1, startTime: "09:00", endTime: "17:00" }
+    ],
+    duration: {
+      minimumDurationMinutes: 30,
+      maximumDurationMinutes: 120,
+      durationIncrementMinutes: 30,
+      startTimeIncrementMinutes: 15,
+      bufferBeforeMinutes: 10,
+      bufferAfterMinutes: 10
+    }
+  },
+  capacity: {
+    maximumConcurrentBookings: 4,
+    maximumConcurrentUnits: 16,
+    resourceRequirements: [{ key: "room", unitsPerBooking: 1 }]
+  }
+});
+
+const result = service.evaluateAvailability({
+  startAt: "2026-12-28T01:00:00Z",
+  endAt: "2026-12-28T02:00:00Z",
+  asOf: "2026-12-27T00:00:00Z",
+  units: 2,
+  occupancies: [],
+  resourceCapacities: [{ key: "room", capacity: 8 }]
+});
+
+console.log(result.available);
+~~~
+
+Candidate intervals, blackouts and existing occupancy records use absolute instants with an explicit UTC offset. The caller supplies asOf instead of relying on the system clock. Ambiguous daylight-saving fall-back openings resolve to the earlier instant and closings to the later instant; nonexistent spring-forward boundaries shift forward by the gap.
+
+Capacity uses explicit snapshots of existing bookings or holds. When resource requirements are configured, each resource class needs a capacity snapshot and each overlapping occupancy must report its usage for every configured class. These keys describe resource classes, not resource directory records.
+
+Availability and capacity evaluation is a deterministic snapshot decision. It does not create bookings, reserve resources, persist holds, or provide distributed locking or concurrency guarantees. The application must enforce the decision transactionally.
+
 ## Planned domains
 
 - **Pricing:** implemented in Phase 2; optional composable plans, tiers, add-ons, adjustments, deposits and quote breakdowns.
 - **Costing:** implemented in Phase 3; optional cost plans, driver-based estimates, profitability and break-even.
-- **Availability and capacity:** time-zone-aware operating windows, blackouts and capacity evaluation.
+- **Availability and capacity:** implemented in Phase 4; IANA-zone schedules, date overrides, blackouts, duration rules and snapshot-based resource capacity evaluation.
 - **Bookings:** standalone booking records and lifecycle transitions.
 - **Usage and quotas:** meter definitions, allowance, limits and deterministic overage calculations.
 - **Rentals:** rental policies and standalone rental agreements.

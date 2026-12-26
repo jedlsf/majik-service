@@ -4,6 +4,8 @@ import { ServiceStatus, ServiceVisibility } from "../constants/service.js";
 import { cloneServiceData } from "../utils/service-data.js";
 import { normalizeServicePricing } from "../pricing/service-pricing.js";
 import { normalizeServiceCosting } from "../costing/service-costing.js";
+import { normalizeServiceAvailability } from "../availability/service-availability.js";
+import { normalizeServiceCapacity } from "../capacity/service-capacity.js";
 
 /** Stable service-domain validation issue codes. */
 export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
@@ -13,7 +15,9 @@ export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
   statusInvalid: "majik-service.settings.status.invalid",
   visibilityInvalid: "majik-service.settings.visibility.invalid",
   pricingInvalid: "majik-service.pricing.invalid",
-  costingInvalid: "majik-service.costing.invalid"
+  costingInvalid: "majik-service.costing.invalid",
+  availabilityInvalid: "majik-service.availability.invalid",
+  capacityInvalid: "majik-service.capacity.invalid"
 } as const);
 
 /** Union of stable service-domain validation issue codes. */
@@ -87,7 +91,7 @@ export function validateMajikService(
 
   if (!hasOnlySupportedFields(
     metadataValue,
-    new Set(["sku", "category", "type", "description", "photos", "attributes", "pricing", "costing"])
+    new Set(["sku", "category", "type", "description", "photos", "attributes", "pricing", "costing", "availability", "capacity"])
   )) {
     issues.push({
       code: MAJIK_SERVICE_VALIDATION_CODES.metadataInvalid,
@@ -122,6 +126,36 @@ export function validateMajikService(
         message: error instanceof Error
           ? error.message
           : "must be a valid declarative service cost plan."
+      });
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(metadataValue, "availability")) {
+    const availability = readOwnValue(metadataValue, "availability");
+    try {
+      normalizeServiceAvailability(availability);
+    } catch (error) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.availabilityInvalid,
+        field: "metadata.availability",
+        message: error instanceof Error
+          ? error.message
+          : "must be a valid time-zone-aware service availability policy."
+      });
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(metadataValue, "capacity")) {
+    const capacity = readOwnValue(metadataValue, "capacity");
+    try {
+      normalizeServiceCapacity(capacity);
+    } catch (error) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.capacityInvalid,
+        field: "metadata.capacity",
+        message: error instanceof Error
+          ? error.message
+          : "must be a valid service capacity plan."
       });
     }
   }

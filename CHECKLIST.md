@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Do not mark an item complete until its implementation and verification exist on the branch.
 
-> Phases 0–2 are merged. Phase 3 costing is implemented on the current feature branch; Phase 3 checklist items remain unchecked until the full `npm run check` has been run successfully.
+> Phases 0–3 are merged. Phase 4 availability and capacity are implemented on the current feature branch; Phase 4 items remain unchecked until the full `npm run check` has passed.
 
 ## Architecture and boundaries
 
@@ -58,28 +58,29 @@ Track the breaking 2.0 rewrite here. Do not mark an item complete until its impl
 
 ## Costing (Phase 3)
 
-- [ ] Optional service-owned costing plans use MajikMoney and one currency.
-- [ ] Fixed, variable, labor and resource components support direct/indirect classification.
-- [ ] Quantity, time, booking, session, resource, usage and period drivers are represented.
-- [ ] Fixed costs are allocated once per estimate scope; non-fixed quantities are explicit and aggregate.
-- [ ] Labor increment rounding and minimum/maximum billable units are deterministic.
-- [ ] Cost estimates expose reconciled fixed, variable, direct, indirect and total amounts.
-- [ ] Unit economics derives gross profit/margin, contribution/margin, estimated profit, markup and per-unit amounts.
-- [ ] Break-even uses positive contribution per unit and is bounded; unavailable cases are explicit.
-- [ ] Cost calculations are on demand and do not mutate or cache derived totals.
-- [ ] Revenue inputs represent the same scope and unit count as cost estimates.
-- [ ] Cost outputs are estimates, not actual accounting data, payroll or recognized expenses.
+- [x] Optional service-owned costing plans use MajikMoney and one currency.
+- [x] Fixed, variable, labor and resource components support direct/indirect classification.
+- [x] Quantity, time, booking, session, resource, usage and period drivers are represented.
+- [x] Fixed costs are allocated once per estimate scope; non-fixed quantities are explicit and aggregate.
+- [x] Labor increment rounding and minimum/maximum billable units are deterministic.
+- [x] Cost estimates expose reconciled fixed, variable, direct, indirect and total amounts.
+- [x] Unit economics derives gross profit/margin, contribution/margin, estimated profit, markup and per-unit amounts.
+- [x] Break-even uses positive contribution per unit and is bounded; unavailable cases are explicit.
+- [x] Cost calculations are on demand and do not mutate or cache derived totals.
+- [x] Revenue inputs represent the same scope and unit count as cost estimates.
+- [x] Cost outputs are estimates, not actual accounting data, payroll or recognized expenses.
 
 ## Availability and capacity
 
-- [ ] Time-zone-aware operating windows and schedule definitions are validated.
-- [ ] Absolute intervals use unambiguous ISO timestamps.
-- [ ] Blackout dates and unavailable periods are supported.
-- [ ] Service duration, booking interval and lead-time constraints are supported.
-- [ ] Capacity and resource requirements are distinct from actual bookings.
-- [ ] Availability evaluation accepts externally supplied existing bookings/holds.
-- [ ] Overlap, boundary, daylight-saving and time-zone cases are tested.
-- [ ] The SDK does not claim distributed locking or concurrency guarantees.
+- [ ] IANA-zone weekly windows use ISO weekdays and local HH:mm values, including overnight windows.
+- [ ] Local-date closures/replacements and absolute-offset blackout intervals are validated.
+- [ ] DST gaps and repeated wall-clock times follow documented deterministic resolution rules.
+- [ ] Duration bounds/increments, local start increments, minimum notice and elapsed advance horizon are enforced.
+- [ ] Service concurrency limits and abstract resource-class requirements are distinct from actual bookings and directories.
+- [ ] Availability evaluation requires explicit asOf, occupancy and configured resource-capacity snapshots.
+- [ ] Half-open overlap, pre/post buffers, resource demand and capacity boundaries are tested.
+- [ ] Getters are not invoked; failed policy replacements leave metadata and timestamps unchanged.
+- [ ] The SDK does not claim reservation, persistence, distributed locking or concurrency guarantees.
 
 ## Booking
 
