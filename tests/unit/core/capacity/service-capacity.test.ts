@@ -162,6 +162,10 @@ describe("MajikService capacity evaluation", () => {
     }))).toThrow(/ISO-8601/i);
 
     expect(() => evaluateServiceCapacity(undefined, input({
+      startAt: "2026-02-30T01:00:00Z"
+    }))).toThrow(/calendar date/i);
+
+    expect(() => evaluateServiceCapacity(undefined, input({
       occupancies: [
         { reference: "same", startAt: "2026-12-28T01:00:00Z", endAt: "2026-12-28T02:00:00Z", units: 1 },
         { reference: "same", startAt: "2026-12-28T01:00:00Z", endAt: "2026-12-28T02:00:00Z", units: 1 }
