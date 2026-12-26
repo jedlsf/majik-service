@@ -219,6 +219,14 @@ describe("MajikService availability evaluation", () => {
     expect(autumn.operatingWindow?.endAt).toBe("2027-11-07T07:30:00.000Z");
   });
 
+  it("rejects candidate intervals that begin before the supplied evaluation time", () => {
+    const result = evaluateServiceAvailability(weeklyAvailability(), undefined, input({
+      asOf: "2026-12-28T01:30:00Z"
+    }));
+    expect(result.available).toBe(false);
+    expect(result.issues.map((issue) => issue.code)).toContain("start-in-past");
+  });
+
   it("does not invoke getters while reading evaluation input snapshots", () => {
     let getterCalls = 0;
     const unsafe = Object.defineProperty(input(), "startAt", {
