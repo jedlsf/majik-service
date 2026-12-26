@@ -15,6 +15,7 @@ export function parseServiceInstant(value: unknown, field: string): number {
   if (typeof value !== "string" || !ISO_INSTANT_PATTERN.test(value)) {
     throw new TypeError(field + " must be an ISO-8601 timestamp with an explicit UTC offset.");
   }
+  parseServiceLocalDate(value.slice(0, 10), field);
   const milliseconds = Date.parse(value);
   if (!Number.isFinite(milliseconds)) {
     throw new TypeError(field + " must be a valid ISO-8601 instant.");
