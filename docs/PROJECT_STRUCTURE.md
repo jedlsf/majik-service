@@ -1,6 +1,6 @@
 # MajikService 2.0 — Project Structure
 
-This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–4 implement pricing, costing, availability and capacity; later booking, usage, rental, planning and protocol domains remain structural placeholders until their roadmap phases.
+This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–5 implement pricing, costing, availability/capacity and standalone booking; usage, rental, planning, finance and service-level serialization remain future domains.
 
 ## Repository tree
 
@@ -20,11 +20,13 @@ majik-service/
 │       │   ├── 2026-12-26-majik-service-phase-2-pricing.md
 │       │   ├── 2026-12-26-majik-service-phase-3-costing.md
 │       │   ├── 2026-12-27-majik-service-phase-4-availability-capacity.md
+│       │   ├── 2026-12-27-majik-service-phase-5-booking.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
 │           ├── 2026-12-26-majik-service-phase-3-costing-design.md
 │           ├── 2026-12-27-majik-service-phase-4-availability-capacity-design.md
+│           ├── 2026-12-27-majik-service-phase-5-booking-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -35,7 +37,10 @@ majik-service/
 │   │   │   ├── index.ts
 │   │   │   └── service-availability.ts # Phase 4 schedule normalization and evaluation
 │   │   ├── booking/
-│   │   │   └── index.ts              # Phase 5 scaffold
+│   │   │   ├── booking-policy.ts
+│   │   │   ├── booking-protocol.ts
+│   │   │   ├── service-booking.ts
+│   │   │   └── index.ts              # Phase 5 booking facade
 │   │   ├── capabilities/
 │   │   │   └── index.ts              # MajikSKU capability composition
 │   │   ├── capacity/
@@ -43,6 +48,7 @@ majik-service/
 │   │   │   └── service-capacity.ts     # Phase 4 capacity normalization and evaluation
 │   │   ├── constants/
 │   │   │   ├── index.ts
+│   │   │   ├── service-booking.ts     # Booking status, schema version and limits
 │   │   │   └── service.ts             # Service, pricing, costing, availability and capacity limits
 │   │   ├── contracts/
 │   │   │   ├── index.ts
@@ -50,6 +56,7 @@ majik-service/
 │   │   │   ├── service-pricing.ts
 │   │   │   ├── service-costing.ts
 │   │   │   ├── service-availability.ts
+│   │   │   ├── service-booking.ts
 │   │   │   └── service-capacity.ts
 │   │   ├── costing/
 │   │   │   ├── index.ts
@@ -76,6 +83,7 @@ majik-service/
 │   │   ├── types/
 │   │   │   ├── index.ts
 │   │   │   ├── service-attributes.ts
+│   │   │   ├── service-booking-id.ts
 │   │   │   └── service-id.ts
 │   │   ├── usage/
 │   │   │   └── index.ts              # Phase 6 scaffold
@@ -96,6 +104,7 @@ majik-service/
 │   │   ├── majik-service-pricing.types.ts
 │   │   ├── majik-service-costing.types.ts
 │   │   ├── majik-service-availability.types.ts
+│   │   ├── majik-service-booking.types.ts
 │   │   └── majik-service.types.ts
 │   └── unit/
 │       └── core/
@@ -134,10 +143,10 @@ majik-service/
 | Area | Current files | State |
 | --- | --- | --- |
 | Service model | `src/core/majik-service.ts` | Phase 1 implemented |
-| Service, pricing, costing, availability and capacity contracts | `src/core/contracts/` | Phase 1–4 implemented |
-| Types and IDs | `src/core/types/` | Phase 1 implemented |
-| Constants and limits | `src/core/constants/` | Phase 1–4 implemented |
-| Factory | `src/core/factory/` | Phase 1–4 implemented |
+| Service, pricing, costing, availability, capacity and booking contracts | `src/core/contracts/` | Phase 1–5 implemented |
+| Types and IDs | `src/core/types/` | Service and booking IDs implemented through Phase 5 |
+| Constants and limits | `src/core/constants/` | Phase 1–5 implemented |
+| Factory | `src/core/factory/` | Phase 1–5 implemented |
 | Pricing normalization | `src/core/pricing/service-pricing.ts` | Phase 2 implemented |
 | Quote calculation | `src/core/pricing/service-pricing-quote.ts` | Phase 2 implemented |
 | Pricing validation | `src/core/validation/service-validation.ts` | Phase 2 implemented |
@@ -148,14 +157,17 @@ majik-service/
 | Runtime costing tests | `tests/unit/core/costing/` | Phase 3 coverage added |
 | Availability and capacity evaluators | `src/core/availability/`, `src/core/capacity/` | Phase 4 implementation |
 | Runtime availability/capacity tests | `tests/unit/core/availability/`, `tests/unit/core/capacity/` | Phase 4 coverage added |
-| Public type tests | `tests/types/` | Phase 1–4 coverage added |
+| Booking policy, lifecycle and protocol | `src/core/booking/` | Phase 5 implementation |
+| Runtime booking tests | `tests/unit/core/booking/` | Phase 5 coverage added |
+| Booking type tests | `tests/types/majik-service-booking.types.ts` | Phase 5 coverage added |
+| Public type tests | `tests/types/` | Phase 1–5 coverage added |
 
 ## Future-domain scaffolding
 
 - Every planned domain has a stable directory from Phase 1.
 - The pricing and costing placeholders have been replaced by the Phase 2 and Phase 3 implementation files.
-- Availability and capacity now contain the Phase 4 policies, normalizers and evaluators; booking, usage, rental, planning, finance, serialization and protocol remain future phases.
-- The curated `src/core/index.ts` exports the implemented Phase 1–4 APIs.
+- Availability and capacity contain the Phase 4 policies, normalizers and evaluators. Booking contains standalone records, policy normalization/evaluation, lifecycle transitions and the independent V1 protocol. Usage, rental, planning, finance and service-level serialization remain future phases.
+- The curated `src/core/index.ts` exports the implemented Phase 1–5 APIs.
 - The package still exposes only the root, focused `majik-service` and curated `utils` subpaths; internal `src/core/**` paths are not package imports.
 - Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`.
 

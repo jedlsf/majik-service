@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phase 1 establishes the MajikSKU-backed service foundation. Phase 2 adds optional composable price plans and deterministic quotes. Phase 3 adds optional service-owned costing, aggregate cost estimates and unit-economics analysis, all using MajikMoney. Phase 4 adds time-zone-aware availability and caller-supplied capacity evaluation.
+**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phases 0–3 are merged. Phase 4 availability and capacity are implemented on the current feature branch; run `npm run check` before treating Phase 4 as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–4 are merged. Phase 5 standalone booking implementation is on the consolidated review branch; run `npm run check` before treating the current branch as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -178,13 +178,60 @@ Availability and capacity evaluation is a deterministic snapshot decision. It do
 - **Pricing:** implemented in Phase 2; optional composable plans, tiers, add-ons, adjustments, deposits and quote breakdowns.
 - **Costing:** implemented in Phase 3; optional cost plans, driver-based estimates, profitability and break-even.
 - **Availability and capacity:** implemented in Phase 4; IANA-zone schedules, date overrides, blackouts, duration rules and snapshot-based resource capacity evaluation.
-- **Bookings:** standalone booking records and lifecycle transitions.
+- **Bookings:** Phase 5 implements standalone ServiceBooking records, group participant references, opaque resource allocations, captured booking policies and MajikMoney quote snapshots, guarded lifecycle transitions and a V1 booking protocol.
 - **Usage and quotas:** meter definitions, allowance, limits and deterministic overage calculations.
 - **Rentals:** rental policies and standalone rental agreements.
 - **Planning and finance:** demand forecasts, supply plans and financial projections.
 - **Protocol:** explicit versioned service and operational-record serialization.
 
 Applications own persistence, transactions, distributed locking, payment settlement, notifications, event history, audit storage and external resource/customer directories.
+
+## Phase 5 standalone bookings
+
+A booking is a separate operational record, not an embedded service history. The caller supplies a branded booking ID and explicit timestamps. Participant and resource identifiers are opaque references; the SDK does not create customer or resource directory records.
+
+~~~ts
+import {
+  assertServiceBookingId,
+  assertServiceId,
+  createService,
+  parseServiceBooking,
+  serializeServiceBooking
+} from "@thezelijah/majik-service";
+
+const service = createService({
+  id: assertServiceId("workshop"),
+  name: "Security Workshop",
+  category: "Events",
+  type: "event",
+  bookingPolicy: {
+    maximumParticipants: 40,
+    allowCancellation: true,
+    cancellationNoticeMinutes: 60
+  }
+});
+
+const booking = service.createBooking({
+  id: assertServiceBookingId("workshop-booking-001"),
+  schedule: {
+    startAt: "2027-01-05T02:00:00.000Z",
+    endAt: "2027-01-05T04:00:00.000Z",
+    timeZone: "Asia/Manila"
+  },
+  participantCount: 2,
+  participants: [
+    { reference: "customer-001", role: "organizer" },
+    { reference: "customer-002", role: "attendee" }
+  ],
+  createdAt: "2026-12-27T00:00:00.000Z"
+});
+
+booking.confirm("2026-12-27T00:01:00.000Z");
+const wire = serializeServiceBooking(booking);
+const restored = parseServiceBooking(wire);
+~~~
+
+When a service has availability or capacity configured, createBooking requires an explicit occupancy/resource snapshot and evaluates the relevant Phase 4 rules. This also enforces capacity-only services that do not define an operating calendar. This is not a transactional reservation or lock. The application must enforce the decision atomically at its persistence boundary. Bookings capture their policy and optional MajikMoney quote; later service edits do not rewrite those snapshots.
 
 ## Compatibility and release
 

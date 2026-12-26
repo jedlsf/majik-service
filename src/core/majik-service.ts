@@ -58,13 +58,17 @@ import type {
   ServiceUnitEconomicsInput
 } from "./contracts/service-costing.js";
 import { normalizeServiceAvailability, evaluateServiceAvailability } from "./availability/index.js";
-import { normalizeServiceCapacity } from "./capacity/index.js";
+import { normalizeServiceCapacity, evaluateServiceCapacity } from "./capacity/index.js";
 import type {
   ServiceAvailability,
   ServiceAvailabilityEvaluation,
   ServiceAvailabilityEvaluationInput
 } from "./contracts/service-availability.js";
 import type { ServiceCapacityPlan } from "./contracts/service-capacity.js";
+import type { ServiceBookingPolicy, CreateServiceBookingInput } from "./contracts/service-booking.js";
+import { createServiceBooking } from "./booking/service-booking.js";
+import type { ServiceBooking } from "./booking/service-booking.js";
+import { normalizeServiceBookingPolicy } from "./booking/booking-policy.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -551,6 +555,84 @@ export class MajikService<
       throw new RangeError("This service does not have a configured availability policy.");
     }
     return evaluateServiceAvailability(availability, this.metadata.capacity, input);
+  }
+
+  /** Replace the booking policy captured by subsequently created bookings. */
+  setBookingPolicy(policy: ServiceBookingPolicy): this {
+    const normalized = normalizeServiceBookingPolicy(policy);
+    return this.update({
+      metadata: { bookingPolicy: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /**
+   * Create a standalone booking tied to this service. When availability is
+   * configured, an explicit occupancy/resource snapshot is mandatory.
+   */
+  createBooking(input: CreateServiceBookingInput): ServiceBooking {
+    this.assertValid();
+    const snapshot = cloneServiceMoneyData(input, "booking input");
+    const allowedFields = new Set([
+      "id", "schedule", "participantCount", "participants", "resources",
+      "pricingSnapshot", "status", "createdAt", "updatedAt", "holdExpiresAt",
+      "confirmedAt", "cancelledAt", "completedAt", "expiredAt",
+      "cancellationReason", "availabilitySnapshot"
+    ]);
+    for (const key of Object.keys(snapshot)) {
+      if (!allowedFields.has(key)) {
+        throw new TypeError("booking input contains an unsupported field: " + key + ".");
+      }
+    }
+    const { availabilitySnapshot, ...bookingInput } = snapshot;
+    const booking = createServiceBooking({
+      ...bookingInput,
+      serviceId: this.id,
+      ...(this.metadata.bookingPolicy === undefined
+        ? {}
+        : { policySnapshot: this.metadata.bookingPolicy })
+    });
+
+    if (
+      this.metadata.availability !== undefined ||
+      this.metadata.capacity !== undefined
+    ) {
+      if (availabilitySnapshot === undefined) {
+        throw new TypeError(
+          "availabilitySnapshot is required when this service has availability or capacity configured."
+        );
+      }
+      if (
+        this.metadata.availability !== undefined &&
+        booking.schedule.timeZone !== this.metadata.availability.timeZone
+      ) {
+        throw new RangeError("booking.schedule.timeZone must match the service availability time zone.");
+      }
+
+      const evaluationInput = {
+        startAt: booking.schedule.startAt,
+        endAt: booking.schedule.endAt,
+        asOf: booking.createdAt,
+        units: booking.participantCount,
+        occupancies: availabilitySnapshot.occupancies,
+        ...(availabilitySnapshot.resourceCapacities === undefined
+          ? {}
+          : { resourceCapacities: availabilitySnapshot.resourceCapacities })
+      };
+      const evaluation = this.metadata.availability === undefined
+        ? evaluateServiceCapacity(this.metadata.capacity, evaluationInput)
+        : this.evaluateAvailability(evaluationInput);
+
+      if (!evaluation.available) {
+        throw new RangeError(
+          "Booking is unavailable: " +
+            evaluation.issues.map((issue) => issue.message).join(" ")
+        );
+      }
+    } else if (availabilitySnapshot !== undefined) {
+      throw new TypeError("availabilitySnapshot is only accepted when service availability or capacity is configured.");
+    }
+
+    return booking;
   }
 
   /** Validate the complete service before returning the inherited base JSON shape. */

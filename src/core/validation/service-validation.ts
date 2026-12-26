@@ -6,6 +6,7 @@ import { normalizeServicePricing } from "../pricing/service-pricing.js";
 import { normalizeServiceCosting } from "../costing/service-costing.js";
 import { normalizeServiceAvailability } from "../availability/service-availability.js";
 import { normalizeServiceCapacity } from "../capacity/service-capacity.js";
+import { normalizeServiceBookingPolicy } from "../booking/booking-policy.js";
 
 /** Stable service-domain validation issue codes. */
 export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
@@ -17,7 +18,8 @@ export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
   pricingInvalid: "majik-service.pricing.invalid",
   costingInvalid: "majik-service.costing.invalid",
   availabilityInvalid: "majik-service.availability.invalid",
-  capacityInvalid: "majik-service.capacity.invalid"
+  capacityInvalid: "majik-service.capacity.invalid",
+  bookingPolicyInvalid: "majik-service.booking-policy.invalid"
 } as const);
 
 /** Union of stable service-domain validation issue codes. */
@@ -91,7 +93,7 @@ export function validateMajikService(
 
   if (!hasOnlySupportedFields(
     metadataValue,
-    new Set(["sku", "category", "type", "description", "photos", "attributes", "pricing", "costing", "availability", "capacity"])
+    new Set(["sku", "category", "type", "description", "photos", "attributes", "pricing", "costing", "availability", "capacity", "bookingPolicy"])
   )) {
     issues.push({
       code: MAJIK_SERVICE_VALIDATION_CODES.metadataInvalid,
@@ -156,6 +158,21 @@ export function validateMajikService(
         message: error instanceof Error
           ? error.message
           : "must be a valid service capacity plan."
+      });
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(metadataValue, "bookingPolicy")) {
+    const bookingPolicy = readOwnValue(metadataValue, "bookingPolicy");
+    try {
+      normalizeServiceBookingPolicy(bookingPolicy);
+    } catch (error) {
+      issues.push({
+        code: MAJIK_SERVICE_VALIDATION_CODES.bookingPolicyInvalid,
+        field: "metadata.bookingPolicy",
+        message: error instanceof Error
+          ? error.message
+          : "must be a valid service booking policy."
       });
     }
   }

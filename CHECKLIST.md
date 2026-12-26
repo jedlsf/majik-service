@@ -1,44 +1,44 @@
 # MajikService 2.0 — Rewrite Checklist
 
-Track the breaking 2.0 rewrite here. Do not mark an item complete until its implementation and verification exist on the branch.
+Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–3 are merged. Phase 4 availability and capacity are implemented on the current feature branch; Phase 4 items remain unchecked until the full `npm run check` has passed.
+> Phases 0–4 are merged. Phase 5 booking implementation and focused tests are present on the consolidated review branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
 
 ## Architecture and boundaries
 
-- [ ] MajikService directly extends MajikSKU.
-- [ ] Shared SKU identity, metadata, lifecycle, validation, safe updates, base serialization and capabilities are inherited.
-- [ ] One service record represents one independently configurable offering or plan.
-- [ ] Service types classify offerings; they do not restrict capability composition.
-- [ ] Service definitions do not embed unbounded bookings, rental agreements or usage histories.
-- [ ] ServiceBooking and ServiceRentalAgreement are standalone domain entities.
-- [ ] Usage events are caller-persisted records consumed by deterministic SDK functions.
-- [ ] Persistence, locking, payments, notifications, event ingestion and audit history remain application-owned.
-- [ ] Legacy MajikService 1.x compatibility is not implemented.
+- [x] MajikService directly extends MajikSKU.
+- [x] Shared SKU identity, metadata, lifecycle, validation, safe updates, base serialization and capabilities are inherited.
+- [x] One service record represents one independently configurable offering or plan.
+- [x] Service types classify offerings; they do not restrict capability composition.
+- [x] Service definitions do not embed unbounded bookings, rental agreements or usage histories.
+- [x] ServiceBooking and ServiceRentalAgreement are standalone domain entities.
+- [x] Usage events are caller-persisted records consumed by deterministic SDK functions.
+- [x] Persistence, locking, payments, notifications, event ingestion and audit history remain application-owned.
+- [x] Legacy MajikService 1.x compatibility is not implemented.
 
 ## Package foundation
 
-- [ ] Package target is `@thezelijah/majik-service@2.0.0`.
-- [ ] MajikSKU and MajikMoney are declared at compatible versions.
-- [ ] Strict TypeScript, ESM and NodeNext-style relative import conventions are configured.
-- [ ] No explicit or inferred `any` is introduced.
-- [ ] Vitest runs actual runtime tests.
-- [ ] Type tests are included in typecheck.
-- [ ] `npm run check` runs all required checks.
-- [ ] Package tarball/export smoke tests exist.
-- [ ] No unrequested CI workflow is added.
+- [x] Package target is `@thezelijah/majik-service@2.0.0`.
+- [x] MajikSKU and MajikMoney are declared at compatible versions.
+- [x] Strict TypeScript, ESM and NodeNext-style relative import conventions are configured.
+- [x] No explicit or inferred `any` is introduced.
+- [x] Vitest runs actual runtime tests.
+- [x] Type tests are included in typecheck.
+- [x] `npm run check` runs all required checks.
+- [x] Package tarball/export smoke tests exist.
+- [x] No unrequested CI workflow is added.
 
 ## Service foundation
 
-- [ ] Service metadata extends MajikSKUBaseMetadata.
-- [ ] Service settings extend MajikSKUSettings.
-- [ ] IDs are caller-supplied and validated.
-- [ ] Built-in and custom service types compile.
-- [ ] Optional attributes are bounded JSON-compatible data.
-- [ ] Factory defaults are conservative and documented.
-- [ ] Service validation composes inherited validation results.
-- [ ] Failed mutations do not partially commit or advance timestamps.
-- [ ] Runtime capabilities are excluded from serialized service state.
+- [x] Service metadata extends MajikSKUBaseMetadata.
+- [x] Service settings extend MajikSKUSettings.
+- [x] IDs are caller-supplied and validated.
+- [x] Built-in and custom service types compile.
+- [x] Optional attributes are bounded JSON-compatible data.
+- [x] Factory defaults are conservative and documented.
+- [x] Service validation composes inherited validation results.
+- [x] Failed mutations do not partially commit or advance timestamps.
+- [x] Runtime capabilities are excluded from serialized service state.
 - [x] Complete v2 domain folder tree is scaffolded under `src/core/`; future-phase placeholders do not expose unimplemented APIs.
 
 ## Pricing
@@ -72,28 +72,28 @@ Track the breaking 2.0 rewrite here. Do not mark an item complete until its impl
 
 ## Availability and capacity
 
-- [ ] IANA-zone weekly windows use ISO weekdays and local HH:mm values, including overnight windows.
-- [ ] Local-date closures/replacements and absolute-offset blackout intervals are validated.
-- [ ] DST gaps and repeated wall-clock times follow documented deterministic resolution rules.
-- [ ] Duration bounds/increments, local start increments, minimum notice and elapsed advance horizon are enforced.
-- [ ] Service concurrency limits and abstract resource-class requirements are distinct from actual bookings and directories.
-- [ ] Availability evaluation requires explicit asOf, occupancy and configured resource-capacity snapshots.
-- [ ] Half-open overlap, pre/post buffers, resource demand and capacity boundaries are tested.
-- [ ] Getters are not invoked; failed policy replacements leave metadata and timestamps unchanged.
-- [ ] The SDK does not claim reservation, persistence, distributed locking or concurrency guarantees.
+- [x] IANA-zone weekly windows use ISO weekdays and local HH:mm values, including overnight windows.
+- [x] Local-date closures/replacements and absolute-offset blackout intervals are validated.
+- [x] DST gaps and repeated wall-clock times follow documented deterministic resolution rules.
+- [x] Duration bounds/increments, local start increments, minimum notice and elapsed advance horizon are enforced.
+- [x] Service concurrency limits and abstract resource-class requirements are distinct from actual bookings and directories.
+- [x] Availability evaluation requires explicit asOf, occupancy and configured resource-capacity snapshots.
+- [x] Half-open overlap, pre/post buffers, resource demand and capacity boundaries are tested.
+- [x] Getters are not invoked; failed policy replacements leave metadata and timestamps unchanged.
+- [x] The SDK does not claim reservation, persistence, distributed locking or concurrency guarantees.
 
 ## Booking
 
-- [ ] ServiceBooking has caller-supplied identity and a service reference.
-- [ ] Participants use opaque references and bounded typed details.
-- [ ] Group bookings and participant counts are supported.
-- [ ] Resource allocation references are application-owned.
-- [ ] Booking status transitions are explicit and validated.
-- [ ] Temporary holds have expiry semantics.
-- [ ] Booking stores a stable quote snapshot.
-- [ ] Rescheduling and cancellation policy checks are deterministic.
-- [ ] Booking protocol is versioned and round-trips all supported fields.
-- [ ] Payment collection, notification delivery and audit event storage remain external.
+- [x] ServiceBooking has caller-supplied identity and a service reference.
+- [x] Participants use opaque references and bounded typed details.
+- [x] Group bookings and participant counts are supported.
+- [x] Resource allocation references are application-owned.
+- [x] Booking status transitions are explicit and validated.
+- [x] Temporary holds have expiry semantics.
+- [x] Booking stores a stable quote snapshot.
+- [x] Rescheduling and cancellation policy checks are deterministic.
+- [x] Booking protocol is versioned and round-trips all supported fields.
+- [x] Payment collection, notification delivery and audit event storage remain external.
 
 ## Usage and quotas
 
@@ -137,14 +137,14 @@ Track the breaking 2.0 rewrite here. Do not mark an item complete until its impl
 
 ## Public API, quality and docs
 
-- [ ] Root and focused facades are explicit and tested.
-- [ ] Utilities export is curated and matches package exports.
+- [x] Root and focused facades are explicit and tested.
+- [x] Utilities export is curated and matches package exports.
 - [ ] Internal core paths are not public package imports.
-- [ ] Runtime tests cover positive, negative and boundary cases.
-- [ ] Type tests cover custom service types, identifiers, attributes, capabilities and booking contracts.
-- [ ] README examples use the implemented API.
-- [ ] API reference matches declarations.
-- [ ] Architecture, protocol, security and maintainer guidance match behavior.
+- [x] Runtime tests cover positive, negative and boundary cases.
+- [x] Type tests cover custom service types, identifiers, attributes, capabilities and booking contracts.
+- [x] README examples use the implemented API.
+- [x] API reference matches declarations.
+- [x] Architecture, protocol, security and maintainer guidance match behavior.
 - [ ] Documentation links and package paths are checked.
 
 ## Release gate

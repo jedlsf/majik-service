@@ -22,7 +22,13 @@ Serialized service configuration must never contain executable functions, closur
 
 ## Booking and usage safety boundaries
 
-MajikService may evaluate availability against supplied booking/hold records, but it does not provide database transactions, distributed locks, idempotency or concurrency control. Applications must protect booking writes against races.
+A ServiceBooking is a validated standalone domain object, not a persisted reservation. Booking IDs are caller-supplied. Participant and resource references are opaque; avoid placing personal or sensitive customer details in them or in participant attributes.
+
+Booking creation may evaluate availability against caller-supplied booking/hold and resource-capacity snapshots. The result is only as current as those inputs. It does not reserve capacity, acquire a lock, provide database transactions, guarantee race-free concurrency, deduplicate retries or persist an audit trail. Applications must re-check and enforce booking writes atomically at their persistence boundary.
+
+Temporary holds have explicit caller-supplied expiry timestamps. The SDK does not run background expiry jobs or read the system clock. Applications must schedule expiry work and invoke the lifecycle transition with a trustworthy explicit time. Cancellation and rescheduling checks use the policy snapshot captured by the booking.
+
+The V1 booking parser enforces a maximum JSON text size, validates bounded nested structures, rejects unknown fields and unsupported schema versions, and reconstructs Money DTOs through MajikMoney. This validation does not replace application authorization, tenant isolation or access control.
 
 Usage aggregation is deterministic over supplied events. It does not guarantee exactly-once ingestion, prevent duplicate event submission across processes or persist an authoritative quota ledger. Applications must implement durable event identity, deduplication, authorization and concurrent quota enforcement.
 

@@ -15,7 +15,7 @@ Application
   |     +-- Optional service costing and unit-economics calculations
   |     +-- Optional time-zone availability and capacity policies
   |
-  +-- ServiceBooking (standalone operational record — later phase)
+  +-- ServiceBooking (standalone operational record — Phase 5)
   +-- ServiceRentalAgreement (standalone operational record — later phase)
   +-- ServiceUsageEvent (caller-persisted usage input — later phase)
   |
@@ -130,6 +130,20 @@ Availability and capacity evaluation consumes explicit snapshots of existing boo
 
 Resource requirements use caller-defined category keys such as room or technician. The SDK does not own concrete rooms, people, equipment or inventory. When resource requirements exist, all overlapping occupancy records must provide their usage for those classes, and the caller must supply the current capacity for each class.
 
+## Phase 5 standalone booking
+
+The booking domain is separate from the catalogue service. ServiceBooking has a branded caller-supplied ID, a service reference, an offset-aware schedule, a participant count, opaque participant/resource references, an optional MajikMoney quote snapshot and a normalized booking-policy snapshot. A booking is never stored as an embedded service metadata collection.
+
+A service may carry an optional bookingPolicy. The factory validates and normalizes it; setBookingPolicy replaces it through the existing atomic service update path. createBooking binds the service ID and captures the current policy. When availability or capacity is configured, the method requires an explicit occupancy/resource snapshot and checks the proposed interval through the Phase 4 evaluator before returning the booking. Capacity-only services are evaluated even without an operating calendar. It does not reserve the capacity or protect a later database write from a race.
+
+The policy snapshot defines whether holds are allowed, hold duration, participant bounds, cancellation permission/notice and rescheduling permission/notice. Existing bookings retain their captured policy and quote even when the service configuration changes.
+
+Lifecycle transitions are explicit and use caller-supplied timestamps: pending/held bookings may be confirmed; held/pending/confirmed bookings may be cancelled or rescheduled subject to their snapshot policy; held bookings may expire after their deadline; and confirmed bookings may complete after their scheduled end. Terminal states cannot transition again, and transition timestamps cannot move backwards.
+
+Participant and resource references are opaque. Participant details are bounded JSON attributes; a resource allocation names a reference, abstract resource class and positive integer quantity. Directories and identity resolution remain the application's responsibility.
+
+The standalone booking V1 protocol is versioned independently from MajikSKU, projects MajikMoney amounts to canonical integer-minor-unit DTOs and reconstructs them through MajikMoney during parsing. It rejects unsupported schema versions, unknown fields and oversized JSON text.
+
 ## Later domain boundaries
 
 One MajikService represents one independently configurable service offering or plan. Operational records that can grow independently remain separate:
@@ -155,6 +169,7 @@ The SDK provides deterministic validation and calculations. The consuming applic
 
 | `core/availability/` | IANA-zone schedules, windows, date overrides, blackouts, duration rules and schedule evaluation |
 | `core/capacity/` | Service concurrency, abstract resource requirements and snapshot-based capacity calculations |
+| `core/booking/` | Standalone booking policy, participant/resource snapshots, lifecycle transitions and V1 serialization |
 | `core/utils/service-date-time.ts` | Internal ISO instant, local date and IANA-zone boundary helpers |
 | `core/booking/` | Standalone booking model, policies, lifecycle and quote snapshots |
 | `core/usage/` | Meter definitions, quota windows, event aggregation and overage calculations |
@@ -196,7 +211,11 @@ Availability evaluation is deterministic over the service's policy and caller-su
 
 ### Booking
 
-A ServiceBooking contains a caller-supplied identifier, service reference, schedule, opaque participant references, optional resource references, selected modules/add-ons, pricing snapshot and status. Lifecycle transitions are explicit and validated.
+ServiceBooking is a standalone operational record with a caller-supplied branded identifier, service reference, explicit schedule and lifecycle timestamps, participant count, opaque participant/resource references, captured booking-policy snapshot and optional MajikMoney quote snapshot. It is never embedded in service metadata. The Phase 5 model validates its own state and supports held, pending, confirmed, completed, cancelled and expired statuses.
+
+The service factory accepts optional bookingPolicy configuration. MajikService.setBookingPolicy validates replacements through the atomic update path, while MajikService.createBooking binds the service ID and captures the current policy. When availability or capacity is configured, creation requires a caller-provided occupancy/resource snapshot and evaluates it using Phase 4; capacity-only services are evaluated without an operating calendar. This is a snapshot check, not a reservation or distributed lock.
+
+The booking V1 envelope is independently versioned and implemented through serializeServiceBooking and parseServiceBooking. Every Money value is serialized to a canonical DTO and restored through MajikMoney.
 
 ### Usage and rental
 
@@ -214,8 +233,8 @@ Input inspection must use own data descriptors and bounded plain-data graph chec
 
 ## Protocol ownership
 
-MajikService currently reuses the MajikSKU base JSON shape. A service-owned schema version and explicit parser will be added in the protocol phase. ServiceBooking and ServiceRentalAgreement are standalone records and will own separate protocol versions.
+MajikService currently reuses the MajikSKU base JSON shape. A service-owned schema version and explicit parser remain part of the later protocol phase. ServiceBooking already owns an independent V1 envelope and parser; ServiceRentalAgreement will receive its own versioned protocol in a later phase.
 
-All Money fields are explicitly projected to canonical MajikMoney JSON DTOs in the protocol phase. Runtime capability instances and operational histories are never embedded in the service envelope.
+Booking Money values are projected to canonical MajikMoney JSON DTOs by the Phase 5 serializer and reconstructed through MajikMoney. Runtime capability instances and operational histories are never embedded in the service envelope.
 
 See [Protocol](./PROTOCOL.md).

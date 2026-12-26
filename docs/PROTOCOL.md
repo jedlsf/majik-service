@@ -1,6 +1,6 @@
-# MajikService 2.0 — Protocol Proposal
+# MajikService 2.0 — Protocols
 
-> **Design proposal:** These envelopes describe the intended data contracts. Exact DTO field names and supported limits will be fixed alongside implementation and round-trip tests.
+> **Design status:** The standalone ServiceBooking V1 envelope, bounded parser and round-trip behavior are implemented in Phase 5. The MajikService and ServiceRentalAgreement envelopes remain proposals.
 
 ## Version ownership
 
@@ -11,13 +11,13 @@ MajikService serialization contains two independent versions:
 
 They must be validated independently. A MajikService record is built on MajikSKU; ServiceBooking and ServiceRentalAgreement are standalone records and do not carry the MajikSKU base version.
 
-The proposed protocol version constants are:
+The version ownership is:
 
-- `MAJIK_SERVICE_SCHEMA_VERSION`
-- `MAJIK_SERVICE_BOOKING_SCHEMA_VERSION`
-- `MAJIK_SERVICE_RENTAL_SCHEMA_VERSION`
+- `MAJIK_SERVICE_SCHEMA_VERSION` — proposed for the later service-envelope phase.
+- `MAJIK_SERVICE_BOOKING_SCHEMA_VERSION` — implemented as V1 in Phase 5.
+- `MAJIK_SERVICE_RENTAL_SCHEMA_VERSION` — proposed for the rental phase.
 
-Initial protocol versions are proposed as V1 for each envelope.
+The booking parser rejects any schema version other than V1. Service and rental versions will be fixed with their implementations and round-trip tests.
 
 ## Service envelope
 
@@ -49,28 +49,52 @@ The empty metadata object is illustrative only; it is not a valid complete servi
 
 ## Standalone booking envelope
 
-A booking is not a SKU. It has its own protocol version and type marker:
+A booking is not a SKU. Its independent V1 envelope is implemented and includes the required schedule, participants, resource references, policy snapshot and lifecycle fields:
 
 ```json
 {
   "schemaVersion": 1,
   "__type": "ServiceBooking",
   "__object": "json",
-  "id": "booking-2026-0001",
-  "serviceId": "studio-hourly",
-  "status": "confirmed",
+  "id": "booking-2027-0001",
+  "serviceId": "workshop",
+  "status": "pending",
   "schedule": {
-    "start": "2026-12-27T02:00:00.000Z",
-    "end": "2026-12-27T04:00:00.000Z",
+    "startAt": "2027-01-05T02:00:00.000Z",
+    "endAt": "2027-01-05T04:00:00.000Z",
     "timeZone": "Asia/Manila"
   },
-  "pricingSnapshot": {},
-  "participants": [],
-  "resources": []
+  "participantCount": 2,
+  "participants": [
+    { "reference": "customer-001", "role": "organizer" },
+    { "reference": "customer-002", "role": "attendee" }
+  ],
+  "resources": [
+    { "reference": "room-001", "classKey": "room", "units": 1 }
+  ],
+  "policySnapshot": {
+    "allowHolds": false,
+    "holdDurationMinutes": 15,
+    "minimumParticipants": 1,
+    "maximumParticipants": 10000,
+    "allowCancellation": true,
+    "cancellationNoticeMinutes": 0,
+    "allowRescheduling": true,
+    "rescheduleNoticeMinutes": 0
+  },
+  "pricingSnapshot": null,
+  "createdAt": "2026-12-27T00:00:00.000Z",
+  "updatedAt": "2026-12-27T00:00:00.000Z",
+  "holdExpiresAt": null,
+  "confirmedAt": null,
+  "cancelledAt": null,
+  "completedAt": null,
+  "expiredAt": null,
+  "cancellationReason": null
 }
 ```
 
-The complete DTO will include all required lifecycle and policy snapshot fields. This example is an envelope sketch only.
+The serializer emits this field set. The parser rejects unknown fields and unsupported schema versions. When `pricingSnapshot` is non-null, every Money amount uses the canonical DTO shown below and is reconstructed through MajikMoney when parsed.
 
 ## Standalone rental envelope
 

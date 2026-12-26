@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 1–3 are merged. Phase 4 availability and capacity are implemented on the current feature branch; run the full package check before treating Phase 4 as verified. Booking, usage, rental, planning and protocol domains remain roadmap targets.
+> **Implementation status:** Phases 1–4 are merged. Phase 5 booking implementation is on the consolidated review branch; run the full package check before treating the current branch as verified. Usage, rental, planning and service-level protocol remain roadmap targets.
 
 ## Package imports
 
@@ -265,11 +265,61 @@ MAJIK_SERVICE_AVAILABILITY_LIMITS and MAJIK_SERVICE_CAPACITY_LIMITS expose the b
 
 A successful evaluation is not a reservation or lock. The SDK does not create bookings, store holds, own resource directories or prevent concurrent requests from claiming the same remaining capacity. The application must re-check and enforce the result at its transaction/persistence boundary.
 
-## Later APIs — roadmap targets after Phase 4
+## Phase 5 — standalone booking
 
-The following areas are not implemented by Phase 4:
+### Identity and status
 
-- **Booking:** standalone `ServiceBooking` identity, participants, resource references, quote snapshots and lifecycle.
+ServiceBookingId is a branded caller-supplied ID. Use assertServiceBookingId(value) to validate and brand it, or isServiceBookingId(value) to test it. The SDK never generates booking identifiers.
+
+ServiceBookingStatus exposes held, pending, confirmed, completed, cancelled and expired. Booking status is independent of the service catalogue lifecycle. Booking schema version and bounded input limits are exported as MAJIK_SERVICE_BOOKING_SCHEMA_VERSION and MAJIK_SERVICE_BOOKING_LIMITS.
+
+### Booking policy
+
+ServiceMetadata.bookingPolicy and the service factory accept an optional ServiceBookingPolicy. normalizeServiceBookingPolicy(value?) validates and resolves defaults; evaluateServiceBookingPolicy(policy, input) evaluates cancellation or rescheduling using explicit schedule and asOf inputs.
+
+The default policy disables temporary holds, allows cancellation and rescheduling, sets participant bounds to 1–10,000 and uses zero notice. Configure hold duration, participant bounds and notice periods explicitly for production behavior. The service policy is captured by each new booking; changing it later does not rewrite an existing record.
+
+### Standalone record and lifecycle
+
+ServiceBookingInit accepts a branded booking ID, branded service ID, schedule, participant count, participant references, opaque resource allocations, optional MajikMoney quote snapshot, optional policy snapshot, initial status and explicit lifecycle timestamps. createServiceBooking(init) creates a standalone record.
+
+The schedule has offset-aware startAt and endAt instants and an explicit IANA time zone. Participants have unique opaque references with optional roles and bounded JSON attributes. Resource allocations have unique opaque references, abstract resource-class keys and positive integer units. The participant count is the number of service capacity units consumed by the booking.
+
+ServiceBooking exposes detached schedule, participant, resource, policy and quote snapshot views. Its explicit transitions are:
+
+| Method | Valid transition |
+| --- | --- |
+| confirm(asOf) | pending or unexpired held → confirmed |
+| cancel({ asOf, reason? }) | held, pending or confirmed → cancelled when captured policy permits |
+| reschedule({ schedule, asOf }) | held, pending or confirmed → same active state with a future schedule when policy permits |
+| expire(asOf) | held → expired at/after the deadline |
+| complete(asOf) | confirmed → completed at/after scheduled end |
+
+All transition times are explicit offset-aware instants and cannot move the update time backwards. The class does not consult the system clock or perform background hold expiration.
+
+### MajikService integration
+
+- setBookingPolicy(policy) validates and atomically replaces the policy for subsequently created bookings.
+- createBooking(input) binds the current service ID and captures the configured policy.
+- If service availability or capacity is configured, createBooking requires availabilitySnapshot.occupancies and any configured resourceCapacities, then evaluates the proposed booking with the Phase 4 evaluator before returning it. Capacity-only services are checked without a weekly operating calendar.
+- The method rejects unsupported input fields and callers cannot override the service ID or captured service policy.
+
+A successful availability evaluation is not a reservation. The consuming application must enforce the result within its own transaction/locking boundary.
+
+### Quote snapshots and booking protocol
+
+A booking may retain a ServicePriceQuote as its pricing snapshot. The snapshot uses MajikMoney in memory and is not re-quoted after service plan changes. serializeServiceBooking(booking) returns the V1 standalone envelope and projects all Money values to canonical DTOs. parseServiceBooking(value) accepts JSON text or a plain object, rejects unsupported versions/fields and reconstructs MajikMoney values. normalizeServiceBookingPriceSnapshot(value) validates and detaches a live quote snapshot.
+
+### Public booking functions
+
+- createServiceBooking(init), normalizeServiceBookingPriceSnapshot(value)
+- normalizeServiceBookingPolicy(value?), evaluateServiceBookingPolicy(policy, input)
+- serializeServiceBooking(booking), parseServiceBooking(value)
+
+## Later APIs — roadmap targets after Phase 5
+
+The following areas are not implemented by Phase 5:
+
 - **Usage/quotas:** meter definitions, usage-event aggregation, quota windows, limits and overage calculations.
 - **Rental lifecycle:** standalone `ServiceRentalAgreement` records, checkout/return and extension transitions.
 - **Planning/finance:** demand forecasts, supply plans and financial projections.
