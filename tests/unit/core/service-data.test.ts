@@ -31,6 +31,19 @@ describe("MajikService data and identity boundaries", () => {
     expect(getterCalls).toBe(0);
   });
 
+  it("converts throwing proxy traps into controlled validation failures", () => {
+    let trapCalls = 0;
+    const proxy = new Proxy({}, {
+      ownKeys() {
+        trapCalls += 1;
+        throw new Error("proxy inspection denied");
+      }
+    });
+
+    expect(() => cloneServiceData(proxy)).toThrow();
+    expect(trapCalls).toBe(1);
+  });
+
   it("rejects cycles, sparse arrays, symbol keys and extra array properties", () => {
     const cyclic: { self?: unknown } = {};
     cyclic.self = cyclic;

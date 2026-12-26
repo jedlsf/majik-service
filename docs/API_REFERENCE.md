@@ -46,6 +46,8 @@ MajikService adds service-specific metadata and a runtime capability registry. I
 
 Supported attribute values are strings, finite numbers, booleans, null, dense arrays and plain nested records. Accessors, cycles, sparse arrays, symbol keys, undefined, non-finite numbers, custom `toJSON` values and class instances are rejected. Attribute snapshots are detached from caller-owned objects.
 
+Pass ordinary objects and arrays, not JavaScript `Proxy` instances. Proxy traps may execute during structural introspection; traps that throw become validation failures, but JavaScript does not provide a trap-free way to identify all proxies.
+
 `ServiceSettings` extends `MajikSKUSettings<ServiceStatus, ServiceVisibility>`, preserving the shared restriction settings.
 
 ### Construction

@@ -27,7 +27,7 @@
 
 ## Review Focus
 
-1. **Hostile object graphs:** an attribute object/array containing an accessor, proxy trap, cycle, sparse slot, symbol, class instance, `undefined`, `NaN` or oversized nested value must be rejected without executing user code.
+1. **Hostile object graphs:** attributes containing accessor getters, cycles, sparse slots, symbol keys, class instances, `undefined`, `NaN` or oversized nested values must be rejected without invoking getters. A proxy trap that throws must result in a controlled rejection; JavaScript proxy traps may execute during introspection and cannot be guaranteed trap-free, so proxies are outside the supported input contract.
 2. **Inherited update dispatch:** direct `update`, `updateMetadata` and `updateSettings` must all run service validation and leave original references and timestamps intact when rejected.
 3. **Capability boundaries:** a getter-backed capability list, sparse/oversized list or duplicate key must be rejected; valid typed capabilities stay runtime-only.
 4. **Generic inference:** factory construction must preserve custom type and attribute literal types while rejecting unbranded IDs and invalid JSON attribute types at compile time.
