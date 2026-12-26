@@ -1,4 +1,10 @@
-import { isPlainRecord } from "@thezelijah/majik-sku";
+import {
+  isNonEmptyString,
+  isPlainRecord,
+  isWithinCharacterLimit,
+  MAJIK_SKU_SECURITY_LIMITS,
+  slugify
+} from "@thezelijah/majik-sku";
 import {
   MajikSKU,
   MajikSKUValidationResult
@@ -27,6 +33,17 @@ import type { ServiceAttributes } from "./types/service-attributes.js";
 import type { ServiceId } from "./types/service-id.js";
 import { assertServiceId } from "./types/service-id.js";
 import { cloneServiceData } from "./utils/service-data.js";
+import {
+  cloneServiceMoneyData,
+  createServiceMoneyProjection
+} from "./utils/service-money-data.js";
+import { normalizeServicePricing, quoteServicePricing } from "./pricing/index.js";
+import type {
+  ServicePriceQuote,
+  ServicePriceQuoteInput,
+  ServicePricing,
+  ServicePricingExtensionRegistry
+} from "./contracts/service-pricing.js";
 import { validateMajikService } from "./validation/service-validation.js";
 
 const INIT_FIELDS = new Set([
@@ -50,6 +67,7 @@ interface ServiceInitSnapshot<
     ServiceSettings,
     TId
   >;
+  readonly metadata: ServiceMetadata<TType, TAttributes>;
   readonly capabilities: unknown;
 }
 
@@ -116,6 +134,15 @@ function snapshotServiceInit<
   const lastUpdate = readOwnDataProperty(init, "last_update");
   const capabilities = readOwnDataProperty(init, "capabilities");
 
+  const metadataSnapshot = cloneServiceMoneyData(
+    metadata.value,
+    "init.metadata"
+  ) as ServiceMetadata<TType, TAttributes>;
+  const metadataProjection = createServiceMoneyProjection(
+    metadataSnapshot,
+    "init.metadata"
+  ) as ServiceMetadata<TType, TAttributes>;
+
   const skuInit: MajikSKUInit<
     ServiceMetadata<TType, TAttributes>,
     ServiceSettings,
@@ -123,10 +150,7 @@ function snapshotServiceInit<
   > = {
     id: assertServiceId(id.value) as TId,
     name: name.value as string,
-    metadata: cloneServiceData(
-      metadata.value,
-      "init.metadata"
-    ) as ServiceMetadata<TType, TAttributes>,
+    metadata: metadataProjection,
     settings: cloneServiceData(
       settings.value,
       "init.settings"
@@ -138,6 +162,7 @@ function snapshotServiceInit<
 
   return {
     skuInit,
+    metadata: metadataSnapshot,
     capabilities: capabilities.value
   };
 }
@@ -203,6 +228,44 @@ function readBoundedCapabilities<TCapability extends MajikSKUCapability>(
   return entries;
 }
 
+function mergeServiceData<TRecord extends object>(
+  current: TRecord,
+  patch: unknown,
+  field: string
+): TRecord {
+  if (!isPlainInputRecord(current) || !isPlainInputRecord(patch)) {
+    throw new TypeError(field + " must be a plain object.");
+  }
+  const merged: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  const copy = (source: object): void => {
+    let keys: PropertyKey[];
+    try {
+      keys = Reflect.ownKeys(source);
+    } catch {
+      throw new TypeError(field + " contains unreadable properties.");
+    }
+    if (keys.length > MAJIK_SKU_SECURITY_LIMITS.objectProperties) {
+      throw new TypeError(field + " exceeds the maximum property count.");
+    }
+    for (const key of keys) {
+      if (typeof key !== "string") throw new TypeError(field + " cannot contain symbol properties.");
+      const descriptor = Object.getOwnPropertyDescriptor(source, key);
+      if (descriptor === undefined || !descriptor.enumerable || !("value" in descriptor)) {
+        throw new TypeError(field + "." + key + " must be an enumerable own data property.");
+      }
+      Object.defineProperty(merged, key, {
+        value: descriptor.value,
+        enumerable: true,
+        configurable: true,
+        writable: true
+      });
+    }
+  };
+  copy(current);
+  copy(patch);
+  return merged as TRecord;
+}
+
 function protectImmutableInstanceField(instance: object, key: string): void {
   const descriptor = Object.getOwnPropertyDescriptor(instance, key);
   if (descriptor === undefined || !("value" in descriptor)) {
@@ -248,6 +311,7 @@ export class MajikService<
   ) {
     const snapshot = snapshotServiceInit(init);
     super(snapshot.skuInit);
+    this.metadata = snapshot.metadata;
 
     const registry = new MajikSKUCapabilityRegistry<TCapability>();
     Object.defineProperty(this, "capabilities", {
@@ -286,7 +350,6 @@ export class MajikService<
     } catch {
       throw new TypeError("update contains unreadable properties.");
     }
-
     const allowed = new Set(["name", "slug", "metadata", "settings"]);
     for (const key of keys) {
       if (typeof key !== "string" || !allowed.has(key)) {
@@ -297,25 +360,124 @@ export class MajikService<
         throw new TypeError("update." + key + " must be an enumerable own data property.");
       }
     }
+    if (keys.length === 0) return this;
 
-    const snapshot = cloneServiceData(update, "service update");
-    return super.update(snapshot as MajikServiceUpdate<TType, TAttributes>);
+    const snapshot = cloneServiceMoneyData(update, "service update");
+    const hasName = Object.prototype.hasOwnProperty.call(snapshot, "name");
+    const hasSlug = Object.prototype.hasOwnProperty.call(snapshot, "slug");
+    const hasMetadata = Object.prototype.hasOwnProperty.call(snapshot, "metadata");
+    const hasSettings = Object.prototype.hasOwnProperty.call(snapshot, "settings");
+
+    const nameValue: unknown = hasName ? snapshot.name : this.name;
+    if (
+      typeof nameValue !== "string" ||
+      !isNonEmptyString(nameValue) ||
+      !isWithinCharacterLimit(nameValue, MAJIK_SKU_SECURITY_LIMITS.nameLength)
+    ) {
+      throw new TypeError("name must be a non-empty string within the configured length limit.");
+    }
+    const nextName = nameValue.trim();
+
+    const slugValue: unknown = hasSlug ? snapshot.slug : this.slug;
+    if (
+      hasSlug &&
+      (
+        typeof slugValue !== "string" ||
+        !isNonEmptyString(slugValue) ||
+        !isWithinCharacterLimit(slugValue, MAJIK_SKU_SECURITY_LIMITS.slugLength)
+      )
+    ) {
+      throw new TypeError("slug must be a non-empty string within the configured length limit.");
+    }
+    const nextSlug = hasSlug
+      ? (slugValue as string).trim()
+      : hasName
+        ? slugify(nextName)
+        : this.slug;
+
+    const nextMetadata = hasMetadata
+      ? mergeServiceData(this.metadata, snapshot.metadata, "metadata")
+      : this.metadata;
+    const nextSettings = hasSettings
+      ? mergeServiceData(this.settings, snapshot.settings, "settings")
+      : this.settings;
+
+    const previousName = this.name;
+    const previousSlug = this.slug;
+    const previousMetadata = this.metadata;
+    const previousSettings = this.settings;
+
+    this.name = nextName;
+    this.slug = nextSlug;
+    this.metadata = nextMetadata;
+    this.settings = nextSettings;
+
+    try {
+      this.assertValid();
+    } catch (error) {
+      this.name = previousName;
+      this.slug = previousSlug;
+      this.metadata = previousMetadata;
+      this.settings = previousSettings;
+      throw error;
+    }
+
+    this.updateTimestamp();
+    return this;
   }
 
-  /** Compose common MajikSKU validation with service-owned metadata and settings. */
+  /** Compose inherited SKU validation against a Money DTO projection with service-specific rules. */
   override validateSelf(): MajikSKUValidationResult {
+    const actualMetadata = this.metadata;
+    let baseResult: MajikSKUValidationResult;
+    try {
+      this.metadata = createServiceMoneyProjection(
+        actualMetadata,
+        "MajikSKU service metadata"
+      ) as ServiceMetadata<TType, TAttributes>;
+      try {
+        baseResult = super.validateSelf();
+      } finally {
+        this.metadata = actualMetadata;
+      }
+    } catch {
+      this.metadata = actualMetadata;
+      baseResult = super.validateSelf();
+    }
+
     return MajikSKUValidationResult.combine(
-      super.validateSelf(),
-      validateMajikService(this.metadata, this.settings)
+      baseResult,
+      validateMajikService(actualMetadata, this.settings)
     );
   }
 
   /** Replace typed JSON attributes with a detached, validated snapshot. */
   setAttributes(attributes: TAttributes): this {
     const snapshot = cloneServiceData(attributes, "metadata.attributes");
-    return this.updateMetadata({
-      attributes: snapshot
-    } as Partial<ServiceMetadata<TType, TAttributes>>);
+    return this.update({
+      metadata: { attributes: snapshot } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Replace and validate the complete declarative price plan atomically. */
+  setPricing(pricing: ServicePricing): this {
+    const normalized = normalizeServicePricing(pricing);
+    return this.update({
+      metadata: { pricing: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Calculate a fresh quote from the current service price plan. */
+  getPriceQuote(
+    input: ServicePriceQuoteInput,
+    extensions?: ServicePricingExtensionRegistry
+  ): ServicePriceQuote {
+    this.assertValid();
+    const pricing = this.metadata.pricing;
+    if (pricing === undefined) {
+      throw new RangeError("This service does not have a configured price plan.");
+    }
+    return quoteServicePricing(pricing, input, extensions);
   }
 
   /** Validate the complete service before returning the inherited base JSON shape. */
