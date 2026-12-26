@@ -152,12 +152,13 @@ function readBoundedCapabilities<TCapability extends MajikSKUCapability>(
     throw new TypeError("init.capabilities cannot be inspected safely.");
   }
   if (!array) throw new TypeError("init.capabilities must be an array.");
+  const capabilityArray = value as unknown[];
 
   let keys: PropertyKey[];
   let lengthDescriptor: PropertyDescriptor | undefined;
   try {
-    keys = Reflect.ownKeys(value);
-    lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+    keys = Reflect.ownKeys(capabilityArray);
+    lengthDescriptor = Object.getOwnPropertyDescriptor(capabilityArray, "length");
   } catch {
     throw new TypeError("init.capabilities contains unreadable properties.");
   }
@@ -183,7 +184,7 @@ function readBoundedCapabilities<TCapability extends MajikSKUCapability>(
   for (let index = 0; index < length; index += 1) {
     let descriptor: PropertyDescriptor | undefined;
     try {
-      descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      descriptor = Object.getOwnPropertyDescriptor(capabilityArray, String(index));
     } catch {
       throw new TypeError("init.capabilities[" + index + "] cannot be inspected safely.");
     }
