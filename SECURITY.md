@@ -1,0 +1,34 @@
+# Security Policy
+
+## Scope
+
+MajikService 2.0 is intended to process service definitions, price plans, costing inputs, schedules, booking data, usage records, rental agreements and financial modelling inputs. Some of these records may contain customer or operational references. Applications should avoid placing unnecessary personal or sensitive information in SDK attributes.
+
+## Data validation
+
+The implementation must validate untrusted input at public parsing and update boundaries. Validation should:
+- use bounded plain-data graphs and own data descriptors;
+- reject accessor properties rather than invoking getters;
+- reject cycles, unsupported prototypes, symbol properties, sparse arrays and unsupported values;
+- enforce documented limits for payload bytes, nesting depth, arrays, strings and object properties;
+- reject unknown fields and unsupported protocol versions;
+- validate all nested Money DTOs and currency consistency;
+- validate time zones, periods, durations, quantities and state transitions.
+
+## Pricing extensions
+
+Serialized service configuration must never contain executable functions, closures or code. Custom pricing behavior must be registered by the consuming application through typed runtime extension contracts. The SDK must not evaluate arbitrary serialized expressions or dynamically execute untrusted code.
+
+## Booking and usage safety boundaries
+
+MajikService may evaluate availability against supplied booking/hold records, but it does not provide database transactions, distributed locks, idempotency or concurrency control. Applications must protect booking writes against races.
+
+Usage aggregation is deterministic over supplied events. It does not guarantee exactly-once ingestion, prevent duplicate event submission across processes or persist an authoritative quota ledger. Applications must implement durable event identity, deduplication, authorization and concurrent quota enforcement.
+
+## Money and financial outputs
+
+All monetary operations use MajikMoney. Mixed currencies must be rejected unless an explicit conversion has already been performed by the application. Financial projections are estimates and must not be treated as ledger entries, tax advice, payment settlement or actual financial statements.
+
+## Reporting a vulnerability
+
+Please report suspected vulnerabilities privately to the repository maintainer rather than opening a public issue with exploit details. Include the affected version, relevant input shape, expected impact and a reproducible report where possible. Do not include real customer data, secrets or payment credentials.

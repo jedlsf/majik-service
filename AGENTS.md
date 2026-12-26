@@ -1,0 +1,88 @@
+# AGENTS.md
+
+Repository guidance for developers and coding agents working on MajikService.
+
+## Project
+
+- Package: `@thezelijah/majik-service`
+- Repository: `https://github.com/jedlsf/majik-service`
+- Target: breaking service-domain rewrite for 2.0.0.
+- Purpose: typed service model built on MajikSKU and MajikMoney.
+- A service definition represents one independently configurable service offering or plan.
+- ServiceBooking and ServiceRentalAgreement are standalone operational records, not embedded unbounded collections.
+
+## Read before changing
+
+1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md` and `docs/PROTOCOL.md`.
+2. Inspect package exports, dependencies, scripts and lockfile.
+3. Read the actual source and tests for the area being changed.
+4. Keep public docs synchronized with tested behavior.
+
+## Architecture and dependency boundaries
+
+- `src/index.ts` is the package-root facade.
+- `src/majik-service.ts` is the focused public facade.
+- `src/core/` contains internal domain modules.
+- `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
+- Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
+- Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
+- Use MajikMoney for all prices, costs, deposits and monetary calculations. Do not introduce custom money types or alternate money libraries.
+- Service owns pricing, costing, availability, capacity, booking policies, usage configuration, rental configuration, planning, service validation, projections and service-owned protocols.
+- ServiceBooking and ServiceRentalAgreement remain standalone records with their own lifecycle and protocol.
+- Usage events and operational history are supplied/persisted by the consuming application; do not add unbounded history to MajikService metadata.
+- Derived quotes, cost totals and financial projections are calculated on demand, not cached in mutable metadata.
+
+## Domain invariants
+
+- Classification does not restrict capability composition.
+- All money in one calculation must use the same currency; conversion is never implicit.
+- Price tiers distinguish volume from graduated semantics.
+- Refundable deposits are not automatically recognized as earned revenue.
+- Forecasts, capacity plans, actual bookings, usage events and rental agreements are different concepts.
+- Booking availability evaluation is not distributed locking or transactional reservation.
+- Usage aggregation is not exactly-once event ingestion.
+- Customer, resource and asset directories remain application-owned.
+- Financial projections are estimates, not actual ledger entries or tax calculations.
+
+## TypeScript conventions
+
+- Strict TypeScript and ES modules, following MajikProduct's conventions.
+- Use explicit named exports and curated facades.
+- Use `import type` for type-only dependencies.
+- Do not introduce `any`; prefer `unknown`, generics and type guards.
+- Preserve literal and generic inference and exact optional-property semantics.
+
+## Safety and mutation semantics
+
+- Validate candidate state before committing mutations.
+- Rejected updates must not partially change service state or timestamps.
+- Do not invoke caller-provided getters while inspecting untrusted data.
+- Keep parser size, depth, collection and property limits centralized.
+- Runtime capabilities, registered resolvers and callbacks are excluded from serialized data.
+- Parsers reject unsupported schema versions, unknown fields and unsafe data graphs.
+
+## Verification
+
+The intended full check is:
+
+~~~bash
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm run test:package
+npm run check:docs
+npm run check
+~~~
+
+Do not claim checks passed without current command output. Package scripts are finalized during the foundation phase.
+
+## Scope and release discipline
+
+- Add runtime and type tests for every changed public behavior.
+- Add JSDoc for new public APIs.
+- Do not add CI workflows unless explicitly requested.
+- Do not publish, tag, merge or modify external services unless explicitly authorized.
+- Preserve the current ISC license unless separately approved.
+- Do not reintroduce 1.x compatibility code.
+- Keep design and implementation planning documents separate from customer-facing API claims.
