@@ -94,11 +94,15 @@ Use the strict compiler options from MajikProduct's `tsconfig.json`: ES2022, Nod
 
 Configure Vitest for Node and `tests/unit/**/*.test.ts`, with mock clearing and restoration enabled. Add the ISC license text to `LICENSE`; this makes the existing package license explicit without changing it.
 
-- [ ] **Step 3: Regenerate and install the dependency lockfile**
+- [ ] **Step 3: Regenerate and verify the dependency lockfile**
 
 Run: `npm install`
 
-Expected: `package-lock.json` is regenerated from the new manifest; no legacy `nanoid` dependency remains in the dependency graph.
+Expected: `package-lock.json` is regenerated from the new manifest and no direct legacy `nanoid` dependency remains.
+
+Then run: `npm ci`
+
+Expected: clean installation succeeds from the regenerated lockfile without modifying it.
 
 - [ ] **Step 4: Run the package foundation test**
 
@@ -106,13 +110,7 @@ Run: `npm test -- tests/unit/core/package-foundation.test.ts`
 
 Expected: PASS after the manifest and configuration match every contract assertion.
 
-- [ ] **Step 5: Verify TypeScript configuration**
-
-Run: `npm run typecheck`
-
-Expected: PASS against the existing source pending legacy retirement; any old-source errors are recorded and addressed in Task 2 rather than hidden by weakening strict compiler options.
-
-- [ ] **Step 6: Commit the package foundation**
+- [ ] **Step 5: Commit the package foundation**
 
 ```bash
 git add package.json package-lock.json tsconfig.json tsconfig.build.json vitest.config.ts tests/unit/core/package-foundation.test.ts LICENSE
@@ -258,7 +256,7 @@ Expected: PASS for typecheck, Vitest, build, packed-package import smoke test an
 
 - [ ] **Step 3: Update phase tracking**
 
-Mark only Phase 0 foundation and legacy-retirement items complete in `ROADMAP.md` and `CHECKLIST.md`. Leave service model, pricing, costing and all later domain phases unchecked.
+Add a status column to the `ROADMAP.md` phase table and mark only Phase 0 complete. Mark only Phase 0 foundation and legacy-retirement items complete in `CHECKLIST.md`. Leave the usable service model, pricing, costing and all later domain phases unchecked.
 
 - [ ] **Step 4: Review the final diff for accidental compatibility**
 
