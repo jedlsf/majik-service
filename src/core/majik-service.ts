@@ -499,8 +499,9 @@ export class MajikService<
 
   /** Calculate cost and unit economics for the same aggregate service scope. */
   getUnitEconomics(input: ServiceUnitEconomicsInput): ServiceUnitEconomics {
-    const estimate = this.getCostEstimate(input.costInput);
-    return calculateServiceUnitEconomics(estimate, input.revenue, input.units);
+    const snapshot = cloneServiceMoneyData(input, "unit economics input");
+    const estimate = this.getCostEstimate(snapshot.costInput);
+    return calculateServiceUnitEconomics(estimate, snapshot.revenue, snapshot.units);
   }
 
   /** Calculate a fresh quote from the current service price plan. */

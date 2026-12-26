@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Do not mark an item complete until its implementation and verification exist on the branch.
 
-> Phase 0 and Phase 1 are merged. Phase 2 pricing implementation is present on the current PR branch, but pricing checklist items remain unchecked until the full `npm run check` has been run successfully on this branch.
+> Phases 0–2 are merged. Phase 3 costing is implemented on the current feature branch; Phase 3 checklist items remain unchecked until the full `npm run check` has been run successfully.
 
 ## Architecture and boundaries
 
@@ -43,28 +43,32 @@ Track the breaking 2.0 rewrite here. Do not mark an item complete until its impl
 
 ## Pricing
 
-- [ ] Composable price plans support fixed and base charges.
-- [ ] Hourly, daily, weekly, monthly, session, booking, project and quantity billing are supported.
-- [ ] Duration billing defines increments, rounding and minimum/maximum billable duration.
-- [ ] Modules and add-ons can be selected and quoted independently.
-- [ ] Volume tiers and graduated tiers have distinct, tested semantics.
-- [ ] Usage and quota overage rates can be quoted.
-- [ ] Recurring and rental duration components are representable.
-- [ ] Deposits are distinguished from earned revenue.
-- [ ] Explicit discounts, surcharges and tax amounts are represented without inferring tax law.
-- [ ] Quotes include deterministic line-item breakdowns.
-- [ ] Custom pricing extensions use typed runtime hooks and declarative serializable configuration, never serialized callbacks.
-- [ ] All money uses MajikMoney and mixed currencies are rejected.
+- [x] Composable price plans support fixed and base charges.
+- [x] Hourly, daily, weekly, monthly, session, booking, project and quantity billing are supported.
+- [x] Duration billing defines increments, rounding and minimum/maximum billable duration.
+- [x] Modules and add-ons can be selected and quoted independently.
+- [x] Volume tiers and graduated tiers have distinct, tested semantics.
+- [x] Usage and quota overage rates can be quoted.
+- [x] Recurring and rental duration components are representable.
+- [x] Deposits are distinguished from earned revenue.
+- [x] Explicit discounts, surcharges and tax amounts are represented without inferring tax law.
+- [x] Quotes include deterministic line-item breakdowns.
+- [x] Custom pricing extensions use typed runtime hooks and declarative serializable configuration, never serialized callbacks.
+- [x] All money uses MajikMoney and mixed currencies are rejected.
 
-## Costing and finance
+## Costing (Phase 3)
 
-- [ ] Cost components support fixed, variable, labor, resource, booking, time and usage drivers.
-- [ ] Cost totals are derived rather than cached.
-- [ ] Unit/booking/session/resource cost and profitability are calculated on demand.
-- [ ] Gross margin, markup, contribution and break-even semantics are documented.
-- [ ] Period projections accept explicit forecast and adjustment inputs.
-- [ ] No projection is represented as actual accounting data.
-- [ ] No native floating-point currency arithmetic is used.
+- [ ] Optional service-owned costing plans use MajikMoney and one currency.
+- [ ] Fixed, variable, labor and resource components support direct/indirect classification.
+- [ ] Quantity, time, booking, session, resource, usage and period drivers are represented.
+- [ ] Fixed costs are allocated once per estimate scope; non-fixed quantities are explicit and aggregate.
+- [ ] Labor increment rounding and minimum/maximum billable units are deterministic.
+- [ ] Cost estimates expose reconciled fixed, variable, direct, indirect and total amounts.
+- [ ] Unit economics derives gross profit/margin, contribution/margin, estimated profit, markup and per-unit amounts.
+- [ ] Break-even uses positive contribution per unit and is bounded; unavailable cases are explicit.
+- [ ] Cost calculations are on demand and do not mutate or cache derived totals.
+- [ ] Revenue inputs represent the same scope and unit count as cost estimates.
+- [ ] Cost outputs are estimates, not actual accounting data, payroll or recognized expenses.
 
 ## Availability and capacity
 

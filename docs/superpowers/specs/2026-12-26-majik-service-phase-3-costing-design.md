@@ -65,10 +65,10 @@ The component kind determines fixed/variable behavior. Classification independen
 - Contribution margin = contribution / revenue.
 - Markup = estimated profit / total costs.
 - Per-unit amounts are aggregate values divided by the supplied unit count.
-- Break-even units = ceiling(fixed cost / contribution per unit), when contribution per unit is positive. Otherwise break-even is unavailable (`null`). With no fixed costs, break-even units are zero.
+- Break-even units = ceiling(fixed cost / contribution per unit), when contribution per unit is positive. Otherwise break-even is unavailable (`null`). With no fixed costs and positive contribution per unit, break-even units are zero; non-positive contribution always makes break-even unavailable.
 - Break-even revenue is the unrounded mathematical unit revenue multiplied by the break-even unit count, converted to `MajikMoney` using its standard minor-unit rounding.
 
-Ratios are native finite numbers in the 0..1 range where mathematically applicable; zero denominators return `null`. Break-even counts are safe integers within the costing quantity bound or fail with `RangeError`.
+Ratios are finite signed numbers where mathematically applicable; zero denominators return `null`. Break-even counts are safe integers within the costing quantity bound or fail with `RangeError`.
 
 ### Money and safety
 
