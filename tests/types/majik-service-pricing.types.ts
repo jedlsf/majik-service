@@ -6,6 +6,7 @@ import {
   quoteServicePricing
 } from "../../src/index.js";
 import type {
+  ServicePriceComponent,
   ServicePriceQuote,
   ServicePricing,
   ServicePricingExtensionRegistry
@@ -53,32 +54,41 @@ const extensionRegistry: ServicePricingExtensionRegistry = new Map([
   ["custom", ({ quantity, currency }) => MajikMoney.fromMajor(quantity * 2, currency)]
 ]);
 
-// @ts-expect-error Price values must be MajikMoney, not raw numeric amounts.
-const invalidPrice: ServicePricing = {
-  currency: "PHP",
-  components: [{ id: "bad", name: "Bad", kind: "fixed", amount: 500 }]
+const validUnitComponent: ServicePriceComponent = {
+  id: "units",
+  name: "Units",
+  kind: "quantity",
+  unit: "unit",
+  unitPrice: MajikMoney.fromMajor(10, "PHP")
 };
 
-// @ts-expect-error A time component requires its unit and rounding configuration.
-const invalidTimeComponent: ServicePricing = {
-  currency: "PHP",
-  components: [{
-    id: "invalid-time",
-    name: "Invalid time",
-    kind: "time",
-    unitPrice: MajikMoney.fromMajor(1, "PHP")
-  }]
+const invalidPriceComponent: ServicePriceComponent = {
+  id: "bad-price",
+  name: "Bad price",
+  kind: "fixed",
+  // @ts-expect-error Price values must be MajikMoney, not raw numeric amounts.
+  amount: 500
 };
 
-// @ts-expect-error Only declared component kinds are supported.
-const invalidComponentKind: ServicePricing = {
-  currency: "PHP",
-  components: [{ id: "bad-kind", name: "Bad kind", kind: "arbitrary" }]
+// @ts-expect-error A time component requires its unit, increment and rounding configuration.
+const invalidTimeComponent: ServicePriceComponent = {
+  id: "invalid-time",
+  name: "Invalid time",
+  kind: "time",
+  unitPrice: MajikMoney.fromMajor(1, "PHP")
+};
+
+const invalidComponentKind: ServicePriceComponent = {
+  id: "bad-kind",
+  name: "Bad kind",
+  // @ts-expect-error Only declared component kinds are supported.
+  kind: "arbitrary"
 };
 
 void quote;
 void standaloneQuote;
 void extensionRegistry;
-void invalidPrice;
+void validUnitComponent;
+void invalidPriceComponent;
 void invalidTimeComponent;
 void invalidComponentKind;
