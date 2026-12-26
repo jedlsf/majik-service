@@ -11,7 +11,8 @@ Application
   |     +-- Shared MajikSKU identity and catalogue metadata
   |     +-- Service classification and bounded attributes
   |     +-- Runtime-only capability registry
-  |     +-- Future pricing, costing and operational policy domains
+  |     +-- Optional declarative price plan and deterministic quote calculations
+  |     +-- Future costing and operational policy domains
   |
   +-- ServiceBooking (standalone operational record — later phase)
   +-- ServiceRentalAgreement (standalone operational record — later phase)
@@ -31,7 +32,7 @@ Use public MajikSKU entry points and contracts. Do not copy or reimplement commo
 
 ### MajikMoney
 
-MajikMoney is the sole money representation for future prices, costs, deposits, surcharges and financial adjustments. Values participating in a calculation must use the same currency. Mixed currencies are rejected; conversion is never implicit and belongs to the consuming application.
+MajikMoney is the sole money representation for prices, future costs, deposits, surcharges and financial adjustments. Every amount in a price plan and quote uses one supported currency. Mixed currencies are rejected; conversion is never implicit and belongs to the consuming application.
 
 ## Phase 1 implementation
 
@@ -70,6 +71,36 @@ Each service owns a `MajikSKUCapabilityRegistry<TCapability>`. Capability keys a
 
 Phase 1 deliberately reuses the MajikSKU base JSON shape. The service validates its complete state before `toBaseJSON()` or `toJSON()`, and does not include the capability registry. A separate service `schemaVersion`, parser and domain DTO projection are reserved for the protocol phase.
 
+## Phase 2 pricing implementation
+
+### Optional price plans
+
+`ServiceMetadata` may contain `pricing?: ServicePricing`. A missing plan is valid and represents a custom-quoted, complimentary or externally priced offering. Quote requests without a configured plan fail explicitly; no free price is inferred.
+
+A plan declares one currency and bounded collections of components, modules, add-ons and adjustments. Component configurations are declarative data. The quote engine consumes explicit quantities, selections and caller-supplied tax amounts and returns a fresh line-item breakdown without persisting derived totals.
+
+### Supported pricing composition
+
+Components support fixed/base fees, time, quantity, sessions, bookings, projects, usage, recurring periods, volume/graduated tiers, rental-duration units, deposits and runtime extension keys. Time components specify units, increments, rounding and optional billable minimum/maximum. Volume tiers select one rate for all units; graduated tiers price units independently within ascending bands and require a final unbounded band.
+
+Modules are selected once, add-ons by positive integer quantity, and plan adjustments are fixed or percentage discounts/surcharges. Percentage adjustments use the same pre-adjustment service subtotal; total discounts cannot exceed it. Tax lines are explicit Money inputs, never calculated from inferred tax rules. Deposits are reported separately from service revenue and divided into refundable/non-refundable totals.
+
+### Money-aware trust boundary
+
+MajikMoney instances contain Decimal internals and are not plain JSON graph values. Pricing metadata therefore uses a Money-aware clone/projection boundary:
+
+- Validated `MajikMoney` instances are preserved in the service's live metadata.
+- A bounded projection replaces those instances with canonical plain DTO-shaped records only while MajikSKU's generic metadata safety validator runs.
+- Pricing validation separately inspects the live Money instances, verifies canonical currency identity, finite integer minor-unit representation, non-negative amounts and single-plan currency consistency.
+- The public `cloneServiceData` helper remains JSON-only; Money-aware cloning is internal to the service model.
+- Updates validate a complete Money-aware candidate and restore the previous metadata, settings, name, slug and timestamp if validation fails.
+
+The quote engine is synchronous and performs only MajikMoney arithmetic. A quote result is never cached in service metadata.
+
+### Custom runtime pricing
+
+An extension component stores only a stable key and bounded JSON configuration. The caller supplies a runtime extension registry to `getPriceQuote` or `quoteServicePricing`; the callback returns a non-negative MajikMoney amount in the plan currency. Callback functions are not cloned, stored, or serialized.
+
 ## Later domain boundaries
 
 One MajikService represents one independently configurable service offering or plan. Operational records that can grow independently remain separate:
@@ -90,7 +121,7 @@ The SDK provides deterministic validation and calculations. The consuming applic
 | `core/constants/` | Service classifications, lifecycle values, schema versions and limits |
 | `core/types/` | Branded service/booking/rental identifiers and typed attributes |
 | `core/validation/` | Service-specific validation codes and complete-state validation |
-| `core/pricing/` | Pricing normalization, component calculation, tier selection and quote breakdowns |
+| `core/pricing/` | Price-plan normalization, component calculation, tier selection, runtime extensions and quote breakdowns |
 | `core/costing/` | Cost component normalization and cost-driver calculations |
 | `core/availability/` | Time-zone-aware schedules, windows, blackout periods and overlap evaluation |
 | `core/capacity/` | Service and resource capacity models and utilization calculations |
@@ -102,7 +133,7 @@ The SDK provides deterministic validation and calculations. The consuming applic
 | `core/serialization/` | Explicit MajikMoney DTO projection and reconstruction |
 | `core/protocol/` | Service, booking and rental versioned parsers and serializers |
 | `core/capabilities/` | Composition of MajikSKU runtime capability and extension contracts |
-| `core/utils/` | Bounded cloning, dates, periods, quantities and common pure helpers |
+| `core/utils/` | Bounded JSON cloning and internal Money-aware cloning/projection, plus dates, periods, quantities and common pure helpers |
 
 The implementation may split or combine files within these responsibilities when tests and dependency direction remain clear.
 
@@ -110,7 +141,7 @@ The implementation may split or combine files within these responsibilities when
 
 ### Service metadata
 
-Phase 1 service metadata extends MajikSKU base metadata with bounded JSON-compatible attributes. Pricing and costing are introduced in their own phases. Availability, booking, usage and rental configuration will be optional capabilities; not every service must be bookable, metered or rentable.
+Service metadata extends MajikSKU base metadata with bounded JSON-compatible attributes and optional Phase 2 pricing. Costing, availability, booking, usage and rental configuration remain separate later domains; not every service must be bookable, metered or rentable.
 
 Built-in service types are classifications such as appointment, project, usage-based, rental, recurring, event, digital and other. The type generic remains extensible. Capability support is not hard-coded to a service type.
 
