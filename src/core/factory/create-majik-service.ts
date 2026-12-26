@@ -15,6 +15,8 @@ import { assertServiceId } from "../types/service-id.js";
 import type { ServiceAttributes } from "../types/service-attributes.js";
 import type { ServiceId } from "../types/service-id.js";
 import { cloneServiceData } from "../utils/service-data.js";
+import { cloneServiceMoneyData } from "../utils/service-money-data.js";
+import { normalizeServicePricing } from "../pricing/service-pricing.js";
 
 const FACTORY_FIELDS = new Set([
   "id",
@@ -22,6 +24,7 @@ const FACTORY_FIELDS = new Set([
   "category",
   "type",
   "attributes",
+  "pricing",
   "sku",
   "description",
   "photos",
@@ -102,7 +105,7 @@ function snapshotFactoryInput<
     });
   }
 
-  const snapshot = cloneServiceData(data, "service factory input") as Omit<
+  const snapshot = cloneServiceMoneyData(data, "service factory input") as Omit<
     CreateMajikServiceInput<TType, TId, TAttributes, TCapability>,
     "capabilities"
   >;
@@ -141,7 +144,10 @@ export function createMajikService<
     ...(safeInput.photos === undefined ? {} : { photos: safeInput.photos }),
     attributes: safeInput.attributes === undefined
       ? ({} as TAttributes)
-      : cloneServiceData(safeInput.attributes, "attributes")
+      : cloneServiceData(safeInput.attributes, "attributes"),
+    ...(safeInput.pricing === undefined
+      ? {}
+      : { pricing: normalizeServicePricing(safeInput.pricing) })
   };
 
   const settings: ServiceSettings = {
