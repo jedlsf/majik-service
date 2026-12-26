@@ -88,11 +88,14 @@ describe("MajikService Phase 1 foundation", () => {
 
   it("composes inherited SKU validation with service attribute validation", () => {
     const service = new MajikService(createServiceInit());
+    service.name = "";
     service.metadata = {
       ...service.metadata, attributes: { unsupported: undefined } as unknown as ServiceAttributes
     };
+
     const result = service.validateSelf();
     expect(result.valid).toBe(false);
+    expect(result.issues.some(issue => issue.field === "name")).toBe(true);
     expect(result.issues.some(issue => issue.code === MAJIK_SERVICE_VALIDATION_CODES.attributesInvalid)).toBe(true);
   });
 
