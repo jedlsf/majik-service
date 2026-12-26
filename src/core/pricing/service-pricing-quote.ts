@@ -161,11 +161,16 @@ function getExtension(
 }
 
 function roundTimeUnits(value: number, mode: "ceil" | "floor" | "nearest"): number {
-  // Reduce binary floating-point noise at exact decimal increment boundaries.
-  const epsilon = Number.EPSILON * Math.max(1, Math.abs(value)) * 4;
-  if (mode === "ceil") return Math.ceil(value - epsilon);
-  if (mode === "floor") return Math.floor(value + epsilon);
-  return Math.floor(value + 0.5 + epsilon);
+  if (mode === "nearest") return Math.round(value);
+  // Snap only near positive integer boundaries, avoiding binary floating-point
+  // noise such as 0.3 / 0.1 while preserving ceil(very small positive values) = 1.
+  const nearestInteger = Math.round(value);
+  const tolerance = Number.EPSILON * Math.max(1, Math.abs(value)) * 4;
+  const normalized =
+    nearestInteger > 0 && Math.abs(value - nearestInteger) <= tolerance
+      ? nearestInteger
+      : value;
+  return mode === "ceil" ? Math.ceil(normalized) : Math.floor(normalized);
 }
 
 function quoteTaxes(
@@ -283,6 +288,12 @@ export function quoteServicePricing(
       let billableQuantity = roundedIncrements * component.increment;
       if (component.minimumBillableUnits !== undefined) {
         billableQuantity = Math.max(billableQuantity, component.minimumBillableUnits);
+      }
+      if (
+        !Number.isFinite(billableQuantity) ||
+        billableQuantity > MAJIK_SERVICE_PRICING_LIMITS.maximumQuantity
+      ) {
+        throw new RangeError("pricing component " + component.id + " exceeds the maximum supported billable quantity.");
       }
       if (
         component.maximumBillableUnits !== undefined &&
