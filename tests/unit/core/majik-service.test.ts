@@ -15,6 +15,7 @@ function createServiceInit(overrides: Partial<MajikServiceInit> = {}): MajikServ
   const init: MajikServiceInit = {
     id: assertServiceId("consulting-001"),
     name: "Professional Consultation",
+    timestamp: "2020-01-01T00:00:00.000Z",
     metadata: {
       category: "Professional Services",
       type: ServiceType.APPOINTMENT,
@@ -39,11 +40,12 @@ describe("MajikService Phase 1 foundation", () => {
     expect(service.visibility).toBe(ServiceVisibility.PUBLIC);
     expect(service.seo).toBe("One-on-one advisory session.");
     expect(service.isRestricted).toBe(false);
-    expect(service.timestamp).toBeTruthy();
+    expect(service.timestamp).toBe("2020-01-01T00:00:00.000Z");
     expect(service.last_update).toBe(service.timestamp);
   });
 
-  it("preserves the caller-supplied ID and supports a custom service type", () => {
+  it("validates caller IDs and supports custom service classifications", () => {
+    expect(() => new MajikService(createServiceInit({ id: " padded " as never }))).toThrow();
     const service = createService({
       id: assertServiceId("seminar-2027"),
       name: "Security Engineering Seminar",
@@ -87,7 +89,7 @@ describe("MajikService Phase 1 foundation", () => {
   it("composes inherited SKU validation with service attribute validation", () => {
     const service = new MajikService(createServiceInit());
     service.metadata = {
-      ...service.metadata, attributes: { unsupported: undefined } as ServiceAttributes
+      ...service.metadata, attributes: { unsupported: undefined } as unknown as ServiceAttributes
     };
     const result = service.validateSelf();
     expect(result.valid).toBe(false);

@@ -1,10 +1,11 @@
-import { isPlainRecord, MAJIK_SKU_SECURITY_LIMITS } from "@thezelijah/majik-sku";
+import { isPlainRecord } from "@thezelijah/majik-sku";
 import {
   MajikSKU,
   MajikSKUValidationResult
 } from "@thezelijah/majik-sku/majik-sku";
 import type {
-  MajikSKUInit
+  MajikSKUInit,
+  MajikSKUBaseJSON
 } from "@thezelijah/majik-sku/majik-sku";
 import {
   MajikSKUCapabilityRegistry
@@ -12,6 +13,7 @@ import {
 import type {
   MajikSKUCapability
 } from "@thezelijah/majik-sku/capabilities";
+import type { ServiceType } from "./constants/service.js";
 import {
   MAJIK_SERVICE_LIMITS
 } from "./constants/service.js";
@@ -23,6 +25,7 @@ import type {
 } from "./contracts/service-domain.js";
 import type { ServiceAttributes } from "./types/service-attributes.js";
 import type { ServiceId } from "./types/service-id.js";
+import { assertServiceId } from "./types/service-id.js";
 import { cloneServiceData } from "./utils/service-data.js";
 import { validateMajikService } from "./validation/service-validation.js";
 
@@ -118,7 +121,7 @@ function snapshotServiceInit<
     ServiceSettings,
     TId
   > = {
-    id: id.value as TId,
+    id: assertServiceId(id.value) as TId,
     name: name.value as string,
     metadata: cloneServiceData(
       metadata.value,
@@ -220,7 +223,7 @@ function protectImmutableInstanceField(instance: object, key: string): void {
  * service classification, typed JSON attributes and runtime-only capabilities.
  */
 export class MajikService<
-  TType extends string = import("./constants/service.js").ServiceType,
+  TType extends string = ServiceType,
   TId extends string = ServiceId,
   TAttributes extends ServiceAttributes = ServiceAttributes,
   TCapability extends MajikSKUCapability = MajikSKUCapability
@@ -315,7 +318,21 @@ export class MajikService<
   }
 
   /** Validate the complete service before returning the inherited base JSON shape. */
-  override toJSON() {
+  override toBaseJSON(): MajikSKUBaseJSON<
+    ServiceMetadata<TType, TAttributes>,
+    ServiceSettings,
+    TId
+  > {
+    this.assertValid();
+    return super.toBaseJSON();
+  }
+
+  /** Validate the complete service before returning its base SKU JSON projection. */
+  override toJSON(): MajikSKUBaseJSON<
+    ServiceMetadata<TType, TAttributes>,
+    ServiceSettings,
+    TId
+  > {
     this.assertValid();
     return super.toJSON();
   }
