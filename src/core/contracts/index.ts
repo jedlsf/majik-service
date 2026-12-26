@@ -1,4 +1,5 @@
 export type * from "./service-pricing.js";
+export type * from "./service-costing.js";
 export type {
   CreateMajikServiceInput,
   MajikServiceInit,

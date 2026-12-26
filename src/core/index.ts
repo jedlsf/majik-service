@@ -9,5 +9,6 @@ export * from "./validation/index.js";
 export * from "./capabilities/index.js";
 export * from "./factory/index.js";
 export * from "./pricing/index.js";
+export * from "./costing/index.js";
 export * from "./majik-service.js";
 export { cloneServiceData } from "./utils/service-data.js";

@@ -1,4 +1,5 @@
 import type { ServicePricing } from "./service-pricing.js";
+import type { ServiceCosting } from "./service-costing.js";
 import type { MajikSKUCapability } from "@thezelijah/majik-sku/capabilities";
 import type {
   MajikSKUBaseMetadata,
@@ -25,6 +26,8 @@ export interface ServiceMetadata<
   readonly attributes: TAttributes;
   /** Optional declarative price plan; absent for custom-quoted or externally priced services. */
   readonly pricing?: ServicePricing;
+  /** Optional declarative cost model; estimates are derived on demand. */
+  readonly costing?: ServiceCosting;
 }
 
 /** Service settings retain MajikSKU lifecycle and visibility contracts. */
@@ -70,6 +73,7 @@ export interface CreateMajikServiceInput<
   readonly type: TType;
   readonly attributes?: TAttributes;
   readonly pricing?: ServicePricing;
+  readonly costing?: ServiceCosting;
   readonly sku?: string;
   readonly description?: string | MajikSKUDescription;
   readonly photos?: readonly string[];
