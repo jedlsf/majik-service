@@ -18,6 +18,8 @@ import { cloneServiceData } from "../utils/service-data.js";
 import { cloneServiceMoneyData } from "../utils/service-money-data.js";
 import { normalizeServicePricing } from "../pricing/service-pricing.js";
 import { normalizeServiceCosting } from "../costing/service-costing.js";
+import { normalizeServiceAvailability } from "../availability/service-availability.js";
+import { normalizeServiceCapacity } from "../capacity/service-capacity.js";
 
 const FACTORY_FIELDS = new Set([
   "id",
@@ -27,6 +29,8 @@ const FACTORY_FIELDS = new Set([
   "attributes",
   "pricing",
   "costing",
+  "availability",
+  "capacity",
   "sku",
   "description",
   "photos",
@@ -152,7 +156,13 @@ export function createMajikService<
       : { pricing: normalizeServicePricing(safeInput.pricing) }),
     ...(safeInput.costing === undefined
       ? {}
-      : { costing: normalizeServiceCosting(safeInput.costing) })
+      : { costing: normalizeServiceCosting(safeInput.costing) }),
+    ...(safeInput.availability === undefined
+      ? {}
+      : { availability: normalizeServiceAvailability(safeInput.availability) }),
+    ...(safeInput.capacity === undefined
+      ? {}
+      : { capacity: normalizeServiceCapacity(safeInput.capacity) })
   };
 
   const settings: ServiceSettings = {
