@@ -363,6 +363,13 @@ try {
       "void independentQuote;",
       "void normalizedCosting;",
       "void unitEconomics;",
+      "void availability;",
+      "void capacity;",
+      "void availabilityInput;",
+      "void capacityInput;",
+      "void normalizedAvailability;",
+      "void normalizedCapacity;",
+      "void serviceWithAvailability;",
       "void invalidAttributes;"
     ].join("\n"),
     "utf8"
