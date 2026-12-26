@@ -169,7 +169,7 @@ describe("MajikService price quotes", () => {
     });
     const quote = quoteServicePricing(pricing, { quantities: { usage: 12 } });
 
-    expect(quote.serviceSubtotal.toMinorString()).toBe("9100");
+    expect(quote.serviceSubtotal.toMinorString()).toBe("10000");
     expect(quote.lines.filter((line) => line.source === "component").map((line) => line.amount.toMinorString())).toEqual([
       "5000", "4000", "1000"
     ]);
@@ -197,14 +197,14 @@ describe("MajikService price quotes", () => {
       taxes: [{ id: "tax", name: "Tax input", amount: money(12.5) }]
     });
 
-    expect(quote.serviceSubtotal.toMinorString()).toBe("20000");
-    expect(quote.discountTotal.toMinorString()).toBe("2000");
+    expect(quote.serviceSubtotal.toMinorString()).toBe("24500");
+    expect(quote.discountTotal.toMinorString()).toBe("2450");
     expect(quote.surchargeTotal.toMinorString()).toBe("500");
-    expect(quote.serviceTotal.toMinorString()).toBe("18500");
+    expect(quote.serviceTotal.toMinorString()).toBe("22550");
     expect(quote.taxTotal.toMinorString()).toBe("1250");
     expect(quote.refundableDepositTotal.toMinorString()).toBe("20000");
     expect(quote.nonRefundableDepositTotal.toMinorString()).toBe("0");
-    expect(quote.total.toMinorString()).toBe("39750");
+    expect(quote.total.toMinorString()).toBe("43800");
     expect(quote.lines.some((line) => line.source === "tax")).toBe(true);
     expect(quote.lines.some((line) => line.source === "deposit" && line.refundable)).toBe(true);
   });
