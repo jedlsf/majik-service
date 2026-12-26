@@ -219,11 +219,24 @@ describe("MajikService price quotes", () => {
         { id: "hours", name: "Hours", kind: "quantity", unit: "hour", unitPrice: money(5) }
       ],
       adjustments: [
-        { id: "discount", name: "Discount", kind: "fixed", direction: "discount", amount: money(11) }
+        { id: "discount", name: "Discount", kind: "fixed", direction: "discount", amount: money(16) }
+      ]
+    });
+    const exactSubtotalDiscount = normalizeServicePricing({
+      currency: "PHP",
+      components: [
+        { id: "base", name: "Base", kind: "fixed", amount: money(10) },
+        { id: "hours", name: "Hours", kind: "quantity", unit: "hour", unitPrice: money(5) }
+      ],
+      adjustments: [
+        { id: "discount", name: "Discount", kind: "fixed", direction: "discount", amount: money(15) }
       ]
     });
 
     expect(() => quoteServicePricing(pricing, { quantities: { hours: 1 } })).toThrow(/discount/i);
+    expect(
+      quoteServicePricing(exactSubtotalDiscount, { quantities: { hours: 1 } }).serviceTotal.toMinorString()
+    ).toBe("0");
     expect(() => quoteServicePricing({ ...pricing, adjustments: [] }, { quantities: {} })).toThrow(/hours|quantity/i);
     expect(() => quoteServicePricing({ ...pricing, adjustments: [] }, { quantities: { hours: 1, unknown: 2 } })).toThrow(/unknown|quantity/i);
   });
