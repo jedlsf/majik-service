@@ -1,5 +1,7 @@
 # MajikService 2.0 — Phase 0 Foundation and Legacy Retirement Implementation Plan
 
+> **License update:** This plan was first drafted with ISC as the proposed license. The merged Phase 0 implementation selected Apache-2.0; that later decision supersedes the earlier wording throughout this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the MajikService 1.x package foundation with a clean, testable 2.0.0 ESM package, remove its obsolete flat implementation files, and establish the public facades and verification tooling used by later domain phases.
@@ -15,7 +17,7 @@
 - Package target is `@thezelijah/majik-service` version `2.0.0`.
 - Extend MajikSKU directly in the service-domain implementation phase; Phase 0 must not copy MajikSKU implementation.
 - Use `@thezelijah/majik-money` for every monetary value and calculation.
-- Preserve the current ISC license; do not change the license.
+- Preserve the current Apache-2.0 license; do not change the license.
 - Use strict TypeScript, ESM, NodeNext module resolution, and `.js` relative import specifiers.
 - Do not introduce explicit or inferred `any`.
 - Keep internal `src/core/**` paths out of package exports.
@@ -45,7 +47,7 @@
 - Create: `tsconfig.build.json`
 - Create: `vitest.config.ts`
 - Create: `tests/unit/core/package-foundation.test.ts`
-- Create: `LICENSE` (ISC license text; preserve the existing package license)
+- Create: `LICENSE` (Apache-2.0 license text; preserve the existing package license)
 
 **Interfaces:**
 - Produces package scripts: `build`, `typecheck`, `test`, `test:watch`, `check`, `prepublishOnly`, `test:package`, `check:docs`.
@@ -57,7 +59,7 @@
 Create `tests/unit/core/package-foundation.test.ts`. Assert:
   - package name is `@thezelijah/majik-service`;
   - version is `2.0.0`;
-  - license remains `ISC`;
+  - license remains `Apache-2.0`;
   - `type` is `module` and `sideEffects` is `false`;
   - dependencies are `@thezelijah/majik-sku: ^0.1.0` and `@thezelijah/majik-money: ^2.2.0`;
   - `nanoid` is absent from dependencies;
@@ -82,7 +84,7 @@ Set the package scripts to:
 }
 ```
 
-Set the package to version `2.0.0`, preserve `ISC`, set `type: module` and `sideEffects: false`, and define these exports:
+Set the package to version `2.0.0`, preserve `Apache-2.0`, set `type: module` and `sideEffects: false`, and define these exports:
 
 - `.`: `types ./dist/index.d.ts`, `import ./dist/index.js`, `default ./dist/index.js`.
 - `./majik-service`: `types ./dist/majik-service.d.ts`, `import ./dist/majik-service.js`, `default ./dist/majik-service.js`.
@@ -92,7 +94,7 @@ Set `files` to include `dist`, `README.md`, `LICENSE`, `SECURITY.md` and `docs`.
 
 Use the strict compiler options from MajikProduct's `tsconfig.json`: ES2022, NodeNext, strict mode, no implicit any, no implicit returns/override, no unchecked indexed access, exact optional property types, unknown catch variables and verbatim module syntax. Include `src/**/*.ts`, `tests/**/*.ts` and `vitest.config.ts` in the no-emit configuration. The build configuration extends it, enables declarations/maps/source maps, sets `rootDir: ./src`, `outDir: ./dist`, and includes only `src/**/*.ts`.
 
-Configure Vitest for Node and `tests/unit/**/*.test.ts`, with mock clearing and restoration enabled. Add the ISC license text to `LICENSE`; this makes the existing package license explicit without changing it.
+Configure Vitest for Node and `tests/unit/**/*.test.ts`, with mock clearing and restoration enabled. Add the Apache-2.0 license text to `LICENSE`; this makes the existing package license explicit without changing it.
 
 - [ ] **Step 3: Regenerate and verify the dependency lockfile**
 
@@ -260,7 +262,7 @@ Add a status column to the `ROADMAP.md` phase table and mark only Phase 0 comple
 
 - [ ] **Step 4: Review the final diff for accidental compatibility**
 
-Confirm no old 1.x class, type, enum, helper, parser, capacity/finance cache or compatibility export remains. Confirm ISC license is preserved, no CI workflow was added, and no package release/tag was created.
+Confirm no old 1.x class, type, enum, helper, parser, capacity/finance cache or compatibility export remains. Confirm Apache-2.0 license is preserved, no CI workflow was added, and no package release/tag was created.
 
 - [ ] **Step 5: Commit the Phase 0 completion record**
 

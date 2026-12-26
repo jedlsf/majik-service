@@ -118,6 +118,29 @@ describe("MajikService Phase 1 foundation", () => {
     expect(service.last_update).toBe(previousTimestamp);
   });
 
+
+  it("rolls back direct combined updates when service-specific validation rejects them", () => {
+    const service = new MajikService(createServiceInit());
+    const previousName = service.name;
+    const previousSlug = service.slug;
+    const previousMetadata = service.metadata;
+    const previousSettings = service.settings;
+    const previousTimestamp = service.last_update;
+
+    expect(() => service.update({
+      name: "This name must not commit",
+      settings: {
+        status: "unsupported-status" as ServiceStatus
+      }
+    })).toThrow();
+
+    expect(service.name).toBe(previousName);
+    expect(service.slug).toBe(previousSlug);
+    expect(service.metadata).toBe(previousMetadata);
+    expect(service.settings).toBe(previousSettings);
+    expect(service.last_update).toBe(previousTimestamp);
+  });
+
   it("detaches attribute replacements and touches the update timestamp", () => {
     const service = new MajikService(createServiceInit());
     const attributes = { room: "Auditorium", seats: 80 };

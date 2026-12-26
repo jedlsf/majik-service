@@ -100,6 +100,7 @@ try {
     "docs/PROTOCOL.md",
     "docs/superpowers/specs/2026-12-26-majik-service-v2-design.md",
     "docs/superpowers/plans/2026-12-26-majik-service-v2-phase-0-foundation.md",
+    "docs/superpowers/plans/2026-12-26-majik-service-phase-1-service-foundation.md",
     ...requiredBuildFiles
   ];
 
@@ -151,9 +152,36 @@ try {
   run("tar", ["-xzf", tarballPath, "-C", extractionRoot]);
 
   const extractedPackage = path.join(extractionRoot, "package");
+  const consumerNodeModules = path.join(consumerRoot, "node_modules");
+
+  // Make the package's installed runtime dependencies available to the
+  // isolated consumer without resolving the source checkout as the package.
+  for (const dependencyName of Object.keys(manifest.dependencies ?? {})) {
+    const installedDependency = path.join(
+      repositoryRoot,
+      "node_modules",
+      ...dependencyName.split("/")
+    );
+    assert.ok(
+      existsSync(installedDependency),
+      "Dependency " + dependencyName + " is not installed in the repository."
+    );
+    const consumerDependency = path.join(
+      consumerNodeModules,
+      ...dependencyName.split("/")
+    );
+    mkdirSync(path.dirname(consumerDependency), { recursive: true });
+    if (!existsSync(consumerDependency)) {
+      symlinkSync(
+        installedDependency,
+        consumerDependency,
+        isWindows ? "junction" : "dir"
+      );
+    }
+  }
+
   const scopedModules = path.join(
-    consumerRoot,
-    "node_modules",
+    consumerNodeModules,
     "@thezelijah"
   );
   const consumerPackage = path.join(scopedModules, "majik-service");
@@ -173,11 +201,25 @@ try {
       'import * as focused from "@thezelijah/majik-service/majik-service";',
       'import * as utilities from "@thezelijah/majik-service/utils";',
       "",
-      "for (const entryPoint of [root, focused, utilities]) {",
-      '  assert.equal(typeof entryPoint, "object");',
-      "}",
+      "assert.equal(root.MajikService, focused.MajikService);",
+      "assert.equal(root.createService, focused.createService);",
+      'assert.equal(root.ServiceType.OTHER, "other");',
       "",
-      'console.log("Root, focused and utility package entry points resolve from the packed tarball.");'
+      "const service = root.createService({",
+      '  id: root.assertServiceId("package-tarball-smoke"),',
+      '  name: "Package Tarball Smoke Test",',
+      '  category: "Package Verification",',
+      "  type: root.ServiceType.OTHER,",
+      "  attributes: { smoke: true, revision: 2 }",
+      "});",
+      "",
+      "assert.ok(service instanceof root.MajikService);",
+      'assert.equal(service.id, "package-tarball-smoke");',
+      'assert.equal(service.status, "draft");',
+      "assert.equal(service.metadata.attributes.smoke, true);",
+      "assert.equal(utilities.isServiceId(service.id), true);",
+      "",
+      'console.log("Packed MajikService factory, root/focused facades and utility entry point passed.");'
     ].join("\n"),
     "utf8"
   );

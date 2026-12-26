@@ -41,6 +41,23 @@ describe("MajikService factory", () => {
     expect(service.slug).toBe("security-seminar");
   });
 
+
+  it("registers optional capabilities supplied to the factory", () => {
+    const capability = {
+      key: "majik.service.scheduling",
+      config: { calendarId: "calendar-factory" }
+    };
+    const service = createService({
+      id: assertServiceId("factory-capability"),
+      name: "Bookable Consultation",
+      category: "Professional Services",
+      type: "appointment",
+      capabilities: [capability]
+    });
+
+    expect(service.capabilities.get("majik.service.scheduling")).toBe(capability);
+  });
+
   it("rejects an invalid caller-supplied ID instead of generating a replacement", () => {
     expect(() => createService({
       id: "" as never, name: "Invalid ID Service", category: "Examples", type: ServiceType.OTHER
