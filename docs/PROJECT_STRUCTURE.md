@@ -21,12 +21,14 @@ majik-service/
 │       │   ├── 2026-12-26-majik-service-phase-3-costing.md
 │       │   ├── 2026-12-27-majik-service-phase-4-availability-capacity.md
 │       │   ├── 2026-12-27-majik-service-phase-5-booking.md
+│       │   ├── 2026-12-27-majik-service-phase-6-usage-quotas.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
 │           ├── 2026-12-26-majik-service-phase-3-costing-design.md
 │           ├── 2026-12-27-majik-service-phase-4-availability-capacity-design.md
 │           ├── 2026-12-27-majik-service-phase-5-booking-design.md
+│           ├── 2026-12-27-majik-service-phase-6-usage-quotas-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
