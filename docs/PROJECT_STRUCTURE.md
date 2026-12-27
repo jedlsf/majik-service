@@ -49,7 +49,7 @@ majik-service/
 │   │   ├── constants/
 │   │   │   ├── index.ts
 │   │   │   ├── service-booking.ts     # Booking status, schema version and limits
-│   │   │   └── service-usage.ts       # Meter, event, quota and aggregation limits
+│   │   │   ├── service-usage.ts       # Meter, event, quota and aggregation limits
 │   │   │   └── service.ts             # Service, pricing, costing, availability and capacity limits
 │   │   ├── contracts/
 │   │   │   ├── index.ts
@@ -58,7 +58,8 @@ majik-service/
 │   │   │   ├── service-costing.ts
 │   │   │   ├── service-availability.ts
 │   │   │   ├── service-booking.ts
-│   │   │   └── service-capacity.ts
+│   │   │   ├── service-capacity.ts
+│   │   │   └── service-usage.ts
 │   │   ├── costing/
 │   │   │   ├── index.ts
 │   │   │   ├── service-costing.ts
@@ -85,8 +86,8 @@ majik-service/
 │   │   │   ├── index.ts
 │   │   │   ├── service-attributes.ts
 │   │   │   ├── service-booking-id.ts
+│   │   │   ├── service-id.ts
 │   │   │   └── service-usage-id.ts
-│   │   │   └── service-id.ts
 │   │   ├── usage/
 │   │   │   ├── index.ts
 │   │   │   ├── service-usage-policy.ts
@@ -127,6 +128,8 @@ majik-service/
 │           │   └── service-availability.test.ts
 │           ├── capacity/
 │           │   └── service-capacity.test.ts
+│           ├── usage/
+│           │   └── service-usage.test.ts
 │           ├── service-data.test.ts
 │           └── service-factory.test.ts
 ├── .gitignore

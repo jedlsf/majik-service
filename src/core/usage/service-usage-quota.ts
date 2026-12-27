@@ -61,7 +61,7 @@ export function evaluateServiceUsageQuota(
   inputValue: ServiceUsageQuotaEvaluationInput
 ): ServiceUsageQuotaEvaluation {
   const policy = normalizeServiceUsagePolicy(policyValue);
-  if (typeof quotaId !== "string" || quotaId.length === 0) throw new TypeError("quotaId must be a non-empty quota identifier.");
+  if (typeof quotaId !== "string" || quotaId.length === 0 || quotaId.trim() !== quotaId || quotaId.length > MAJIK_SERVICE_USAGE_LIMITS.idLength) throw new TypeError("quotaId must be a non-empty bounded quota identifier.");
   const quota = policy.quotas.find((candidate) => candidate.id === quotaId);
   if (quota === undefined) throw new RangeError("Unknown usage quota ID: " + quotaId + ".");
   const meter = policy.meters.find((candidate) => candidate.id === quota.meterId);

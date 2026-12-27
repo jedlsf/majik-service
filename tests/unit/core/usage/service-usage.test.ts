@@ -23,7 +23,7 @@ const period: ServiceUsageQuotaPeriod = {
   timeZone: "Asia/Manila"
 };
 
-function policy(overrides: Partial<ServiceUsagePolicy> = {}): ServiceUsagePolicy {
+function policy(): ServiceUsagePolicy {
   return {
     meters: [{
       id: meterId,
@@ -44,8 +44,7 @@ function policy(overrides: Partial<ServiceUsagePolicy> = {}): ServiceUsagePolicy
         billingIncrement: 10,
         rounding: "ceil"
       }
-    }],
-    ...overrides
+    }]
   };
 }
 

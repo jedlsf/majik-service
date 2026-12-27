@@ -37,11 +37,28 @@ export function aggregateServiceUsageEvents(
   const meter = normalizeServiceUsageMeter(meterValue);
   const window = normalizeServiceUsageWindow(windowValue);
   const duplicatePolicy = readOptions(optionsValue);
-  const eventSnapshot = cloneServiceData(eventsValue, "usage events");
-  if (!Array.isArray(eventSnapshot)) throw new TypeError("usage events must be an array.");
-  if (eventSnapshot.length > MAJIK_SERVICE_USAGE_LIMITS.eventsPerBatch) {
+  let isEventArray = false;
+  try {
+    isEventArray = Array.isArray(eventsValue);
+  } catch {
+    throw new TypeError("usage events cannot be inspected safely.");
+  }
+  if (!isEventArray) throw new TypeError("usage events must be an array.");
+  let lengthDescriptor: PropertyDescriptor | undefined;
+  try {
+    lengthDescriptor = Object.getOwnPropertyDescriptor(eventsValue, "length");
+  } catch {
+    throw new TypeError("usage events cannot be inspected safely.");
+  }
+  const eventLength: unknown = lengthDescriptor?.value;
+  if (typeof eventLength !== "number" || !Number.isSafeInteger(eventLength) || eventLength < 0) {
+    throw new TypeError("usage events must have a valid array length.");
+  }
+  if (eventLength > MAJIK_SERVICE_USAGE_LIMITS.eventsPerBatch) {
     throw new RangeError("usage events exceeds the maximum event batch size.");
   }
+  const eventSnapshot = cloneServiceData(eventsValue, "usage events");
+  if (!Array.isArray(eventSnapshot)) throw new TypeError("usage events must be an array.");
   const start = parseServiceInstant(window.startAt, "usage window.startAt");
   const end = parseServiceInstant(window.endAt, "usage window.endAt");
   const identities = new Map<string, ServiceUsageEvent>();

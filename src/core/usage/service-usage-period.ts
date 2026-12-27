@@ -36,6 +36,9 @@ export function resolveServiceUsageWindow(periodValue: ServiceUsageQuotaPeriod, 
     startDate = localDate.slice(0, 4) + "-01-01";
   }
   const endDate = nextPeriodStart(startDate, period.unit);
+  if (Number(endDate.slice(0, 4)) > 9999) {
+    throw new RangeError("usage quota period exceeds the supported calendar year range.");
+  }
   const startMilliseconds = serviceLocalDateTimeToInstant(startDate, "00:00", period.timeZone, "start");
   const endMilliseconds = serviceLocalDateTimeToInstant(endDate, "00:00", period.timeZone, "end");
   if (endMilliseconds <= startMilliseconds) throw new RangeError("usage quota window end must be later than its start.");
@@ -85,12 +88,19 @@ export function normalizeServiceUsageWindow(value: unknown): ServiceUsageWindow 
   } else if (record.weekStartsOn !== undefined) {
     throw new TypeError("usage window.weekStartsOn is supported only for weekly windows.");
   }
-  return {
-    id: record.id,
+  const normalizedStartAt = new Date(start).toISOString();
+  const normalizedEndAt = new Date(end).toISOString();
+  const expected = resolveServiceUsageWindow({
     unit: record.unit,
     timeZone: record.timeZone,
-    startAt: new Date(start).toISOString(),
-    endAt: new Date(end).toISOString(),
     ...(weekStartsOn === undefined ? {} : { weekStartsOn })
-  };
+  }, normalizedStartAt);
+  if (
+    expected.id !== record.id ||
+    expected.startAt !== normalizedStartAt ||
+    expected.endAt !== normalizedEndAt
+  ) {
+    throw new RangeError("usage window does not match its canonical calendar boundaries.");
+  }
+  return expected;
 }
