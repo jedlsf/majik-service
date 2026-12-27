@@ -1,6 +1,6 @@
 # MajikService 2.0 — Protocols
 
-> **Implementation status:** MajikService V1, standalone ServiceBooking V1 and standalone ServiceRentalAgreement V1 envelopes are implemented in Phases 10, 5 and 7 respectively. Usage events, demand/supply plans and financial projections remain caller-owned values without separate SDK ledger/wire protocols.
+> **Implementation status:** MajikService V1, standalone ServiceBooking V1 and standalone ServiceRentalAgreement V1 envelopes are implemented in Phases 10, 5 and 7 respectively. Phase 11 verifies package distribution for these public APIs. Usage events, demand/supply plans and financial projections remain caller-owned values without separate SDK ledger/wire protocols.
 
 ## Version ownership
 
