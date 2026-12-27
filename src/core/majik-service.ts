@@ -69,6 +69,8 @@ import type { ServiceBookingPolicy, CreateServiceBookingInput } from "./contract
 import { createServiceBooking } from "./booking/service-booking.js";
 import type { ServiceBooking } from "./booking/service-booking.js";
 import { normalizeServiceBookingPolicy } from "./booking/booking-policy.js";
+import type { ServiceUsagePolicy } from "./contracts/service-usage.js";
+import { normalizeServiceUsagePolicy } from "./usage/service-usage-policy.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -562,6 +564,14 @@ export class MajikService<
     const normalized = normalizeServiceBookingPolicy(policy);
     return this.update({
       metadata: { bookingPolicy: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Replace the service usage meters and quota rules atomically. */
+  setUsagePolicy(policy: ServiceUsagePolicy): this {
+    const normalized = normalizeServiceUsagePolicy(policy);
+    return this.update({
+      metadata: { usagePolicy: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
     });
   }
 

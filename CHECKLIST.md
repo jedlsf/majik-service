@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–4 are merged. Phase 5 booking implementation and focused tests are present on the consolidated review branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
+> Phases 0–5 are merged. Phase 6 usage/quota implementation and focused tests are present on the consolidated review branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
 
 ## Architecture and boundaries
 
@@ -97,13 +97,13 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 
 ## Usage and quotas
 
-- [ ] Meter definitions have stable IDs and units.
-- [ ] Usage events are bounded and validated.
-- [ ] Quota periods support defined reset boundaries.
-- [ ] Included allowances, soft/hard limits and rollover policy are explicit.
-- [ ] Overage calculations use MajikMoney.
-- [ ] Usage aggregation handles duplicate inputs according to explicit caller-supplied identity rules.
-- [ ] No distributed exactly-once ingestion or persistence guarantee is claimed.
+- [x] Meter definitions have stable IDs and units.
+- [x] Usage events are bounded and validated.
+- [x] Quota periods support defined reset boundaries.
+- [x] Included allowances, soft/hard limits and rollover policy are explicit.
+- [x] Overage calculations use MajikMoney.
+- [x] Usage aggregation handles duplicate inputs according to explicit caller-supplied identity rules.
+- [x] No distributed exactly-once ingestion or persistence guarantee is claimed.
 
 ## Rental
 

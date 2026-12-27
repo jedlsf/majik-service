@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol.
+**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phases 0–4 are merged. Phase 5 standalone booking implementation is on the consolidated review branch; run `npm run check` before treating the current branch as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–5 are merged. Phase 6 usage and quota implementation is on the consolidated review branch; run `npm run check` before treating that branch as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -179,7 +179,7 @@ Availability and capacity evaluation is a deterministic snapshot decision. It do
 - **Costing:** implemented in Phase 3; optional cost plans, driver-based estimates, profitability and break-even.
 - **Availability and capacity:** implemented in Phase 4; IANA-zone schedules, date overrides, blackouts, duration rules and snapshot-based resource capacity evaluation.
 - **Bookings:** Phase 5 implements standalone ServiceBooking records, group participant references, opaque resource allocations, captured booking policies and MajikMoney quote snapshots, guarded lifecycle transitions and a V1 booking protocol.
-- **Usage and quotas:** meter definitions, allowance, limits and deterministic overage calculations.
+- **Usage and quotas:** Phase 6 implements stable meter IDs, bounded immutable usage events, IANA calendar windows, duplicate-aware aggregation, included allowances, soft/hard limits, caller-supplied rollover and MajikMoney overage calculations.
 - **Rentals:** rental policies and standalone rental agreements.
 - **Planning and finance:** demand forecasts, supply plans and financial projections.
 - **Protocol:** explicit versioned service and operational-record serialization.
@@ -232,6 +232,70 @@ const restored = parseServiceBooking(wire);
 ~~~
 
 When a service has availability or capacity configured, createBooking requires an explicit occupancy/resource snapshot and evaluates the relevant Phase 4 rules. This also enforces capacity-only services that do not define an operating calendar. This is not a transactional reservation or lock. The application must enforce the decision atomically at its persistence boundary. Bookings capture their policy and optional MajikMoney quote; later service edits do not rewrite those snapshots.
+
+
+
+## Phase 6 usage and quotas
+
+Usage is configured on the service as a bounded policy. The service owns meter definitions, units, quota period boundaries, included allowances, optional soft/hard limits, rollover caps and optional overage rates. It does not retain an event history.
+
+```ts
+import { MajikMoney } from "@thezelijah/majik-money";
+import {
+  assertServiceId,
+  assertServiceUsageEventId,
+  assertServiceUsageMeterId,
+  createService,
+  createServiceUsageEvent,
+  evaluateServiceUsageQuota,
+  resolveServiceUsageWindow
+} from "@thezelijah/majik-service";
+
+const meterId = assertServiceUsageMeterId("api-requests");
+const service = createService({
+  id: assertServiceId("api-access"),
+  name: "API Access",
+  category: "Digital Services",
+  type: "usage-based",
+  usagePolicy: {
+    meters: [{ id: meterId, name: "API requests", unit: "request" }],
+    quotas: [{
+      id: "monthly-requests",
+      meterId,
+      period: { unit: "month", timeZone: "Asia/Manila" },
+      includedUnits: 100_000,
+      softLimitUnits: 120_000,
+      hardLimitUnits: 150_000,
+      rollover: { maximumCarryoverUnits: 10_000 },
+      overagePricing: {
+        unitPrice: MajikMoney.fromMajor(0.05, "PHP"),
+        billingIncrement: 100,
+        rounding: "ceil"
+      }
+    }]
+  }
+});
+
+const window = resolveServiceUsageWindow(
+  { unit: "month", timeZone: "Asia/Manila" },
+  "2026-12-10T10:00:00+08:00"
+);
+const events = [createServiceUsageEvent({
+  id: assertServiceUsageEventId("usage-batch-0001"),
+  meterId,
+  quantity: 12_000,
+  occurredAt: "2026-12-10T10:00:00+08:00"
+})];
+const decision = evaluateServiceUsageQuota(
+  service.metadata.usagePolicy!,
+  "monthly-requests",
+  { window, events }
+);
+
+console.log(decision.usedUnits, decision.overageAmount?.toMinorString(), decision.allowed);
+```
+
+Events are validated immutable inputs supplied by the application. Aggregation uses a half-open window and rejects duplicate IDs by default; `ignore-identical` may be selected for identical retries within the supplied batch, while conflicting payloads always fail. Quota evaluation is deterministic over the caller's event and previous-carryover snapshots. It is not a persistent ledger, exactly-once ingest service, concurrent reservation or payment collection system.
 
 ## Compatibility and release
 

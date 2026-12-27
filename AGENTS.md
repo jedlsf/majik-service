@@ -13,7 +13,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 ## Read before changing
 
-1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking design/plan under `docs/superpowers/`.
+1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking and Phase 6 usage/quota design/plan documents under `docs/superpowers/`.
 2. Inspect package exports, dependencies, scripts and lockfile.
 3. Read the actual source and tests for the area being changed.
 4. Keep public docs synchronized with tested behavior.
@@ -22,14 +22,14 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Usage, rental, planning, finance and service-level serialization/protocol placeholders remain unavailable until their phases are implemented and tested.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Phase 6 implements stable usage meters, bounded caller-supplied events, calendar quota windows, allowances, limits, rollover and overage evaluation. Rental, planning, finance and service-level protocol placeholders remain unavailable until their phases are implemented and tested.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
 - Use MajikMoney for all prices, costs, deposits and monetary calculations. Do not introduce custom money types or alternate money libraries.
 - Service owns pricing, costing, availability, capacity, booking policies, usage configuration, rental configuration, planning, service validation, projections and service-owned protocols.
 - ServiceBooking and ServiceRentalAgreement remain standalone records with their own lifecycle and protocol.
-- Usage events and operational history are supplied/persisted by the consuming application; do not add unbounded history to MajikService metadata.
+- Usage events and operational history are supplied/persisted by the consuming application; do not add unbounded history to MajikService metadata. Duplicate suppression is scoped to one supplied batch, not durable exactly-once ingestion.
 - Derived quotes, cost totals and financial projections are calculated on demand, not cached in mutable metadata.
 - Price and cost plans are optional, declarative and bounded. Live monetary values use MajikMoney; pricing extensions are runtime-only and never serialized.
 - Costing estimates use explicit aggregate driver quantities. Fixed cost allocations are applied once per estimate scope; derived cost and unit-economics values are never cached.

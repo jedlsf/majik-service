@@ -1,10 +1,10 @@
 # MajikService Documentation
 
-This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–4 are merged; Phase 5 standalone booking is implemented on the consolidated review branch, with full local verification pending.
+This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–5 are merged; Phase 6 usage and quota implementation is on the consolidated review branch, with full local verification pending.
 
-- [Project Structure](./PROJECT_STRUCTURE.md) — complete repository tree and implemented Phase 1–5 domain modules.
-- [Architecture](./ARCHITECTURE.md) — domain boundaries, dependency ownership and implemented Phase 1–5 domains.
-- [API Reference](./API_REFERENCE.md) — implemented service, pricing, costing, availability, capacity and Phase 5 booking APIs, with later domains identified as roadmap work.
+- [Project Structure](./PROJECT_STRUCTURE.md) — complete repository tree and implemented Phase 1–6 domain modules.
+- [Architecture](./ARCHITECTURE.md) — domain boundaries, dependency ownership and implemented Phase 1–6 domains.
+- [API Reference](./API_REFERENCE.md) — implemented service, pricing, costing, availability, capacity and Phase 5 booking and Phase 6 usage/quota APIs, with later domains identified as roadmap work.
 - [Protocol](./PROTOCOL.md) — implemented standalone booking V1 protocol plus proposed service/rental serialization envelopes.
 - [Superpowers design specification](./superpowers/specs/2026-12-26-majik-service-v2-design.md) — approved architecture and domain boundaries.
 - [Phase 0 implementation plan](./superpowers/plans/2026-12-26-majik-service-v2-phase-0-foundation.md) — package foundation and legacy retirement.
@@ -13,6 +13,8 @@ This documentation describes the approved MajikService 2.0 architecture and impl
 - [Phase 4 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-4-availability-capacity.md) — consolidated availability and capacity implementation tasks and verification criteria.
 - [Phase 5 design specification](./superpowers/specs/2026-12-27-majik-service-phase-5-booking-design.md) — standalone booking contracts, lifecycle, policy snapshots and protocol boundaries.
 - [Phase 5 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-5-booking.md) — consolidated booking tasks, integration, tests and exit criteria.
+- [Phase 6 design specification](./superpowers/specs/2026-12-27-majik-service-phase-6-usage-quotas-design.md) — caller-owned usage event model, meter identity, calendar windows, allowance and quota semantics, rollover and overage boundaries.
+- [Phase 6 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-6-usage-quotas.md) — consolidated usage/quota implementation tasks, tests, package coverage and exit criteria.
 - [Masterplan](../MASTERPLAN.md) — mission, scope and acceptance criteria.
 - [Roadmap](../ROADMAP.md) — phased delivery outline and current status.
 - [Checklist](../CHECKLIST.md) — implementation and release checklist.

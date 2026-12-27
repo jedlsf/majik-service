@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 1–4 are merged. Phase 5 booking implementation is on the consolidated review branch; run the full package check before treating the current branch as verified. Usage, rental, planning and service-level protocol remain roadmap targets.
+> **Implementation status:** Phases 0–5 are merged. Phase 6 usage and quota APIs are implemented on the consolidated review branch; run the full package check before treating that branch as verified. Rental, planning and service-level protocol remain roadmap targets.
 
 ## Package imports
 
@@ -24,7 +24,7 @@ MajikSKU<ServiceMetadata<TType, TAttributes>, ServiceSettings, TId>
 
 MajikSKU owns shared identity, name, slug, category, SKU, description, photos, timestamps, status, visibility, restrictions, validated updates, validation composition and the base JSON projection.
 
-MajikService adds service-specific metadata, optional declarative price and cost plans, validated updates, deterministic quote/cost calculations and a runtime capability registry. It does not own bookings, usage history, rental agreements or cached financial projections.
+MajikService adds service-specific metadata, optional declarative price, cost and usage policies, validated updates, deterministic quote/cost/usage calculations and a runtime capability registry. It does not own booking records, usage event history, rental agreements or cached financial projections.
 
 ### Classifications and settings
 
@@ -316,11 +316,43 @@ A booking may retain a ServicePriceQuote as its pricing snapshot. The snapshot u
 - normalizeServiceBookingPolicy(value?), evaluateServiceBookingPolicy(policy, input)
 - serializeServiceBooking(booking), parseServiceBooking(value)
 
-## Later APIs — roadmap targets after Phase 5
 
-The following areas are not implemented by Phase 5:
+## Phase 6 — usage and quotas
 
-- **Usage/quotas:** meter definitions, usage-event aggregation, quota windows, limits and overage calculations.
+### Service usage policy
+
+`ServiceMetadata.usagePolicy` and `createService({ usagePolicy })` accept an optional declarative `ServiceUsagePolicy`. A policy defines bounded meters and quotas. Meter IDs are stable branded caller-assigned identifiers, each with a name and unit. Quotas reference one configured meter and define one day/week/month/year calendar period in an IANA time zone, included units, optional soft/hard thresholds, optional rollover cap and optional overage pricing. Thresholds are independent of the included allowance; when both thresholds are set, the hard threshold cannot be lower than the soft threshold. Only one quota may be defined per meter in a policy.
+
+Use `assertServiceUsageMeterId(value)` / `isServiceUsageMeterId(value)` and `assertServiceUsageEventId(value)` / `isServiceUsageEventId(value)` for stable identity. `normalizeServiceUsagePolicy(value)` validates and detaches a complete policy. `MAJIK_SERVICE_USAGE_LIMITS` exposes the documented bounds.
+
+### Events and calendar windows
+
+`createServiceUsageEvent(input)` validates a caller-supplied branded event ID, branded meter ID, positive bounded integer quantity and offset-aware timestamp. It returns a frozen detached event with its timestamp normalized to UTC. The SDK does not generate event IDs or store an event log.
+
+`resolveServiceUsageWindow(period, at)` resolves the local calendar day, week, month or year containing an explicit offset-aware instant. Windows use IANA time-zone boundaries; weekly windows may select an ISO weekday start (Monday = 1, Sunday = 7; default Monday). `normalizeServiceUsageWindow(value)` validates a supplied window.
+
+### Aggregation and duplicate identity
+
+`aggregateServiceUsageEvents(meter, window, events, options?)` aggregates a bounded array of events for exactly one meter and one half-open interval `[startAt, endAt)`. Event IDs must be unique by default. The explicit `duplicatePolicy: "ignore-identical"` option ignores only repeated IDs with the exact same normalized meter, quantity and occurredAt values; conflicting payloads always reject. The result reports total units, unique event count and identical retries ignored.
+
+### Quota evaluation and overage
+
+`evaluateServiceUsageQuota(policy, quotaId, input)` checks that the supplied window matches the configured calendar reset boundaries, aggregates the supplied events, applies a caller-supplied previous carryover balance, and returns the effective allowance, used/remaining/overage units, optional billable overage and optional `MajikMoney` charge, soft/hard status, allowed decision and next-period rollover amount.
+
+Overage rounds billable units to the configured increment using `ceil`, `floor` or `nearest`, then multiplies the canonical MajikMoney unit price. Soft limits are advisory and may be below the included allowance. Hard limits are independent of the included allowance; when both thresholds are configured, the hard limit must be at least the soft limit. Exceeding a hard limit returns `allowed: false`; this result is a calculation, not a transactional reservation or globally authoritative enforcement decision. A carryover balance must be supplied explicitly and is accepted only when rollover is configured and it is within the cap.
+
+### MajikService integration
+
+- `setUsagePolicy(policy)` normalizes and atomically replaces the complete usage policy.
+- `metadata.usagePolicy` exposes the current declarative policy.
+- Public standalone helpers are `normalizeServiceUsageMeter`, `normalizeServiceUsagePeriod`, `normalizeServiceUsagePolicy`, `createServiceUsageEvent`, `resolveServiceUsageWindow`, `normalizeServiceUsageWindow`, `aggregateServiceUsageEvents` and `evaluateServiceUsageQuota`.
+
+Usage event persistence, authorization, cross-request deduplication, carryover ledger writes, concurrent hard-limit enforcement and payment collection remain application-owned.
+
+## Later APIs — roadmap targets after Phase 6
+
+The following areas are not implemented by Phase 6:
+
 - **Rental lifecycle:** standalone `ServiceRentalAgreement` records, checkout/return and extension transitions.
 - **Planning/finance:** demand forecasts, supply plans and financial projections.
 - **Protocol:** service, booking and rental schema versions, parsing and serialization.

@@ -21,6 +21,7 @@ import { normalizeServiceCosting } from "../costing/service-costing.js";
 import { normalizeServiceAvailability } from "../availability/service-availability.js";
 import { normalizeServiceCapacity } from "../capacity/service-capacity.js";
 import { normalizeServiceBookingPolicy } from "../booking/booking-policy.js";
+import { normalizeServiceUsagePolicy } from "../usage/service-usage-policy.js";
 
 const FACTORY_FIELDS = new Set([
   "id",
@@ -33,6 +34,7 @@ const FACTORY_FIELDS = new Set([
   "availability",
   "capacity",
   "bookingPolicy",
+  "usagePolicy",
   "sku",
   "description",
   "photos",
@@ -167,7 +169,10 @@ export function createMajikService<
       : { capacity: normalizeServiceCapacity(safeInput.capacity) }),
     ...(safeInput.bookingPolicy === undefined
       ? {}
-      : { bookingPolicy: normalizeServiceBookingPolicy(safeInput.bookingPolicy) })
+      : { bookingPolicy: normalizeServiceBookingPolicy(safeInput.bookingPolicy) }),
+    ...(safeInput.usagePolicy === undefined
+      ? {}
+      : { usagePolicy: normalizeServiceUsagePolicy(safeInput.usagePolicy) })
   };
 
   const settings: ServiceSettings = {
