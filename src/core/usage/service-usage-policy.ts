@@ -183,12 +183,11 @@ function normalizeQuota(value: unknown): ServiceUsageQuota {
   } = { id, meterId, period, includedUnits };
   if (record.softLimitUnits !== undefined) {
     output.softLimitUnits = assertUnits(record.softLimitUnits, "usage quota.softLimitUnits", true);
-    if (output.softLimitUnits < includedUnits) fail("usage quota.softLimitUnits", "cannot be lower than includedUnits.");
   }
   if (record.hardLimitUnits !== undefined) {
     output.hardLimitUnits = assertUnits(record.hardLimitUnits, "usage quota.hardLimitUnits", true);
-    if (output.hardLimitUnits < (output.softLimitUnits ?? includedUnits)) {
-      fail("usage quota.hardLimitUnits", "cannot be lower than the soft limit or included allowance.");
+    if (output.softLimitUnits !== undefined && output.hardLimitUnits < output.softLimitUnits) {
+      fail("usage quota.hardLimitUnits", "cannot be lower than softLimitUnits.");
     }
   }
   if (record.rollover !== undefined) output.rollover = normalizeRollover(record.rollover);

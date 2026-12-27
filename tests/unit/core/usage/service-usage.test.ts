@@ -86,12 +86,16 @@ describe("MajikService Phase 6 usage metering and quotas", () => {
     const base = policy();
     expect(() => normalizeServiceUsagePolicy({
       ...base,
-      quotas: [{ ...base.quotas[0]!, softLimitUnits: 99 }]
-    })).toThrow(/cannot be lower than includedUnits/i);
+      quotas: [{ ...base.quotas[0]!, softLimitUnits: -1 }]
+    })).toThrow(/non-negative bounded safe integer/i);
+    expect(() => normalizeServiceUsagePolicy({
+      ...base,
+      quotas: [{ ...base.quotas[0]!, softLimitUnits: 80 }]
+    })).not.toThrow();
     expect(() => normalizeServiceUsagePolicy({
       ...base,
       quotas: [{ ...base.quotas[0]!, hardLimitUnits: 119 }]
-    })).toThrow(/cannot be lower than the soft limit/i);
+    })).toThrow(/cannot be lower than softLimitUnits/i);
     expect(() => normalizeServiceUsagePolicy({
       ...base,
       quotas: [{ ...base.quotas[0]!, rollover: { maximumCarryoverUnits: 1_000_000_001 } }]
