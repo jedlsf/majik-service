@@ -270,6 +270,22 @@ describe("MajikService V1 protocol", () => {
       value: () => ({ schemaVersion: 999, __type: "attacker" })
     });
     expect(serializeMajikService(service)).toEqual(envelope);
+
+    const shadowedValidator = createProtocolService();
+    Object.defineProperty(shadowedValidator, "assertValid", {
+      configurable: true,
+      value: () => undefined
+    });
+    expect(() => serializeMajikService(shadowedValidator))
+      .toThrow(/cannot shadow validation or projection methods/i);
+
+    const shadowedProjection = createProtocolService();
+    Object.defineProperty(shadowedProjection, "toBaseJSON", {
+      configurable: true,
+      value: () => ({ __type: "attacker" })
+    });
+    expect(() => serializeMajikService(shadowedProjection))
+      .toThrow(/cannot shadow validation or projection methods/i);
     expect(JSON.parse(service.serialize())).toEqual(envelope);
   });
 

@@ -195,3 +195,18 @@ Do not claim checks passed without current command output. Package scripts are f
 - Preserve the current Apache-2.0 license unless separately approved.
 - Do not reintroduce 1.x compatibility code.
 - Keep design and implementation planning documents separate from customer-facing API claims.
+
+## Phase 12 security hardening
+
+- Treat all public factory, constructor, update, parser, serializer, planning and financial inputs as untrusted.
+- Preserve explicit per-domain byte, count, length, depth and numeric bounds. Ordinary data cloning and Money-aware cloning must both apply the aggregate service graph and string budgets.
+- Never read caller-controlled fields through normal property access before validating their own data descriptors when an own-descriptor path is available.
+- Reject duplicate JSON keys before JSON materialization; compare decoded key values, not only their raw source spelling.
+- Keep unknown protocol fields and future schema versions rejected. Preserve schema-directed Money reconstruction; do not recursively interpret arbitrary marker-looking user JSON as Money.
+- Copy arbitrary data into null-prototype records; never use assignment or object spread to materialize attacker-controlled __proto__ keys before validation.
+- Do not allow instance-owned validation, projection or serialization methods to hijack canonical protocol output. Keep booking lifecycle state in ECMAScript private fields.
+- Preserve update atomicity: failed candidate validation must not change any field or advance timestamps.
+- Be precise about Proxy behavior: throwing traps reject, but transparent same-realm proxies cannot be reliably distinguished from normal objects and this code is not a sandbox.
+- Distinguish structural validation from cryptographic authenticity. Do not claim that a valid envelope is signed, tamper-evident, fresh, authorized, or replay-safe unless a separate cryptographic/application mechanism establishes that property.
+- Add adversarial tests for boundary±1 sizes, aggregate breadth, deep graphs, duplicate/escaped keys, malformed JSON, prototype-shaped keys, getters, throwing proxy traps, shadowed methods, subclassing, post-construction mutation and rollback.
+- Do not add CI workflows, cryptographic dependencies, key management, authorization, persistence or distributed locking to this phase without separate scope approval.

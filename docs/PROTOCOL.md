@@ -1,6 +1,6 @@
 # MajikService 2.0 — Protocols
 
-> **Implementation status:** MajikService V1, standalone ServiceBooking V1 and standalone ServiceRentalAgreement V1 envelopes are implemented in Phases 10, 5 and 7 respectively. Phase 11 verifies package distribution for these public APIs. Usage events, demand/supply plans and financial projections remain caller-owned values without separate SDK ledger/wire protocols.
+> **Implementation status:** MajikService V1, standalone ServiceBooking V1 and standalone ServiceRentalAgreement V1 envelopes are implemented in Phases 10, 5 and 7 respectively. Phase 11 package readiness is merged. Phase 12 adds aggregate input budgets and duplicate-key-aware text parsing across all three V1 protocols; local verification remains pending. Usage events, demand/supply plans and financial projections remain caller-owned values without separate SDK ledger/wire protocols.
 
 ## Version ownership
 
@@ -215,6 +215,16 @@ Parsers accept JSON text or bounded plain data objects. They must:
 7. reject unsupported future versions and malformed records.
 
 A live MajikMoney instance is not a substitute for a serialized Money DTO in a protocol object.
+
+## Phase 12 strict parsing and tamper boundaries
+
+All three V1 text parsers first run a bounded JSON scanner before materializing the value. The scanner enforces the supplied protocol's UTF-8 byte ceiling, MajikSKU nesting and per-container limits, and service-wide aggregate limits of 50,000 graph nodes and 1,048,576 string characters. It rejects duplicate object keys after JSON escape decoding, rather than accepting ambiguous last-key-wins objects.
+
+Plain object inputs do not pass through the text scanner. They are copied through the own-descriptor graph validator, which rejects accessors, unsupported prototypes, symbols, sparse arrays, cycles and values outside the JSON/Money-aware data model. Null-prototype copies keep keys such as __proto__ as inert data. Money reconstruction stays schema-directed and booking Money amount strings are capped at 128 digits.
+
+Serializers use the canonical class implementation and reject unsupported subclass dispatch. Service protocol serialization rejects instances that shadow validation or base-projection methods. ServiceBooking protects lifecycle and captured snapshot state with ECMAScript private fields, prevents instance extension and freezes its prototype/class.
+
+These controls detect malformed or structurally inconsistent data; they do not authenticate its author or detect replacement with a different but valid envelope. No digital signature, MAC, authenticated encryption, freshness, replay, authorization, tenant isolation or trusted storage guarantee is implied. Applications requiring tamper evidence must cryptographically bind the exact serialized bytes and enforce key trust and replay policy at their own boundary.
 
 ## Compatibility
 

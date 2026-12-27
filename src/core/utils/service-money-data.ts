@@ -253,6 +253,7 @@ export function createServiceMoneyProjection(
     fieldName,
     new WeakSet<object>(),
     1,
+    createServiceDataBudget(),
     "project-money"
   );
   assertSafeDataGraph(projection, fieldName);

@@ -287,6 +287,12 @@ export function serializeMajikService<
     throw new TypeError("service must be a direct MajikService instance.");
   }
 
+  for (const method of ["assertValid", "validateSelf", "validateBase", "toBaseJSON"] as const) {
+    if (Object.getOwnPropertyDescriptor(service, method) !== undefined) {
+      throw new TypeError("service cannot shadow validation or projection methods.");
+    }
+  }
+
   const envelope = Reflect.apply(MajikService.prototype.toJSON, service, []) as MajikServiceJSON<
     TType,
     TId,

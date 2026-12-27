@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–10 are merged. Phase 11 public API/package-readiness implementation and focused coverage are present on the consolidated branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
+> Phases 0–11 are merged. Phase 12 security-hardening implementation and focused adversarial coverage are present on the consolidated branch. Checked boxes indicate authored implementation and corresponding coverage only; they do not imply that npm run check has passed. Local verification, independent review and the package/release gate remain open.
 
 ## Architecture and boundaries
 
@@ -191,3 +191,30 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 - [ ] 1.x compatibility code is absent.
 - [ ] 2.0.0 release explicitly approved.
 - [ ] Package publication and Git tag explicitly approved.
+
+## Phase 12 security hardening
+
+- [x] Apply aggregate graph-node limits to ordinary service-data cloning.
+- [x] Apply aggregate string-character limits to values and object keys.
+- [x] Apply the same aggregate budget to Money-aware cloning and canonical Money DTO projection.
+- [x] Retain inherited nesting, per-array, per-object and protocol byte limits.
+- [x] Scan JSON text before materialization and reject duplicate decoded keys, including escaped-equivalent names.
+- [x] Route MajikService V1, ServiceBooking V1 and ServiceRentalAgreement V1 JSON text parsing through the shared strict scanner.
+- [x] Keep object-input parsing on own-data-descriptor clone and validation paths.
+- [x] Keep prototype-pollution-shaped keys inert in null-prototype snapshots.
+- [x] Bound booking Money DTO minor-unit amount strings.
+- [x] Use canonical serializer dispatch and reject booking subclasses.
+- [x] Encapsulate booking lifecycle and captured policy/quote data with ECMAScript private fields.
+- [x] Prevent booking instance extension and freeze its prototype/class.
+- [x] Reject MajikService instances that shadow validation or base-projection methods during protocol serialization.
+- [x] Cover duplicate keys, oversized graphs/strings, malformed JSON, prototype-shaped keys, hostile proxy traps, serializer shadowing, and update rollback with adversarial tests.
+- [ ] npm run typecheck
+- [ ] npm test
+- [ ] npm run build
+- [ ] npm run test:package
+- [ ] npm run check:docs
+- [ ] npm run check
+- [ ] Independent whole-branch security review.
+- [ ] Phase 12 exit approval.
+
+Security limits are denial-of-service bounds, not a promise that every possible JavaScript object is inert. Proxy traps may run during structural inspection; transparent same-realm proxies cannot be reliably detected. Protocol parsing validates structure and domain invariants but does not cryptographically authenticate or authorize payloads.

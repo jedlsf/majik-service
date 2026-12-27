@@ -15,13 +15,13 @@ This roadmap describes the intended delivery order for the breaking MajikService
 | 8 | Planning | Demand forecasts and supply/capacity plans for bookings, billable time, participants, usage and rental periods | Merged |
 | 9 | Financial modelling | Period projections, service revenue, direct costs, gross profit, contribution, utilization, break-even and scenario adjustments | Merged |
 | 10 | Protocol and serialization | Complete versioned service envelope, independent MajikSKU base version, canonical Money DTOs, strict bounded parsing and remaining cross-domain protocol guarantees | Merged |
-| 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Consolidated implementation PR; local verification pending |
-| 12 | Security hardening | Adversarial input, size/depth limits, mutation rollback, accessor/proxy and protocol-boundary testing | Not started |
+| 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Merged |
+| 12 | Security hardening | Aggregate input budgets, duplicate-key rejection, mutation rollback, accessor/proxy resistance, serializer anti-hijack and protocol tampering tests | Consolidated implementation PR; local verification pending |
 | 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 11; verification and release review pending |
 
 ## Current implementation progress
 
-Phases 0–10 are merged to main. Phase 11 is being delivered as one consolidated public API and package-readiness PR. It verifies the root, focused and utility facades, tightens the package export boundary, checks declarations from the extracted tarball, rejects internal deep imports, validates package metadata and synchronizes distribution documentation. Full local verification and independent review remain outstanding; the 2.0.0 release gate is still closed.
+Phases 0–11 are merged to main. Phase 12 is being delivered as one consolidated security-hardening PR. It adds aggregate graph budgets, duplicate-key-aware JSON parsing across the service, booking and rental V1 boundaries, stricter serializer dispatch, booking lifecycle encapsulation and adversarial regression tests. Local verification and independent review remain outstanding; the 2.0.0 release gate is still closed.
 
 ## Cross-phase rules
 

@@ -122,6 +122,8 @@ try {
     "dist/core/types/service-usage-id.js",
     "dist/core/types/service-usage-id.d.ts",
     "dist/core/majik-service.d.ts",
+    "dist/core/serialization/strict-json.js",
+    "dist/core/serialization/strict-json.d.ts",
     "dist/core/utils/index.js",
     "dist/core/utils/index.d.ts"
   ];
@@ -208,6 +210,8 @@ try {
     "docs/superpowers/plans/2026-12-27-majik-service-phase-10-protocol-serialization.md",
     "docs/superpowers/specs/2026-12-27-majik-service-phase-11-public-api-package-readiness-design.md",
     "docs/superpowers/plans/2026-12-27-majik-service-phase-11-public-api-package-readiness.md",
+    "docs/superpowers/specs/2026-12-27-majik-service-phase-12-security-hardening-design.md",
+    "docs/superpowers/plans/2026-12-27-majik-service-phase-12-security-hardening.md",
     ...requiredBuildFiles
   ];
 

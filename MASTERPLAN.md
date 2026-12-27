@@ -147,9 +147,21 @@ MajikService is not:
 
 ## Implementation progress
 
-As of 27 December 2026, Phases 0–10 have been merged. Phase 10 introduced the MajikService V1 envelope versioned independently from MajikSKU, schema-aware Money DTO projection and reconstruction, strict bounded parsing, runtime/type/adversarial tests and synchronized protocol documentation. The service protocol remains a service-definition format only: bookings and rentals retain standalone V1 envelopes, while forecasts, supply plans and derived financial projections are not embedded.
+As of 27 December 2026, Phases 0–11 have been merged. Phase 10 introduced the independent MajikService V1 envelope, schema-aware Money DTO projection and reconstruction, and bounded protocol parsing. Phase 11 completed the curated public facades, package export allowlist, packed-tarball declaration/runtime checks and package metadata contract.
 
-Phase 11 is being delivered as one consolidated public API and package-readiness PR. It verifies the root, focused and utility facades, the package export allowlist, external declaration consumption from the packed tarball, rejection of internal deep imports, package metadata and distribution documentation. Local verification and independent review remain outstanding. This progress note does not alter the architecture or release acceptance criteria above.
+Phase 12 is being delivered as one consolidated security-hardening PR. It applies aggregate graph-node and string-character budgets to ordinary and Money-aware input cloning; rejects duplicate JSON object keys before last-key-wins parsing; routes the service, booking and rental V1 text parsers through a shared bounded JSON scanner; bounds booking Money DTO amounts; rejects booking serializer subclass dispatch; and encapsulates booking lifecycle state in ECMAScript private fields. Adversarial tests cover prototype-shaped keys, accessors, proxy traps, rollback, duplicate keys, oversized payloads and serializer shadowing. Local npm run check and independent review remain outstanding. This progress note does not claim cryptographic authenticity for unsigned protocol data.
+
+## Phase 12 security hardening
+
+The SDK treats caller-supplied objects and protocol text as untrusted input. A successful parse establishes structural and domain validity only. It does not authenticate an author, authorize a tenant, prevent replay, establish freshness, or prove that a persisted copy has not been replaced.
+
+The implementation uses explicit per-protocol byte ceilings, MajikSKU's existing nesting and per-container ceilings, plus service-wide aggregate limits of 50,000 visited graph nodes and 1,048,576 string characters. Keys and decoded string values count toward the character budget. Money-aware cloning accounts for the canonical Money DTO representation as well as ordinary data.
+
+JSON text is scanned before materialization. Duplicate decoded keys, including escaped-equivalent spellings, are rejected rather than silently resolved by JSON's last-key-wins behavior. Object inputs are copied through own property descriptors; accessors and unsupported graph shapes reject. Null-prototype snapshots keep names such as __proto__ inert.
+
+Service, booking and rental serializers must use canonical class behavior rather than caller-overridden dispatch. Booking lifecycle internals use ECMAScript private fields and instances cannot be extended after construction. Failed updates must leave the prior state and update timestamp unchanged. Proxy traps may run during JavaScript introspection; same-realm transparent proxies cannot be generically detected and this SDK is not a JavaScript sandbox.
+
+This phase does not add signatures, MACs, authenticated encryption, storage integrity, tenant authorization, replay protection, locking, or distributed concurrency guarantees. Applications needing tamper evidence or source authenticity must add a cryptographic and authorization layer appropriate to their trust model.
 
 ## Relationship to implementation planning
 

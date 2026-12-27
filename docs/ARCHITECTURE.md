@@ -72,9 +72,17 @@ The complete repository tree is maintained in [Project Structure](./PROJECT_STRU
 
 ### Data safety
 
-`cloneServiceData` walks own data descriptors only. It rejects accessors, cycles, sparse arrays, symbol keys, non-enumerable hidden data, custom `toJSON` properties, undefined values, non-finite numbers, functions, class instances and unsupported values. It applies MajikSKU depth/property/aggregate-payload limits.
+`cloneServiceData` walks own data descriptors only. It rejects accessors, cycles, sparse arrays, symbol keys, non-enumerable hidden data, custom `toJSON` properties, undefined values, non-finite numbers, functions, class instances and unsupported values. It applies MajikSKU depth/property limits and Phase 12 aggregate caps of 50,000 graph nodes and 1,048,576 string characters. The Money-aware clone applies the same aggregate budget while validating and projecting MajikMoney values.
 
 Input getters are not invoked while initializing, updating or creating a service. Runtime capability lists are inspected separately from serializable metadata.
+
+### Phase 12 security hardening
+
+Ordinary and Money-aware service input graphs share aggregate resource budgets in addition to the existing per-container, nesting and protocol-byte limits. The three V1 protocol text parsers use a bounded scanner that rejects duplicate decoded keys before JSON materialization. Object inputs are inspected through own property descriptors and cloned into null-prototype snapshots; this avoids executing getters during ordinary data reads and keeps prototype-shaped property names inert.
+
+Canonical serialization rejects direct subclass instances where required and avoids caller-owned method dispatch for protocol output. MajikService serialization rejects own validation/projection method shadows. ServiceBooking lifecycle and captured snapshot state use ECMAScript private fields; instances cannot be extended after construction and their prototype/class are frozen. Rejected service mutations preserve the previous state and timestamp.
+
+These are structural and domain-integrity safeguards, not a cryptographic trust system. A valid unsigned envelope is not proof of origin, authorization, freshness or tamper evidence. Proxy traps can execute during JavaScript introspection; transparent same-realm proxies cannot be reliably detected.
 
 ### Capabilities
 

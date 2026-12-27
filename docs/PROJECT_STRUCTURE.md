@@ -1,6 +1,6 @@
 # MajikService 2.0 — Project Structure
 
-This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–10 implement pricing, costing, availability/capacity, standalone booking, usage/quota evaluation, rental agreements, demand/supply planning, financial projections and the versioned service-definition protocol. Phase 11 verifies the public facades, package export map, declaration output, tarball consumer behavior and distribution metadata.
+This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–10 implement pricing, costing, availability/capacity, standalone booking, usage/quota evaluation, rental agreements, demand/supply planning, financial projections and the versioned service-definition protocol. Phase 11 verifies the public facades, package export map, declaration output, tarball consumer behavior and distribution metadata. Phase 12 adds aggregate input budgets, strict duplicate-key-aware protocol parsing and adversarial security tests.
 
 ## Repository tree
 
@@ -27,6 +27,7 @@ majik-service/
 │       │   ├── 2026-12-27-majik-service-phase-9-financial-modelling.md
 │       │   ├── 2026-12-27-majik-service-phase-10-protocol-serialization.md
 │       │   ├── 2026-12-27-majik-service-phase-11-public-api-package-readiness.md
+│       │   ├── 2026-12-27-majik-service-phase-12-security-hardening.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
@@ -39,6 +40,7 @@ majik-service/
 │           ├── 2026-12-27-majik-service-phase-9-financial-modelling-design.md
 │           ├── 2026-12-27-majik-service-phase-10-protocol-serialization-design.md
 │           ├── 2026-12-27-majik-service-phase-11-public-api-package-readiness-design.md
+│           ├── 2026-12-27-majik-service-phase-12-security-hardening-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -220,6 +222,9 @@ majik-service/
 | Financial projection and scenario engine | `src/core/finance/` | Phase 9 implementation |
 | Service protocol serializer/parser | `src/core/protocol/service-protocol.ts` | Phase 10 implementation |
 | Schema-directed Money DTO restoration | `src/core/serialization/service-money-serialization.ts` | Phase 10 implementation |
+| Duplicate-key-aware bounded JSON scanner | `src/core/serialization/strict-json.ts` | Phase 12 implementation |
+| Aggregate ordinary and Money-aware input budgets | `src/core/utils/service-data.ts`, `src/core/utils/service-money-data.ts` | Phase 12 implementation |
+| Security regression tests | `tests/unit/core/strict-json.test.ts` and focused service/booking/rental tests | Phase 12 coverage authored |
 | Runtime service protocol tests | `tests/unit/core/protocol/` | Phase 10 coverage added |
 | Public protocol type tests | `tests/types/majik-service-protocol.types.ts` | Phase 10 coverage added |
 | Runtime planning tests | `tests/unit/core/planning/` | Phase 8 coverage added |
