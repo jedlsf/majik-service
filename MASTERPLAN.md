@@ -137,6 +137,10 @@ MajikService is not:
 13. Public package exports, declarations, tests, examples, and documentation agree.
 14. Type tests, unit tests, typecheck, build, package smoke tests, and documentation checks pass before release review.
 
+## Implementation progress
+
+As of 27 December 2026, Phases 0–4 have been merged. Phase 5 standalone booking implementation is being delivered as one consolidated review branch. This progress note does not alter the architecture or release acceptance criteria above; the current branch remains unverified until the full repository check and release review pass.
+
 ## Relationship to implementation planning
 
 This document is the design proposal for review. The task-by-task Superpowers implementation plan will be written only after this architecture and its domain boundaries are approved. The phase roadmap below is a delivery outline, not an instruction to begin implementation before approval.

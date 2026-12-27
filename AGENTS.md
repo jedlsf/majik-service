@@ -13,7 +13,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 ## Read before changing
 
-1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md` and `docs/PROTOCOL.md`.
+1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking design/plan under `docs/superpowers/`.
 2. Inspect package exports, dependencies, scripts and lockfile.
 3. Read the actual source and tests for the area being changed.
 4. Keep public docs synchronized with tested behavior.
@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Booking, usage, rental, planning, finance, serialization and protocol placeholders remain unavailable until their phase is implemented and tested.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Usage, rental, planning, finance and service-level serialization/protocol placeholders remain unavailable until their phases are implemented and tested.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
@@ -85,6 +85,19 @@ Repository guidance for developers and coding agents working on MajikService.
 - Capacity/availability results describe the supplied snapshot only; do not claim reservation, persistence, locking, or race-free concurrency.
 - Keep all policies and evaluation inputs bounded and own-data-only. Do not invoke getters or silently infer omitted occupancy/resource data.
 - Service setters must use the normal service update path so failed replacements leave metadata and timestamps unchanged.
+
+## Phase 5 standalone booking
+
+- Keep ServiceBooking separate from MajikService metadata and histories; use caller-supplied branded ServiceBookingId.
+- Keep participant and resource IDs opaque. Do not embed customer, staff, room, device or asset directory records.
+- Capture a normalized booking-policy snapshot and optional MajikMoney quote snapshot at booking creation. Service edits must not rewrite existing booking snapshots.
+- Use explicit offset-aware timestamps for every lifecycle transition. Never read the system clock inside domain calculations.
+- Holds require an explicit expiry and an enabled captured policy. Only expire them when the caller supplies an asOf instant at/after the deadline.
+- Enforce captured cancellation/rescheduling notice rules and monotonic transition timestamps.
+- When MajikService.createBooking receives a service with availability or capacity configured, require an explicit occupancy/resource snapshot and evaluate it before returning the booking.
+- The availability result is not a reservation or lock. The consuming application must enforce it transactionally.
+- Keep booking protocol V1 independent of MajikSKU schema versioning. Serialize Money as canonical DTOs and reconstruct through MajikMoney.
+- Reject unknown fields, invalid time zones/instants, duplicate references, oversized collections and malformed or internally inconsistent Money snapshots.
 
 ## Domain invariants
 

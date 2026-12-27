@@ -12,5 +12,6 @@ export * from "./pricing/index.js";
 export * from "./costing/index.js";
 export * from "./availability/index.js";
 export * from "./capacity/index.js";
+export * from "./booking/index.js";
 export * from "./majik-service.js";
 export { cloneServiceData } from "./utils/service-data.js";

@@ -1,9 +1,4 @@
-/**
- * Phase 5 — standalone ServiceBooking records, booking policies, participants, resources and lifecycle transitions.
- *
- * This directory is scaffolded in Phase 1 so the v2 source tree is stable.
- * Its implementation and public exports are introduced in the roadmap phase
- * above. Do not add domain behavior to this placeholder or re-export it from
- * the public core facade before that phase is implemented and tested.
- */
-export {};
+/** Public booking domain: policy normalization, standalone lifecycle and V1 protocol. */
+export { DEFAULT_SERVICE_BOOKING_POLICY, normalizeServiceBookingPolicy, evaluateServiceBookingPolicy } from "./booking-policy.js";
+export { ServiceBooking, createServiceBooking, normalizeServiceBookingPriceSnapshot } from "./service-booking.js";
+export { parseServiceBooking, serializeServiceBooking } from "./booking-protocol.js";
