@@ -10,3 +10,11 @@ export type { ServiceId } from "./service-id.js";
 
 export { assertServiceBookingId, isServiceBookingId } from "./service-booking-id.js";
 export type { ServiceBookingId } from "./service-booking-id.js";
+
+export {
+  assertServiceUsageMeterId,
+  isServiceUsageMeterId,
+  assertServiceUsageEventId,
+  isServiceUsageEventId
+} from "./service-usage-id.js";
+export type { ServiceUsageMeterId, ServiceUsageEventId } from "./service-usage-id.js";
