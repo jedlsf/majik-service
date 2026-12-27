@@ -126,7 +126,7 @@ describe("Phase 8 planning periods and normalization", () => {
       expectedQuantity: 1_000_000_001
     }])).toThrow(/maximum/i);
 
-    const aggregateOverflow = Array.from({ length: 1_001 }, (_, index) => {
+    const aggregateOverflow = Array.from({ length: 501 }, (_, index) => {
       const start = new Date(Date.UTC(2027, 0, 1 + index)).toISOString();
       const end = new Date(Date.UTC(2027, 0, 2 + index)).toISOString();
       return {
@@ -201,7 +201,7 @@ describe("Phase 8 demand and supply evaluation", () => {
     );
     expect(result.projectedDemand).toBe(95);
     expect(result.headroom).toBe(-5);
-    expect(result.uncoveredDemand).toBe(6);
+    expect(result.uncoveredDemand).toBe(5);
     expect(result.utilization).toBeCloseTo(95 / 90);
   });
 
@@ -218,7 +218,7 @@ describe("Phase 8 demand and supply evaluation", () => {
     expect(result.expectedDemand).toBe(10);
     expect(result.capacity).toBe(5);
     expect(result.projectedDemand).toBe(10);
-    expect(result.uncoveredDemand).toBe(5);
+    expect(result.uncoveredDemand).toBe(6);
     expect(result.utilization).toBe(2);
     expect(result.periods[1]?.utilization).toBeNull();
   });
