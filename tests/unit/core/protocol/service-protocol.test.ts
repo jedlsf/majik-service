@@ -11,7 +11,7 @@ import {
   parseMajikService,
   serializeMajikService
 } from "../../../../src/index.js";
-import type { MajikServiceJSON } from "../../../src/index.js";
+import type { MajikServiceJSON } from "../../../../src/index.js";
 
 function createProtocolService() {
   const meterId = assertServiceUsageMeterId("api-requests");
@@ -293,16 +293,16 @@ describe("MajikService V1 protocol", () => {
     (wrongObject as unknown as Record<string, unknown>).__object = "class";
     expect(() => parseMajikService(wrongObject)).toThrow(/type or object marker/i);
 
-    const unknownRoot = cloneEnvelope(source) as Record<string, unknown>;
+    const unknownRoot = cloneEnvelope(source) as unknown as Record<string, unknown>;
     unknownRoot.extra = true;
     expect(() => parseMajikService(unknownRoot)).toThrow(/unsupported field/i);
 
     const unknownMetadata = cloneEnvelope(source);
-    (unknownMetadata.metadata as Record<string, unknown>).futurePolicy = {};
+    (unknownMetadata.metadata as unknown as Record<string, unknown>).futurePolicy = {};
     expect(() => parseMajikService(unknownMetadata)).toThrow(/unsupported field/i);
 
     const unknownSettings = cloneEnvelope(source);
-    (unknownSettings.settings as Record<string, unknown>).futureFlag = true;
+    (unknownSettings.settings as unknown as Record<string, unknown>).futureFlag = true;
     expect(() => parseMajikService(unknownSettings)).toThrow(/unsupported field/i);
 
     const categoryMismatch = cloneEnvelope(source);
@@ -361,7 +361,7 @@ describe("MajikService V1 protocol", () => {
     (sparse.metadata as unknown as Record<string, unknown>).photos = new Array(2);
     expect(() => parseMajikService(sparse)).toThrow(/dense array/i);
 
-    const withSymbol = cloneEnvelope(source) as Record<PropertyKey, unknown>;
+    const withSymbol = cloneEnvelope(source) as unknown as Record<PropertyKey, unknown>;
     withSymbol[Symbol("hidden")] = true;
     expect(() => parseMajikService(withSymbol)).toThrow(/symbol/i);
 
