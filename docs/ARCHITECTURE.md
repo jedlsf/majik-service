@@ -176,7 +176,7 @@ The SDK provides deterministic validation and calculations. The consuming applic
 | `core/booking/` | Standalone booking model, policies, lifecycle and quote snapshots |
 | `core/usage/` | Meter definitions, quota windows, event aggregation and overage calculations |
 | `core/rental/` | Rental configuration, standalone agreement lifecycle and rental charges |
-| `core/planning/` | Demand forecasts and supply/capacity plan normalization |
+| `core/planning/` | Bounded demand forecast and supply/capacity plan normalization, canonical period identity and deterministic comparison |
 | `core/finance/` | On-demand service-level financial projections and scenarios |
 | `core/serialization/` | Explicit MajikMoney DTO projection and reconstruction |
 | `core/protocol/` | Service, booking and rental versioned parsers and serializers |
@@ -189,7 +189,7 @@ The implementation may split or combine files within these responsibilities when
 
 ### Service metadata
 
-Service metadata extends MajikSKU base metadata with bounded JSON-compatible attributes and optional Phase 2 pricing. Costing, availability, booking, usage and rental configuration remain separate later domains; not every service must be bookable, metered or rentable.
+Service metadata extends MajikSKU base metadata with bounded JSON-compatible attributes and optional pricing, costing, availability/capacity, booking, usage and rental policies. Planning records remain standalone caller-owned values and are not embedded in service metadata. Not every service must be bookable, metered, rentable or planned.
 
 Built-in service types are classifications such as appointment, project, usage-based, rental, recurring, event, digital and other. The type generic remains extensible. Capability support is not hard-coded to a service type.
 
@@ -234,11 +234,17 @@ Agreements retain the owning ServiceId, optional booking ID, explicit-offset per
 
 Late fees use the captured MajikMoney price per started interval with an explicit cap. Additional charges are caller-assessed positive MajikMoney records that may be added only after return. Deposits remain separate from earned revenue. The SDK does not own inventory, custody, inspection, damage adjudication, refunds, payment settlement or accounting recognition.
 
-The standalone rental V1 serializer and parser own their version independently from MajikSKU and ServiceBooking. They project Money to canonical integer-minor-unit DTOs, bound JSON input, reject unknown fields and verify lifecycle/extension consistency.
+The standalone rental V1 serializer and parser own their version independently from MajikSKU and ServiceBooking. They project Money to canonical integer-minor-unit DTOs, bound JSON input, reject unknown fields and verify lifecycle/extension consistency. Phase 8 planning records are bounded data contracts and do not yet have a separate versioned planning wire protocol.
 
 ### Planning and finance
 
-Demand forecasts and capacity plans are separate collections. Period projections calculate estimated revenue, direct cost, gross profit, contribution, margin, utilization and net scenarios from explicit inputs. They are not actual accounting results or company cash runway.
+Phase 8 introduces standalone ServiceDemandForecast and ServiceSupplyPlan records. Each plan has a caller-assigned branded identity, owning service ID, one discriminated measure/unit basis and a bounded set of explicit half-open periods. Period boundaries are offset-aware instants normalized to canonical UTC ISO strings; the stable period ID is derived from the normalized start and end. Periods are ordered, unique and non-overlapping.
+
+Demand and supply stay separate. A forecast supplies expected demand and optional minimum/maximum bounds for exactly one measure: bookings, sessions, participants, billable time, one configured usage meter or rental-period counts. A supply plan supplies planned capacity plus an explicit committed-quantity snapshot in the same unit. Counts, usage and rental-period values are integers; billable time has bounded decimal precision. Meter-based plans must match the service usage policy's meter ID and unit.
+
+The pure evaluator requires the same service, measure, unit and exact period set. Forecast demand already represents total expected demand; committed quantity is treated as a floor, not added again. Projected demand is max(expected demand, committed quantity), headroom is capacity minus projected demand, per-period uncovered demand is its positive shortfall, and aggregate uncovered demand sums period shortfalls so spare capacity in one interval cannot mask demand in another. Utilization is projected demand divided by capacity (null at zero capacity). Aggregates are checked against configured bounds.
+
+Plans are caller-owned estimates and snapshots. MajikService can bind its own service ID when creating them, but it does not generate plan IDs, persist or refresh plans, infer demand, choose committed records, reserve resources, create bookings or make accounting claims. Phase 9 will add financial modelling from explicit demand/cost/pricing inputs; outputs remain estimates rather than ledger entries, tax calculations or company cash runway.
 
 ## Mutation and validation
 

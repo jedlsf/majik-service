@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 0–6 are merged. Phase 7 rental APIs and focused tests are on the consolidated review branch; run the full package check before treating that branch as verified. Planning and service-level protocol remain roadmap targets.
+> **Implementation status:** Phases 0–7 are merged. Phase 8 planning APIs, tests and packed-package coverage are on the consolidated implementation branch; run the full package check before treating that branch as verified. Financial modelling and service-level protocol remain roadmap targets.
 
 ## Package imports
 
@@ -24,7 +24,7 @@ MajikSKU<ServiceMetadata<TType, TAttributes>, ServiceSettings, TId>
 
 MajikSKU owns shared identity, name, slug, category, SKU, description, photos, timestamps, status, visibility, restrictions, validated updates, validation composition and the base JSON projection.
 
-MajikService adds service-specific metadata, optional declarative price, cost and usage policies, validated updates, deterministic quote/cost/usage calculations and a runtime capability registry. It does not own booking records, usage event history, rental agreements or cached financial projections.
+MajikService adds service-specific metadata, optional declarative price, cost, availability, capacity, booking, usage and rental policies, validated updates, deterministic quote/cost/usage calculations, standalone booking/rental creation, planning operations and a runtime capability registry. It does not own booking records, usage event history, rental agreements, demand forecasts, supply plans or cached financial projections.
 
 ### Classifications and settings
 
@@ -384,11 +384,54 @@ serializeServiceRentalAgreement(agreement) returns the detached V1 ServiceRental
 
 Inventory, custody, physical inspections, damage adjudication, deposit collection/refunds/forfeiture, payment settlement and accounting recognition remain application-owned.
 
-## Later APIs — roadmap targets after Phase 7
+## Phase 8 — planning
 
-The following areas are not implemented by Phase 7:
+Planning records are standalone caller-owned values. They are not fields on ServiceMetadata and do not create or persist bookings, usage events, rental agreements, reservations or financial entries.
 
-- **Planning/finance:** demand forecasts, supply plans and financial projections.
-- **Service protocol:** the MajikService envelope and parser, independent of the already implemented booking V1 and rental V1 standalone protocols.
+### Measures and units
+
+A plan contains one discriminated ServicePlanningBasis:
+
+- bookings / booking;
+- sessions / session;
+- participants / participant;
+- billable-time / minute, hour or day;
+- usage / a configured ServiceUsageMeterId and its exact meter unit;
+- rental-periods / rental-period.
+
+The measure/unit pair is validated at both type and runtime boundaries. Count, usage and rental-period quantities must be safe non-negative integers. Billable-time quantities may use up to four decimal places. Usage plans require the associated service usage policy so meter identity and unit can be checked.
+
+### Periods and demand forecasts
+
+ServicePlanningPeriodInput contains startAt and endAt offset-aware instants. The normalizer converts both to canonical UTC ISO strings and derives period.id as startAt + "/" + endAt. Intervals are half-open [startAt, endAt), must have positive duration, and are sorted chronologically. Duplicate or overlapping periods are rejected; adjacent intervals are allowed.
+
+ServiceDemandForecastInput has a caller-assigned branded id, serviceId, one basis and one or more periods. Each period provides expectedQuantity and optional minimumQuantity / maximumQuantity. Missing bounds default to the expected quantity. The invariant is minimumQuantity <= expectedQuantity <= maximumQuantity.
+
+### Supply plans and evaluation
+
+ServiceSupplyPlanInput is a separate record with its own branded id, serviceId and the same basis. Each period supplies capacityQuantity and an explicit committedQuantity snapshot. Committed values may exceed capacity; the evaluator reports the resulting shortfall instead of silently clamping the input.
+
+evaluateServicePlanning(forecast, supplyPlan, usagePolicy?) requires the same service, basis, unit and exact canonical period set. Expected demand is the forecast total, including already committed demand. Projected demand is max(expected demand, committed quantity), so commitments are a floor rather than an extra amount added to forecast. Headroom is capacity - projected demand; per-period uncoveredDemand is max(0, -headroom). Aggregate uncovered demand sums each period's shortfall so unused capacity in one interval cannot offset unmet demand in another. Utilization is projectedDemand / capacity, or null when capacity is zero. Utilization can exceed 1 when projected demand exceeds capacity.
+
+### MajikService methods and public functions
+
+- createDemandForecast(input) binds the current service ID and validates usage measures against the service's current usage policy.
+- createSupplyPlan(input) does the same for a standalone supply/capacity plan.
+- evaluatePlanning(forecast, supplyPlan) verifies both records belong to the current service and returns the deterministic comparison.
+- createStandaloneServiceDemandForecast(input, usagePolicy?) and createStandaloneServiceSupplyPlan(input, usagePolicy?) support explicit standalone creation.
+- normalizeServiceDemandForecast(value, usagePolicy?) and normalizeServiceSupplyPlan(value, usagePolicy?) return detached normalized plans.
+- evaluateServicePlanning(forecast, supplyPlan, usagePolicy?) compares normalized plans.
+- isServicePlanningPeriod(value) checks canonical period shape without invoking accessors.
+
+Use assertServiceDemandForecastId / isServiceDemandForecastId and assertServiceSupplyPlanId / isServiceSupplyPlanId for caller-assigned branded IDs. Public contracts include ServicePlanningBasis, ServicePlanningPeriod, ServiceDemandForecast, ServiceSupplyPlan, ServicePlanningPeriodEvaluation and ServicePlanningEvaluation.
+
+Planning inputs are bounded by MAJIK_SERVICE_PLANNING_LIMITS. The SDK does not generate plan IDs, infer a forecast algorithm, convert units, reserve capacity, persist plans, or determine which current bookings are included in a commitment snapshot. That reconciliation remains application-owned.
+
+## Later APIs — roadmap targets after Phase 8
+
+The following areas are not implemented by Phase 8:
+
+- **Financial modelling:** period revenue/cost projections, scenario adjustments and profitability/utilization/break-even summaries.
+- **Service protocol:** the MajikService envelope and parser, independent of the already implemented booking V1 and rental agreement V1 standalone protocols.
 
 The application owns persistence, transactions, access control, payment collection, notifications, distributed locking, exactly-once event deduplication, audit storage and external directories. MajikService does not claim to provide these systems.
