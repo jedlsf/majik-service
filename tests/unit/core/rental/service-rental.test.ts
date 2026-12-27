@@ -140,7 +140,27 @@ describe("MajikService Phase 7 rental domain", () => {
       createdAt
     });
     const before = service.metadata;
-    const updatedAt = service.toJSON().last_update;
+    const serviceJSON = service.toJSON();
+    const serializedMetadata = serviceJSON.metadata as unknown as {
+      rentalPolicy?: {
+        deposit?: {
+          amount: { __type: string; amount: string; currency: string };
+        };
+      };
+    };
+    expect(serializedMetadata.rentalPolicy?.deposit?.amount).toEqual({
+      __type: "MajikMoney",
+      amount: "50000",
+      currency: "PHP"
+    });
+    expect(service.metadata.rentalPolicy?.deposit?.amount).toBeInstanceOf(MajikMoney);
+    const serializedText = service.serialize();
+    expect(JSON.parse(serializedText).metadata.rentalPolicy.deposit.amount).toEqual({
+      __type: "MajikMoney",
+      amount: "50000",
+      currency: "PHP"
+    });
+    const updatedAt = serviceJSON.last_update;
     expect(() => service.setRentalPolicy({
       minimumDurationMinutes: 90,
       maximumDurationMinutes: 30
@@ -234,7 +254,6 @@ describe("MajikService Phase 7 rental domain", () => {
         maximumExtensions: 0,
         allowCancellation: true
       },
-      depositSnapshot: undefined
     });
     expect(() => agreement.extend({
       expectedReturnAt: "2026-12-28T03:00:00.000Z",
@@ -268,7 +287,6 @@ describe("MajikService Phase 7 rental domain", () => {
         maximumExtensions: 0,
         allowCancellation: false
       },
-      depositSnapshot: undefined
     });
     expect(() => disallowed.cancel({ asOf: "2026-12-27T12:00:00.000Z" })).toThrow(/disabled/i);
   });

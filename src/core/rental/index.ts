@@ -10,6 +10,7 @@ export {
   createStandaloneServiceRentalAgreement,
   ServiceRentalAgreement
 } from "./service-rental-agreement.js";
+export type { ServiceRentalOwner } from "./service-rental-agreement.js";
 export {
   parseServiceRentalAgreement,
   serializeServiceRentalAgreement

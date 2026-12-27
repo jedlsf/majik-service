@@ -25,7 +25,7 @@ import { cloneServiceData } from "../utils/service-data.js";
 import { cloneServiceMoneyData } from "../utils/service-money-data.js";
 import { parseServiceInstant } from "../utils/service-date-time.js";
 import { normalizeServiceRentalDeposit, normalizeServiceRentalPolicy, normalizeServiceRentalPolicySnapshot } from "./rental-policy.js";
-import type { MajikService } from "../majik-service.js";
+import type { ServiceMetadata } from "../contracts/service-domain.js";
 
 type UnknownRecord = Record<string, unknown>;
 type AgreementStatus = (typeof ServiceRentalStatus)[keyof typeof ServiceRentalStatus];
@@ -859,8 +859,16 @@ export class ServiceRentalAgreement {
 }
 
 /** Create a standalone agreement from an active service rental policy. */
+/** Minimal service contract accepted by the rental agreement factory. */
+export interface ServiceRentalOwner {
+  readonly id: ReturnType<typeof assertServiceId>;
+  readonly metadata: Pick<ServiceMetadata, "rentalPolicy">;
+  assertValid(): unknown;
+}
+
+/** Create a standalone agreement from any generic MajikService instance. */
 export function createServiceRentalAgreement(
-  service: MajikService,
+  service: ServiceRentalOwner,
   input: CreateServiceRentalAgreementInput
 ): ServiceRentalAgreement {
   service.assertValid();
@@ -880,9 +888,9 @@ export function createServiceRentalAgreement(
   return new ServiceRentalAgreement({
     id: record.id as ServiceRentalAgreementInit["id"],
     serviceId: service.id,
-    ...(record.bookingId === undefined ? {} : { bookingId: record.bookingId as ServiceRentalAgreementInit["bookingId"] }),
+    ...(record.bookingId === undefined ? {} : { bookingId: record.bookingId as NonNullable<ServiceRentalAgreementInit["bookingId"]> }),
     period: record.period as ServiceRentalAgreementInit["period"],
-    ...(record.assets === undefined ? {} : { assets: record.assets as ServiceRentalAgreementInit["assets"] }),
+    ...(record.assets === undefined ? {} : { assets: record.assets as NonNullable<ServiceRentalAgreementInit["assets"]> }),
     policySnapshot,
     ...(deposit === undefined ? {} : { depositSnapshot: deposit }),
     createdAt: record.createdAt as string

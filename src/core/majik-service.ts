@@ -703,17 +703,43 @@ export class MajikService<
     return booking;
   }
 
-  /** Validate the complete service before returning the inherited base JSON shape. */
+  /** Validate base SKU fields against a plain-data projection of service Money values. */
+  override validateBase(): MajikSKUValidationResult {
+    const actualMetadata = this.metadata;
+    try {
+      this.metadata = createServiceMoneyProjection(
+        actualMetadata,
+        "MajikSKU service metadata"
+      ) as ServiceMetadata<TType, TAttributes>;
+      return super.validateBase();
+    } catch {
+      this.metadata = actualMetadata;
+      return super.validateBase();
+    } finally {
+      this.metadata = actualMetadata;
+    }
+  }
+
+  /** Return the base JSON fields with MajikMoney values projected to canonical DTOs. */
   override toBaseJSON(): MajikSKUBaseJSON<
     ServiceMetadata<TType, TAttributes>,
     ServiceSettings,
     TId
   > {
     this.assertValid();
-    return super.toBaseJSON();
+    const actualMetadata = this.metadata;
+    this.metadata = createServiceMoneyProjection(
+      actualMetadata,
+      "MajikSKU service metadata"
+    ) as ServiceMetadata<TType, TAttributes>;
+    try {
+      return super.toBaseJSON();
+    } finally {
+      this.metadata = actualMetadata;
+    }
   }
 
-  /** Validate the complete service before returning its base SKU JSON projection. */
+  /** Validate the complete service before returning the inherited base SKU JSON projection. */
   override toJSON(): MajikSKUBaseJSON<
     ServiceMetadata<TType, TAttributes>,
     ServiceSettings,

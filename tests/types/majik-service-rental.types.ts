@@ -85,9 +85,9 @@ const invalidPeriod: ServiceRentalPeriod = { startAt: period.startAt, expectedRe
 // @ts-expect-error Deposits use MajikMoney, not primitive numbers.
 const invalidPolicy: ServiceRentalPolicy = { deposit: { amount: 250, refundable: true } };
 
-// @ts-expect-error Booking identity is a separate branded identifier.
 const invalidBookingLink: ServiceRentalAgreementInit = {
   ...standaloneInit,
+  // @ts-expect-error Booking identity is a separate branded identifier.
   bookingId: "unbranded-booking"
 };
 
