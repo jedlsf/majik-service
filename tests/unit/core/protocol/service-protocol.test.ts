@@ -383,9 +383,12 @@ describe("MajikService V1 protocol", () => {
       },
       settings: { status: "draft", visibility: "private" }
     });
-    // Use Reflect.apply so TypeScript does not infer the unsupported subclass
-    // through MajikSKU's recursive deep-readonly constructor type.
-    expect(() => Reflect.apply(serializeMajikService, undefined, [service])).toThrow(
+    // Erase the generic signature here so TypeScript does not instantiate
+    // MajikSKU's recursive deep-readonly type for this intentionally invalid call.
+    const serializeUnknown = serializeMajikService as unknown as (
+      ...args: unknown[]
+    ) => unknown;
+    expect(() => Reflect.apply(serializeUnknown, undefined, [service])).toThrow(
       /direct MajikService instance/i
     );
   });
