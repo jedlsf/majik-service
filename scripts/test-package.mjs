@@ -421,7 +421,7 @@ try {
       "assert.equal(financialProjection.totalCost.toMinorString(), \"15000\");",
       "assert.equal(financialProjection.estimatedProfit.toMinorString(), \"35000\");",
       "const independentFinancialProjection = root.projectServiceFinancials(financialService.metadata.pricing, financialService.metadata.costing, financialInputs);",
-      "assert.equal(independentFinancialProjection.estimatedProfit.toMinorString(), \"35000\");"
+      "assert.equal(independentFinancialProjection.estimatedProfit.toMinorString(), \"35000\");",
       "",
       "assert.equal(utilities.isServiceId(service.id), true);",
       "",
