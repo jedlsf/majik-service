@@ -265,7 +265,7 @@ function restoreMetadataMoney(metadata: UnknownRecord): ServiceMetadata {
   restoreCostingMoney(metadata.costing);
   restoreUsageMoney(metadata.usagePolicy);
   restoreRentalMoney(metadata.rentalPolicy);
-  return metadata as ServiceMetadata;
+  return metadata as unknown as ServiceMetadata;
 }
 
 /**
@@ -286,7 +286,7 @@ export function serializeMajikService<
     throw new TypeError("service must be a direct MajikService instance.");
   }
 
-  const envelope = MajikService.prototype.toJSON.call(service) as MajikServiceJSON<
+  const envelope = (service as unknown as { toJSON: () => unknown }).toJSON() as MajikServiceJSON<
     TType,
     TId,
     TAttributes
@@ -456,8 +456,8 @@ export function parseMajikService<
     slug: envelope.slug as string,
     timestamp: envelope.timestamp as string,
     last_update: envelope.last_update as string,
-    metadata: restoredMetadata as ServiceMetadata<TType, TAttributes>,
-    settings: settings as ServiceSettings
+    metadata: restoredMetadata as unknown as ServiceMetadata<TType, TAttributes>,
+    settings: settings as unknown as ServiceSettings
   };
 
   const service = new MajikService<TType, TId, TAttributes>(init);
