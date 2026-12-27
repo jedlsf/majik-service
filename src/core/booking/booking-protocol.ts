@@ -14,6 +14,40 @@ function fail(field: string, message: string): never {
   throw new TypeError(field + " " + message);
 }
 
+/**
+ * Count UTF-8 bytes without relying on DOM or Node globals.
+ * Lone UTF-16 surrogates count as the three-byte replacement character,
+ * matching the behavior of TextEncoder.
+ */
+function utf8ByteLength(value: string, maximumBytes: number): number {
+  let bytes = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const codeUnit = value.charCodeAt(index);
+    if (codeUnit <= 0x7f) {
+      bytes += 1;
+    } else if (codeUnit <= 0x7ff) {
+      bytes += 2;
+    } else if (
+      codeUnit >= 0xd800 &&
+      codeUnit <= 0xdbff &&
+      index + 1 < value.length
+    ) {
+      const nextCodeUnit = value.charCodeAt(index + 1);
+      if (nextCodeUnit >= 0xdc00 && nextCodeUnit <= 0xdfff) {
+        bytes += 4;
+        index += 1;
+      } else {
+        bytes += 3;
+      }
+    } else {
+      bytes += 3;
+    }
+
+    if (bytes > maximumBytes) return bytes;
+  }
+  return bytes;
+}
+
 function readRecord(
   value: unknown,
   field: string,
@@ -133,7 +167,7 @@ export function serializeServiceBooking(booking: ServiceBooking): ServiceBooking
 export function parseServiceBooking(value: unknown): ServiceBooking {
   let parsed: unknown = value;
   if (typeof value === "string") {
-    if (new TextEncoder().encode(value).length > MAJIK_SERVICE_BOOKING_LIMITS.protocolBytes) {
+    if (utf8ByteLength(value, MAJIK_SERVICE_BOOKING_LIMITS.protocolBytes) > MAJIK_SERVICE_BOOKING_LIMITS.protocolBytes) {
       throw new RangeError("booking JSON exceeds the configured protocol byte limit.");
     }
     try {

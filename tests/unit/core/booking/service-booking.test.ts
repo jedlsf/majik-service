@@ -266,6 +266,8 @@ describe("MajikService Phase 5 booking domain", () => {
     };
     expect(() => parseServiceBooking(inconsistentDeposit)).toThrow(/refundable and non-refundable deposit lines/i);
     expect(() => parseServiceBooking(" ".repeat(1_048_577))).toThrow(/byte limit/i);
+    expect(() => parseServiceBooking(JSON.stringify("é".repeat(524_288))))
+      .toThrow(/byte limit/i);
   });
 
   it("rejects malformed inputs without invoking getters", () => {
