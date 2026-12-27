@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–7 are merged. Phase 8 planning implementation and focused tests are present on the consolidated implementation branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
+> Phases 0–8 are merged. Phase 9 financial modelling implementation and focused tests are present on the consolidated implementation branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
 
 ## Architecture and boundaries
 
@@ -123,6 +123,18 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 - [x] Forecasts are standalone estimates, not actual bookings, recognized revenue or persisted operational history.
 - [x] Planning quantities use a discriminated measure/unit basis and cannot be silently conflated.
 
+## Financial modelling
+
+- [x] Financial projections combine matching demand forecasts and supply/capacity plans.
+- [x] Each planning interval requires one bounded explicit pricing/costing input record.
+- [x] Deliverable units are capped by planned capacity; uncovered demand remains separate.
+- [x] Service revenue excludes explicit tax and deposit totals.
+- [x] Fixed, variable, direct, indirect and total costs are derived through the MajikMoney costing engine.
+- [x] Gross profit, contribution, estimated profit, margins, utilization, per-unit amounts and break-even are calculated on demand.
+- [x] Scenario overlays support bounded other-income and other-expense adjustments without mutating the base projection.
+- [x] Zero delivery, zero denominators, negative estimated profit and decimal time-based measures are handled explicitly.
+- [x] Runtime, adversarial, TypeScript consumer and packed-package coverage are authored.
+
 ## Protocol and serialization
 
 - [ ] MajikService schema version is independent of MajikSKU base schema version.
@@ -141,7 +153,7 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 - [x] Utilities export is curated and matches package exports.
 - [ ] Internal core paths are not public package imports.
 - [x] Runtime tests cover positive, negative and boundary cases.
-- [x] Type tests cover custom service types, identifiers, attributes, capabilities, booking, rental and planning contracts.
+- [x] Type tests cover custom service types, identifiers, attributes, capabilities, booking, rental, planning and financial projection contracts.
 - [x] README examples use the implemented API.
 - [x] API reference matches declarations.
 - [x] Architecture, protocol, security and maintainer guidance match behavior.

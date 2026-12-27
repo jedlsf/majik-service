@@ -160,6 +160,12 @@ A `ServiceUsageEvent` is a bounded caller-supplied input record with a stable ca
 Phase 8 defines bounded ServiceDemandForecast and ServiceSupplyPlan values, but does not introduce a planning wire protocol or embed plans in the MajikService JSON envelope. Each plan remains a standalone caller-owned record with a branded caller-assigned ID, service reference, discriminated measure/unit basis and explicit canonical periods. Applications decide how to persist, version, authorize and transport these values.
 
 Period IDs are derived from normalized UTC interval boundaries. The evaluator consumes matching forecast and supply snapshots and returns a derived result; that result is not persisted as mutable plan state. No booking, usage-event or rental-agreement history is serialized as part of a planning record. Any future portable storage format must define explicit version ownership and bounded parsing before it is treated as a supported protocol.
+## Financial projection boundary
+
+Phase 9 financial projections are derived, in-memory results and do not have a wire envelope or schema version. A projection combines caller-owned planning snapshots with explicit pricing and costing inputs; its calculated Money values remain live MajikMoney instances in the runtime result. Applications that need to persist a projection must define their own bounded, versioned representation and retain the exact source input snapshots needed to explain the estimate.
+
+A financial projection is not part of the MajikService envelope and does not serialize demand forecasts, supply plans, quote/cost caches, scenarios, transactions, ledger entries or accounting history. Service revenue is derived from the quote service total; explicit taxes and deposits are separate informational fields. Scenario adjustments are caller assumptions, not postings. The SDK does not claim revenue recognition, tax compliance, cash-flow completeness or financial-statement correctness.
+
 ## Money representation
 
 Every live MajikMoney value is projected to the canonical MajikMoney JSON representation, for example:

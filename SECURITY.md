@@ -46,6 +46,8 @@ The rental V1 parser enforces a maximum JSON text size, bounded arrays and field
 
 All monetary operations use MajikMoney. Mixed currencies must be rejected unless an explicit conversion has already been performed by the application. Financial projections are estimates and must not be treated as ledger entries, tax advice, payment settlement or actual financial statements.
 
+Financial projection inputs must be bounded and inspected through own data descriptors without invoking caller getters. Require exact one-to-one coverage of planning periods, valid price/cost driver input shapes, supported currency consistency and bounded scenario counts/adjustments. Scenario adjustments must be positive MajikMoney amounts tied to a known projection period. Keep outputs detached and non-persistent; never reinterpret explicit taxes or deposits as service revenue, or caller scenario assumptions as ledger postings. Financial calculations do not authenticate or authorize the caller, validate accounting policy, enforce revenue recognition or establish the completeness of cash-flow information.
+
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately to the repository maintainer rather than opening a public issue with exploit details. Include the affected version, relevant input shape, expected impact and a reproducible report where possible. Do not include real customer data, secrets or payment credentials.

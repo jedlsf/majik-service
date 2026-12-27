@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 0–7 are merged. Phase 8 planning APIs, tests and packed-package coverage are on the consolidated implementation branch; run the full package check before treating that branch as verified. Financial modelling and service-level protocol remain roadmap targets.
+> **Implementation status:** Phases 0–8 are merged. Phase 9 financial projection APIs, tests and packed-package coverage are on the consolidated implementation branch; run the full package check before treating that branch as verified. The MajikService service envelope and parser remain a later protocol target.
 
 ## Package imports
 
@@ -24,7 +24,7 @@ MajikSKU<ServiceMetadata<TType, TAttributes>, ServiceSettings, TId>
 
 MajikSKU owns shared identity, name, slug, category, SKU, description, photos, timestamps, status, visibility, restrictions, validated updates, validation composition and the base JSON projection.
 
-MajikService adds service-specific metadata, optional declarative price, cost, availability, capacity, booking, usage and rental policies, validated updates, deterministic quote/cost/usage calculations, standalone booking/rental creation, planning operations and a runtime capability registry. It does not own booking records, usage event history, rental agreements, demand forecasts, supply plans or cached financial projections.
+MajikService adds service-specific metadata, optional declarative price, cost, availability, capacity, booking, usage and rental policies, validated updates, deterministic quote/cost/usage calculations, standalone booking/rental creation, planning and financial projection operations, and a runtime capability registry. It does not own booking records, usage event history, rental agreements, demand forecasts, supply plans, persisted financial projections or cached calculations.
 
 ### Classifications and settings
 
@@ -427,11 +427,29 @@ Use assertServiceDemandForecastId / isServiceDemandForecastId and assertServiceS
 
 Planning inputs are bounded by MAJIK_SERVICE_PLANNING_LIMITS. The SDK does not generate plan IDs, infer a forecast algorithm, convert units, reserve capacity, persist plans, or determine which current bookings are included in a commitment snapshot. That reconciliation remains application-owned.
 
-## Later APIs — roadmap targets after Phase 8
+## Phase 9 — financial modelling
 
-The following areas are not implemented by Phase 8:
+Financial modelling combines a matching ServiceDemandForecast and ServiceSupplyPlan with explicit per-period quote and cost-estimate inputs. Each input uses the canonical period ID produced by the planning evaluator. Every planning period must have exactly one financial input record.
 
-- **Financial modelling:** period revenue/cost projections, scenario adjustments and profitability/utilization/break-even summaries.
+### Public contracts and functions
+
+- `ServiceFinancialProjectionInput` — matching demand/supply plans, period inputs and optional scenarios.
+- `ServiceFinancialPeriodInput` — canonical `periodId`, optional `pricing` input and required `costing` input.
+- `ServiceFinancialProjection` — period and aggregate outputs, separate tax/deposit totals, profitability, utilization and break-even.
+- `ServiceFinancialScenarioInput` — a named scenario with explicit `other-income` and `other-expense` adjustments tied to projection periods.
+- `projectServiceFinancials(pricing, costing, input, usagePolicy?, extensions?)` — pure projection function.
+- `MajikService.projectFinancials(input, extensions?)` — service-bound convenience method requiring configured pricing and costing plans and plans owned by that service.
+
+Delivered service units equal projected demand capped by capacity. The caller supplies driver quantities for each price and cost component because a planning basis does not automatically map to all component drivers. Price quote `serviceTotal` is service revenue; explicit taxes and deposits are surfaced separately. Each period is a distinct estimate scope, so fixed costs apply once per interval. Scenario adjustments do not mutate base estimates or become service revenue.
+
+Ratios with zero denominators and per-unit metrics with zero delivered units are null. Break-even is based on fixed cost and blended contribution per delivered unit and is unavailable when no units are delivered or contribution is non-positive. All currency values use MajikMoney and one currency.
+
+These outputs are estimates, not ledger entries, financial statements, tax calculations, cash-flow statements or company-wide runway. The SDK does not persist them or define a financial wire protocol.
+
+## Later APIs — roadmap targets after Phase 9
+
+The following area remains unimplemented:
+
 - **Service protocol:** the MajikService envelope and parser, independent of the already implemented booking V1 and rental agreement V1 standalone protocols.
 
 The application owns persistence, transactions, access control, payment collection, notifications, distributed locking, exactly-once event deduplication, audit storage and external directories. MajikService does not claim to provide these systems.

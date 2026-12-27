@@ -95,6 +95,14 @@ Monthly and period-based projections derive expected revenue, direct costs, gros
 
 Forecasts are estimates, not actual bookings, usage, cash receipts, accounting entries, tax calculations, or financial statements. MajikService may expose clean inputs and outputs for MajikRunway but does not become a company-wide runway or treasury engine.
 
+### Phase 9 financial projection rules
+
+Financial projections are assembled from a matched demand forecast and supply plan plus an explicit input for every interval. Delivered units are `min(projectedDemand, capacity)`; the caller is responsible for aligning price and cost driver quantities to those units. The interval is the estimate scope, so fixed cost components apply once per interval.
+
+Service revenue is the configured quote's `serviceTotal`. Explicit quote taxes and deposits are surfaced separately and excluded from revenue; deposits are not automatically collected, refunded or recognized. Profit metrics reuse MajikMoney calculations and the existing cost estimate engine. Scenario overlays contain only explicit other-income and other-expense adjustments and never mutate the base projection.
+
+These outputs are estimates, not a ledger, cash-flow statement, tax computation, payment settlement, payroll, financial statement or company-wide runway. Projections are not persisted or serialized as a financial protocol.
+
 ## Non-goals
 
 MajikService is not:
@@ -139,7 +147,7 @@ MajikService is not:
 
 ## Implementation progress
 
-As of 27 December 2026, Phases 0–7 have been merged. Phase 8 planning is being delivered as one consolidated implementation PR. It introduces standalone demand forecasts and separate supply plans, typed measure/unit bases, canonical half-open periods, bounded expected/minimum/maximum demand, caller-provided committed quantities and deterministic capacity-gap/utilization evaluation. Plans remain detached caller-owned records; the SDK does not persist them or create operational bookings/reservations. Runtime, type and package consumer coverage are authored, but Phase 8 remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
+As of 27 December 2026, Phases 0–8 have been merged. Phase 9 financial modelling is being delivered as one consolidated implementation PR. It combines matched standalone demand and supply plans with explicit per-period price quote and cost estimate inputs; derives service revenue, separate tax/deposit totals, profitability, contribution, utilization and break-even; and evaluates caller-defined other-income/other-expense scenarios. Outputs remain on-demand estimates rather than ledger, tax or cash-runway records. Runtime, type and packed-package coverage are authored, but Phase 9 remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
 
 ## Relationship to implementation planning
 

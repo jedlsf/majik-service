@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations. Phase 7 adds service-owned rental policies, standalone agreements, deposits, lifecycle transitions, late fees, explicit additional charges and a V1 rental protocol. Phase 8 adds standalone demand forecasts, separate supply/capacity plans and deterministic period-by-period planning evaluation.
+**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations. Phase 7 adds service-owned rental policies, standalone agreements, deposits, lifecycle transitions, late fees, explicit additional charges and a V1 rental protocol. Phase 8 adds standalone demand forecasts and separate supply/capacity plans. Phase 9 adds deterministic service-level financial projections and scenario overlays based on explicit planning, pricing and costing inputs.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phases 0–7 are merged. Phase 8 planning APIs, focused tests and packed-package coverage are being delivered in one consolidated PR; run `npm run check` on that branch before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–8 are merged. Phase 9 financial projection APIs, focused tests and packed-package coverage are being delivered in one consolidated PR; run `npm run check` on that branch before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -282,6 +282,14 @@ console.log(evaluation.headroom, evaluation.uncoveredDemand, evaluation.utilizat
 
 Evaluation matches service, measure, unit and exact period IDs. Existing commitments are treated as a floor against total forecast demand, not added to it a second time. Headroom is capacity minus projected demand; aggregate uncovered demand sums period shortfalls, so unused capacity in one interval cannot cancel unmet demand in another. Utilization is null when capacity is zero and may exceed 100% when demand exceeds capacity. The SDK does not forecast demand automatically, reserve capacity, create bookings, persist plans or infer accounting results.
 
+## Phase 9 financial modelling
+
+Financial projections combine a matched demand forecast and supply plan with explicit per-period pricing and costing inputs. Delivered service units are projected demand capped by capacity. The caller supplies price and cost driver quantities for each period because planning measures do not necessarily map one-to-one to multiple independently configured price/cost components.
+
+`MajikService.projectFinancials(input)` and the pure `projectServiceFinancials(pricing, costing, input)` derive service revenue, explicit tax and deposit totals, direct/indirect and fixed/variable costs, gross profit, contribution, estimated profit, margins, utilization, per-unit results and break-even. Only the quote's service subtotal is treated as service revenue; taxes and deposits remain separate. Named scenarios may apply explicit other-income and other-expense assumptions without changing the base projection.
+
+Results are on-demand estimates, not ledger entries, cash-flow statements, actual financial statements, tax calculations, payment settlement or company-wide runway. No projections are persisted or serialized as a financial protocol.
+
 ## Planned domains
 
 - **Pricing:** implemented in Phase 2; optional composable plans, tiers, add-ons, adjustments, deposits and quote breakdowns.
@@ -291,7 +299,7 @@ Evaluation matches service, measure, unit and exact period IDs. Existing commitm
 - **Usage and quotas:** Phase 6 implements stable meter IDs, bounded immutable usage events, IANA calendar windows, duplicate-aware aggregation, included allowances, soft/hard limits, caller-supplied rollover and MajikMoney overage calculations.
 - **Rentals:** Phase 7 implements service-owned rental policies, standalone agreements, captured deposits, explicit checkout/return/extensions, derived overdue checks, deterministic late fees, explicit post-return additional charges and standalone rental V1 serialization.
 - **Planning:** Phase 8 implements caller-owned demand forecasts and separate supply/capacity plans across bookings, sessions, participants, billable time, usage meters and rental periods, with deterministic period evaluation.
-- **Financial modelling:** Phase 9 will derive period revenue, direct-cost, profitability, utilization, break-even and scenario projections.
+- **Financial modelling:** Phase 9 implements period revenue/cost projections, profitability, utilization, break-even and named scenario overlays from explicit caller-supplied inputs.
 - **Protocol:** explicit versioned service and operational-record serialization.
 
 Applications own persistence, transactions, distributed locking, payment settlement, notifications, event history, audit storage and external resource/customer directories.

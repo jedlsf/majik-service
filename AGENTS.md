@@ -13,7 +13,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 ## Read before changing
 
-1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking, Phase 6 usage/quota, Phase 7 rental and Phase 8 planning design/plan documents under `docs/superpowers/`.
+1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking, Phase 6 usage/quota, Phase 7 rental, Phase 8 planning and Phase 9 financial-modelling design/plan documents under `docs/superpowers/`.
 2. Inspect package exports, dependencies, scripts and lockfile.
 3. Read the actual source and tests for the area being changed.
 4. Keep public docs synchronized with tested behavior.
@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Phase 6 implements stable usage meters, bounded caller-supplied events, calendar quota windows, allowances, limits, rollover and overage evaluation. Phase 7 implements service-owned rental policies, standalone agreement lifecycle, deposits, late fees, additional charges and V1 rental serialization. Phase 8 implements standalone demand forecasts, separate supply/capacity plans and deterministic period evaluation. Finance and service-level protocol remain future domains.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Phase 6 implements stable usage meters, bounded caller-supplied events, calendar quota windows, allowances, limits, rollover and overage evaluation. Phase 7 implements service-owned rental policies, standalone agreement lifecycle, deposits, late fees, additional charges and V1 rental serialization. Phase 8 implements standalone demand forecasts, separate supply/capacity plans and deterministic period evaluation. Phase 9 implements on-demand service-level financial projections and scenarios. The service-level protocol remains future work.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
