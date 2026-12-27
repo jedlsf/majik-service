@@ -16,3 +16,5 @@ export { MAJIK_SERVICE_USAGE_LIMITS } from "./service-usage.js";
 export { MAJIK_SERVICE_RENTAL_LIMITS, MAJIK_SERVICE_RENTAL_SCHEMA_VERSION, ServiceRentalStatus } from "./service-rental.js";
 
 export { MAJIK_SERVICE_PLANNING_LIMITS } from "./service-planning.js";
+
+export { MAJIK_SERVICE_FINANCIAL_LIMITS } from "./service-financial.js";

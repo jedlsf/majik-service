@@ -244,7 +244,15 @@ Demand and supply stay separate. A forecast supplies expected demand and optiona
 
 The pure evaluator requires the same service, measure, unit and exact period set. Forecast demand already represents total expected demand; committed quantity is treated as a floor, not added again. Projected demand is max(expected demand, committed quantity), headroom is capacity minus projected demand, per-period uncovered demand is its positive shortfall, and aggregate uncovered demand sums period shortfalls so spare capacity in one interval cannot mask demand in another. Utilization is projected demand divided by capacity (null at zero capacity). Aggregates are checked against configured bounds.
 
-Plans are caller-owned estimates and snapshots. MajikService can bind its own service ID when creating them, but it does not generate plan IDs, persist or refresh plans, infer demand, choose committed records, reserve resources, create bookings or make accounting claims. Phase 9 will add financial modelling from explicit demand/cost/pricing inputs; outputs remain estimates rather than ledger entries, tax calculations or company cash runway.
+Plans are caller-owned estimates and snapshots. MajikService can bind its own service ID when creating them, but it does not generate plan IDs, persist or refresh plans, infer demand, choose committed records, reserve resources, create bookings or make accounting claims.
+
+### Financial projections
+
+Phase 9 adds an on-demand financial projection domain in `src/core/finance/`. The pure `projectServiceFinancials` function combines a matching forecast and supply plan with an explicit quote and cost-estimate input for every period. `MajikService.projectFinancials` binds the configured service pricing, costing and usage policy and rejects plans belonging to another service.
+
+Each interval is an independent quote/cost scope. Delivered service units are projected demand capped by capacity. The caller maps those units to each pricing and costing component by supplying its own driver quantities; no implicit conversion or component inference occurs. Fixed costs apply once per interval scope. The period and aggregate outputs include service revenue, separate explicit taxes and deposits, fixed/variable/direct/indirect/total cost, gross profit, contribution, estimated profit, utilization, margin and per-unit metrics. Zero-denominator ratios and zero-delivery per-unit values are null.
+
+Only the quote's service subtotal is treated as service revenue. Taxes and deposits remain separate. Break-even uses aggregate fixed costs and blended contribution per delivered unit. Optional scenario overlays apply bounded other-income and other-expense amounts to explicit periods and leave the base projection unchanged. Results are derived estimates, not accounting records, ledger entries, tax outputs, cash flow or company-wide runway. No projection is persisted or serialized.
 
 ## Mutation and validation
 

@@ -87,6 +87,11 @@ import type {
   ServiceSupplyPlan,
   ServiceSupplyPlanInput
 } from "./contracts/service-planning.js";
+import { projectServiceFinancials } from "./finance/service-financial-projection.js";
+import type {
+  ServiceFinancialProjection,
+  ServiceFinancialProjectionInput
+} from "./contracts/service-financial.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -650,6 +655,39 @@ export class MajikService<
       throw new RangeError("planning inputs must reference this service.");
     }
     return evaluateServicePlanning(forecast, supplyPlan, this.metadata.usagePolicy);
+  }
+
+  /**
+   * Build an on-demand financial projection from matching demand and supply
+   * plans, the current pricing/costing policies and caller-supplied period inputs.
+   */
+  projectFinancials(
+    input: ServiceFinancialProjectionInput,
+    extensions?: ServicePricingExtensionRegistry
+  ): ServiceFinancialProjection {
+    this.assertValid();
+    const pricing = this.metadata.pricing;
+    if (pricing === undefined) {
+      throw new RangeError("This service does not have a configured price plan.");
+    }
+    const costing = this.metadata.costing;
+    if (costing === undefined) {
+      throw new RangeError("This service does not have a configured costing plan.");
+    }
+    const snapshot = cloneServiceMoneyData(input, "financial projection input");
+    if (
+      snapshot.demandForecast?.serviceId !== this.id ||
+      snapshot.supplyPlan?.serviceId !== this.id
+    ) {
+      throw new RangeError("financial projection inputs must reference this service.");
+    }
+    return projectServiceFinancials(
+      pricing,
+      costing,
+      snapshot,
+      this.metadata.usagePolicy,
+      extensions
+    );
   }
 
   /**

@@ -12,16 +12,16 @@ This roadmap describes the intended delivery order for the breaking MajikService
 | 5 | Booking | Standalone ServiceBooking model, policy checks, participant/resource references, holds, lifecycle transitions, quote snapshots and booking protocol | Merged |
 | 6 | Usage and quotas | Meter definitions, usage event contracts, quota windows, included allowances, limits, rollover and overage calculations | Merged |
 | 7 | Rental | Rental configuration, standalone agreements, deposits, checkout/return, extensions, late fees, explicit additional charges and V1 rental protocol | Merged |
-| 8 | Planning | Demand forecasts and supply/capacity plans for bookings, billable time, participants, usage and rental periods | Consolidated implementation PR; verification pending |
-| 9 | Financial modelling | Period projections, service revenue, direct costs, gross profit, contribution, utilization, break-even and scenario adjustments | Not started |
+| 8 | Planning | Demand forecasts and supply/capacity plans for bookings, billable time, participants, usage and rental periods | Merged |
+| 9 | Financial modelling | Period projections, service revenue, direct costs, gross profit, contribution, utilization, break-even and scenario adjustments | Consolidated implementation PR; verification pending |
 | 10 | Protocol and serialization | Complete service serialization and remaining cross-domain protocol guarantees; booking V1 and rental agreement V1 are implemented | Partially implemented; service envelope pending |
 | 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Facades and smoke-test coverage in place; final package verification pending |
 | 12 | Security hardening | Adversarial input, size/depth limits, mutation rollback, accessor/proxy and protocol-boundary testing | Not started |
-| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 8; verification and release review pending |
+| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 9; verification and release review pending |
 
 ## Current implementation progress
 
-Phases 0–7 are merged to main. Phase 8 is being delivered as one consolidated planning PR. It adds standalone caller-owned demand forecasts and separate supply/capacity plans for bookings, sessions, participants, billable time, usage meters and rental periods; canonical non-overlapping UTC periods; bounded quantity ranges; and deterministic forecast-versus-capacity evaluation. Runtime, type and packed-package coverage are included. Full local verification and review remain outstanding; the 2.0.0 release gate is still closed.
+Phases 0–8 are merged to main. Phase 9 is being delivered as one consolidated financial-modelling PR. It adds bounded period projections that combine matched demand and supply plans with explicit pricing and costing inputs, service revenue and separate tax/deposit totals, cost and profitability metrics, utilization, break-even, and caller-defined other-income/other-expense scenarios. Runtime, type and packed-package coverage are included. Full local verification and review remain outstanding; the 2.0.0 release gate is still closed.
 
 ## Cross-phase rules
 

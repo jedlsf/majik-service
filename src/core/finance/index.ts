@@ -1,9 +1,2 @@
-/**
- * Phase 9 — deterministic financial projections, scenarios and service-level modelling.
- *
- * This directory is scaffolded in Phase 1 so the v2 source tree is stable.
- * Its implementation and public exports are introduced in the roadmap phase
- * above. Do not add domain behavior to this placeholder or re-export it from
- * the public core facade before that phase is implemented and tested.
- */
-export {};
+/** Phase 9 — deterministic financial projections, scenarios and service-level modelling. */
+export { projectServiceFinancials } from "./service-financial-projection.js";
