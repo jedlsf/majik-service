@@ -125,6 +125,7 @@ function breakEvenCount(fixed: MajikMoney, contribution: MajikMoney, units: numb
 }
 
 /** Derive unit economics from aggregate revenue and a cost estimate for the same scope. */
+/** Calculate profitability, contribution, margins, per-unit values and break-even from an aggregate cost estimate. */
 export function calculateServiceUnitEconomics(
   costValue: ServiceCostEstimate,
   revenueValue: MajikMoney,

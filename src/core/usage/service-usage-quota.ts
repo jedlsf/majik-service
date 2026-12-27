@@ -55,6 +55,7 @@ function assertNonNegativeUnits(value: unknown, field: string): number {
   return value;
 }
 
+/** Evaluate one configured usage quota from a validated event batch, an explicit calendar window and optional prior-period carryover. */
 export function evaluateServiceUsageQuota(
   policyValue: ServiceUsagePolicy,
   quotaId: string,

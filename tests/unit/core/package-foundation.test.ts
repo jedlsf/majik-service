@@ -117,12 +117,8 @@ describe("MajikService package foundation", () => {
     for (const file of [
       "dist",
       "README.md",
-      "MASTERPLAN.md",
-      "ROADMAP.md",
-      "CHECKLIST.md",
       "LICENSE",
       "SECURITY.md",
-      "docs",
     ]) {
       expect(manifest.files).toContain(file);
     }

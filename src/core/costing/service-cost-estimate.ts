@@ -114,6 +114,7 @@ function quoteLine(
 }
 
 /** Calculate an aggregate cost estimate from a normalized plan and explicit driver quantities. */
+/** Calculate an aggregate cost estimate from a costing plan and explicit quantities for every non-fixed component. */
 export function estimateServiceCosting(
   costingValue: ServiceCosting,
   inputValue: ServiceCostEstimateInput

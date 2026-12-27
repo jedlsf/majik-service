@@ -1,7 +1,5 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 0–10 are merged. Phase 11 public facade, package metadata, export-boundary and packed declaration/runtime consumer checks are on the consolidated implementation branch; run the full `npm run check` before treating package readiness as verified.
-
 ## Package imports
 
 The supported package entry points are:
@@ -12,7 +10,7 @@ The supported package entry points are:
 
 Internal `src/core/**` paths and direct `dist/core/**` paths are not supported package imports. The package export map is the authoritative allowlist; the packed-package runtime and declaration consumers verify that these deep imports are rejected.
 
-## Phase 1 — service foundation
+## Service foundation
 
 ### `MajikService<TType, TId, TAttributes, TCapability>`
 
@@ -76,7 +74,7 @@ MajikService preserves MajikSKU's shallow update contract. Its update boundary s
 
 The `capabilities` property is a `MajikSKUCapabilityRegistry<TCapability>`. Its keys must be unique. Capability instances are runtime-only and are not included in service metadata, `toBaseJSON()` or `toJSON()`.
 
-Phase 1 returns the inherited MajikSKU base JSON envelope. It does not yet add a service-specific schema version or parser; those belong to the protocol phase.
+MajikService adds its own versioned V1 JSON envelope while retaining the independent MajikSKU base schema version. See the Protocols section below.
 
 ### Utility subpath
 
@@ -86,7 +84,7 @@ The `/utils` entry point exports:
 - `assertServiceId(value)` and `isServiceId(value)`.
 - The `ServiceId` type.
 
-## Phase 2 — composable pricing
+## Composable pricing
 
 ### Price plan
 
@@ -190,7 +188,7 @@ No tax is inferred or calculated by rate. Tax amounts are explicit inputs. Depos
 
 All live monetary values are `MajikMoney`. A plan must use a supported MajikMoney currency, and all amounts and extension results must match it. No implicit currency conversion is performed.
 
-## Phase 3 — service costing
+## Service costing
 
 ### Cost plan
 
@@ -231,7 +229,7 @@ Fixed/variable behavior is independent of direct/indirect classification. Quanti
 
 `MAJIK_SERVICE_COSTING_LIMITS` exports the component, identifier, name, category, unit, quantity and increment bounds. All amounts use live `MajikMoney` values in one plan currency. Costing outputs are estimates, not expense records, payroll, accounting entries or recognized profit. Revenue is supplied by the application; this API does not require a MajikService price plan.
 
-## Phase 4 — availability and capacity
+## Availability and capacity
 
 ### Availability policy
 
@@ -265,7 +263,7 @@ MAJIK_SERVICE_AVAILABILITY_LIMITS and MAJIK_SERVICE_CAPACITY_LIMITS expose the b
 
 A successful evaluation is not a reservation or lock. The SDK does not create bookings, store holds, own resource directories or prevent concurrent requests from claiming the same remaining capacity. The application must re-check and enforce the result at its transaction/persistence boundary.
 
-## Phase 5 — standalone booking
+## Standalone booking
 
 ### Identity and status
 
@@ -301,7 +299,7 @@ All transition times are explicit offset-aware instants and cannot move the upda
 
 - setBookingPolicy(policy) validates and atomically replaces the policy for subsequently created bookings.
 - createBooking(input) binds the current service ID and captures the configured policy.
-- If service availability or capacity is configured, createBooking requires availabilitySnapshot.occupancies and any configured resourceCapacities, then evaluates the proposed booking with the Phase 4 evaluator before returning it. Capacity-only services are checked without a weekly operating calendar.
+- If service availability or capacity is configured, createBooking requires availabilitySnapshot.occupancies and any configured resourceCapacities, then evaluates the proposed booking with the availability evaluator before returning it. Capacity-only services are checked without a weekly operating calendar.
 - The method rejects unsupported input fields and callers cannot override the service ID or captured service policy.
 
 A successful availability evaluation is not a reservation. The consuming application must enforce the result within its own transaction/locking boundary.
@@ -317,7 +315,7 @@ A booking may retain a ServicePriceQuote as its pricing snapshot. The snapshot u
 - serializeServiceBooking(booking), parseServiceBooking(value)
 
 
-## Phase 6 — usage and quotas
+## Usage and quotas
 
 ### Service usage policy
 
@@ -349,7 +347,7 @@ Overage rounds billable units to the configured increment using `ceil`, `floor` 
 
 Usage event persistence, authorization, cross-request deduplication, carryover ledger writes, concurrent hard-limit enforcement and payment collection remain application-owned.
 
-## Phase 7 — rental policies and agreements
+## Rental policies and agreements
 
 ### Service rental policy
 
@@ -384,7 +382,7 @@ serializeServiceRentalAgreement(agreement) returns the detached V1 ServiceRental
 
 Inventory, custody, physical inspections, damage adjudication, deposit collection/refunds/forfeiture, payment settlement and accounting recognition remain application-owned.
 
-## Phase 8 — planning
+## Planning
 
 Planning records are standalone caller-owned values. They are not fields on ServiceMetadata and do not create or persist bookings, usage events, rental agreements, reservations or financial entries.
 
@@ -427,7 +425,7 @@ Use assertServiceDemandForecastId / isServiceDemandForecastId and assertServiceS
 
 Planning inputs are bounded by MAJIK_SERVICE_PLANNING_LIMITS. The SDK does not generate plan IDs, infer a forecast algorithm, convert units, reserve capacity, persist plans, or determine which current bookings are included in a commitment snapshot. That reconciliation remains application-owned.
 
-## Phase 9 — financial modelling
+## Financial modelling
 
 Financial modelling combines a matching ServiceDemandForecast and ServiceSupplyPlan with explicit per-period quote and cost-estimate inputs. Each input uses the canonical period ID produced by the planning evaluator. Every planning period must have exactly one financial input record.
 
@@ -446,7 +444,7 @@ Ratios with zero denominators and per-unit metrics with zero delivered units are
 
 These outputs are estimates, not ledger entries, financial statements, tax calculations, cash-flow statements or company-wide runway. The SDK does not persist them or define a financial wire protocol.
 
-## Phase 10 — service protocol and serialization
+## Service protocol and serialization
 
 MajikService has a service-owned JSON envelope version independent of the inherited MajikSKU base-envelope version. The current service schema is V1; the current base schema is separately read from `MAJIK_SKU_BASE_SCHEMA_VERSION`.
 
@@ -462,3 +460,238 @@ MajikService has a service-owned JSON envelope version independent of the inheri
 The protocol limit is 2 MiB and canonical Money amounts are limited to 128 digits. All nested price, cost, usage and rental policy validation remains delegated to the existing domain normalizers. Service capabilities, executable callbacks, quote/cost/finance results, demand/supply plans and operational histories are excluded. Booking V1 and rental agreement V1 keep independent standalone envelopes. There is no planning or financial-projection wire protocol in this phase.
 
 The application owns persistence, transactions, access control, payment collection, notifications, distributed locking, exactly-once event deduplication, audit storage and external directories. MajikService does not claim to provide these systems.
+
+
+## Protocols
+
+> **Implementation status:** MajikService V1, standalone ServiceBooking V1 and standalone ServiceRentalAgreement V1 envelopes are implemented as independent V1 envelopes. The input-hardening work adds aggregate input budgets and duplicate-key-aware text parsing across all three V1 protocols; local verification remains pending. Usage events, demand/supply plans and financial projections remain caller-owned values without separate SDK ledger/wire protocols.
+
+### Version ownership
+
+MajikService serialization contains two independent versions:
+
+- `schemaVersion` belongs to MajikService.
+- `baseSchemaVersion` belongs to MajikSKU.
+
+They must be validated independently. A MajikService record is built on MajikSKU; ServiceBooking and ServiceRentalAgreement are standalone records and do not carry the MajikSKU base version.
+
+The version ownership is:
+
+- `MAJIK_SERVICE_SCHEMA_VERSION` — implemented as V1.
+- `MAJIK_SERVICE_BOOKING_SCHEMA_VERSION` — implemented as V1.
+- `MAJIK_SERVICE_RENTAL_SCHEMA_VERSION` — implemented as V1.
+
+The service, booking and rental parsers reject any schema version other than their current V1. MajikService additionally checks `baseSchemaVersion` against the independently maintained `MAJIK_SKU_BASE_SCHEMA_VERSION`.
+
+### Service envelope
+
+The service protocol extends the MajikSKU base projection and adds service-owned metadata:
+
+```json
+{
+  "schemaVersion": 1,
+  "baseSchemaVersion": 1,
+  "__type": "MajikService",
+  "__object": "json",
+  "id": "studio-hourly",
+  "slug": "studio-hourly",
+  "name": "Studio Rental",
+  "category": "Facilities",
+  "type": "rental",
+  "status": "draft",
+  "timestamp": "2026-12-26T00:00:00.000Z",
+  "last_update": "2026-12-26T00:00:00.000Z",
+  "metadata": {
+    "category": "Facilities",
+    "type": "rental",
+    "description": { "text": "Studio Rental" },
+    "attributes": {}
+  },
+  "settings": {
+    "status": "draft",
+    "visibility": "private"
+  }
+}
+```
+
+The root category, type and status values must match their corresponding metadata/settings values.
+
+`serializeMajikService(service)` returns a detached `MajikServiceJSON` envelope. `parseMajikService(value)` accepts bounded JSON text or a plain data object, checks both versions, rebuilds schema-defined Money DTOs with `MajikMoney.fromMinor`, constructs the service and runs full validation before returning it. The inherited `service.serialize()` method also emits the same MajikService envelope as JSON text. The public `MajikServiceJSON` type projects live `MajikMoney` values to `ServiceMoneyDTO` at the wire boundary.
+
+The service parser rejects unknown root, metadata, settings and description fields; unknown fields within each policy are rejected by that domain's normalizer. It also rejects malformed type/object markers, root/metadata mismatches, accessors, symbol keys, cycles, sparse arrays, non-plain objects and unsupported values. The entire payload is bounded by `MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes` (2 MiB), and canonical Money amount strings are bounded to 128 digits. The independent `MAJIK_SKU_BASE_SCHEMA_VERSION` is not inferred from or substituted for the service schema version.
+
+### Standalone booking envelope
+
+A booking is not a SKU. Its independent V1 envelope is implemented and includes the required schedule, participants, resource references, policy snapshot and lifecycle fields:
+
+```json
+{
+  "schemaVersion": 1,
+  "__type": "ServiceBooking",
+  "__object": "json",
+  "id": "booking-2027-0001",
+  "serviceId": "workshop",
+  "status": "pending",
+  "schedule": {
+    "startAt": "2027-01-05T02:00:00.000Z",
+    "endAt": "2027-01-05T04:00:00.000Z",
+    "timeZone": "Asia/Manila"
+  },
+  "participantCount": 2,
+  "participants": [
+    { "reference": "customer-001", "role": "organizer" },
+    { "reference": "customer-002", "role": "attendee" }
+  ],
+  "resources": [
+    { "reference": "room-001", "classKey": "room", "units": 1 }
+  ],
+  "policySnapshot": {
+    "allowHolds": false,
+    "holdDurationMinutes": 15,
+    "minimumParticipants": 1,
+    "maximumParticipants": 10000,
+    "allowCancellation": true,
+    "cancellationNoticeMinutes": 0,
+    "allowRescheduling": true,
+    "rescheduleNoticeMinutes": 0
+  },
+  "pricingSnapshot": null,
+  "createdAt": "2026-12-27T00:00:00.000Z",
+  "updatedAt": "2026-12-27T00:00:00.000Z",
+  "holdExpiresAt": null,
+  "confirmedAt": null,
+  "cancelledAt": null,
+  "completedAt": null,
+  "expiredAt": null,
+  "cancellationReason": null
+}
+```
+
+The serializer emits this field set. The parser rejects unknown fields and unsupported schema versions. When `pricingSnapshot` is non-null, every Money amount uses the canonical DTO shown below and is reconstructed through MajikMoney when parsed.
+
+### Standalone rental envelope
+
+A rental agreement is not a SKU. Its standalone V1 envelope has an independent schema version and includes the full supported lifecycle, captured terms and charge state:
+
+~~~json
+{
+  "schemaVersion": 1,
+  "__type": "ServiceRentalAgreement",
+  "__object": "json",
+  "id": "rental-2027-0001",
+  "serviceId": "camera-rental",
+  "bookingId": null,
+  "status": "reserved",
+  "period": {
+    "startAt": "2027-01-05T02:00:00.000Z",
+    "expectedReturnAt": "2027-01-05T06:00:00.000Z",
+    "timeZone": "Asia/Manila"
+  },
+  "assets": [
+    { "reference": "camera-body-001", "quantity": 1 }
+  ],
+  "policySnapshot": {
+    "minimumDurationMinutes": 60,
+    "maximumDurationMinutes": 720,
+    "allowExtensions": true,
+    "maximumExtensions": 2,
+    "allowCancellation": true,
+    "lateFee": {
+      "intervalMinutes": 60,
+      "unitPrice": { "__type": "MajikMoney", "amount": "5000", "currency": "PHP" },
+      "maximumIntervals": 6
+    }
+  },
+  "depositSnapshot": {
+    "amount": { "__type": "MajikMoney", "amount": "50000", "currency": "PHP" },
+    "refundable": true
+  },
+  "extensions": [],
+  "createdAt": "2027-01-04T00:00:00.000Z",
+  "updatedAt": "2027-01-04T00:00:00.000Z",
+  "checkedOutAt": null,
+  "returnedAt": null,
+  "cancelledAt": null,
+  "cancellationReason": null,
+  "lateCharge": null,
+  "additionalCharges": []
+}
+~~~
+
+The rental parser accepts a bounded plain data object or JSON text, rejects unknown fields and unsupported versions, validates all nested records and Money DTOs, and verifies extension history against the final expected-return boundary. Its text limit is 1 MiB. Optional booking identity is serialized as a string or null; optional lifecycle timestamps, cancellation reason, late charge and deposit snapshot use explicit nulls. Extension and additional-charge collections are always arrays.
+
+The period uses offset-aware instants; the time-zone value records locality context and is validated as an IANA identifier. It does not resolve wall-clock values. Deposits are a separate snapshot and are not settlement instructions. Late fees are captured calculations. Additional charges are explicit caller-supplied post-return records, not damage findings or proof of payment.
+
+### Usage configuration and event boundaries
+
+The usage domain adds `ServiceUsagePolicy` to service-owned declarative metadata. It can describe meter IDs/units, IANA quota periods, allowances, thresholds, rollover caps and MajikMoney overage rates. The policy is carried in the MajikService V1 envelope; Usage events do not define a separate schema version.
+
+A `ServiceUsageEvent` is a bounded caller-supplied input record with a stable caller-assigned ID, meter ID, integer quantity and offset-aware occurredAt instant. Applications persist and transport these records. The SDK creates a validated immutable event value and consumes supplied event batches in deterministic aggregation/quota functions, but does not serialize an event log, persist ingestion checkpoints or guarantee exactly-once processing. Cross-request idempotency and authoritative quota state remain application responsibilities.
+
+### Planning records and persistence boundary
+
+The planning domain defines bounded ServiceDemandForecast and ServiceSupplyPlan values, but does not introduce a planning wire protocol or embed plans in the MajikService JSON envelope. Each plan remains a standalone caller-owned record with a branded caller-assigned ID, service reference, discriminated measure/unit basis and explicit canonical periods. Applications decide how to persist, version, authorize and transport these values.
+
+Period IDs are derived from normalized UTC interval boundaries. The evaluator consumes matching forecast and supply snapshots and returns a derived result; that result is not persisted as mutable plan state. No booking, usage-event or rental-agreement history is serialized as part of a planning record. Any future portable storage format must define explicit version ownership and bounded parsing before it is treated as a supported protocol.
+### Financial projection boundary
+
+Financial projections are derived, in-memory results and do not have a wire envelope or schema version. A projection combines caller-owned planning snapshots with explicit pricing and costing inputs; its calculated Money values remain live MajikMoney instances in the runtime result. Applications that need to persist a projection must define their own bounded, versioned representation and retain the exact source input snapshots needed to explain the estimate.
+
+A financial projection is not part of the MajikService envelope and does not serialize demand forecasts, supply plans, quote/cost caches, scenarios, transactions, ledger entries or accounting history. Service revenue is derived from the quote service total; explicit taxes and deposits are separate informational fields. Scenario adjustments are caller assumptions, not postings. The SDK does not claim revenue recognition, tax compliance, cash-flow completeness or financial-statement correctness.
+
+### Money representation
+
+Every live MajikMoney value is projected to the canonical MajikMoney JSON representation, for example:
+
+```json
+{
+  "__type": "MajikMoney",
+  "amount": "150000",
+  "currency": "PHP"
+}
+```
+
+Amounts are canonical integer strings in minor currency units. Parsing reconstructs values through MajikMoney and must not convert money through native floating-point arithmetic.
+
+Currency must remain consistent within each quote, cost calculation, deposit and financial projection. Currency conversion is explicit and external to implicit pricing and costing.
+
+### Serialized and runtime-only data
+
+The implemented protocols are MajikService V1, standalone booking V1 and standalone rental agreement V1. Demand forecasts and supply plans are not part of a versioned wire envelope.
+
+The protocol must not serialize:
+- live runtime capability or extension instances;
+- executable callbacks, closures or functions;
+- derived finance caches or quote calculation caches;
+- unbounded booking, rental or usage history collections embedded in a service definition;
+- database handles, locks or application infrastructure state.
+
+### Parsing requirements
+
+Parsers accept JSON text or bounded plain data objects. They must:
+
+1. enforce payload, nesting, collection and property limits;
+2. reject cycles, accessors, symbol keys, sparse arrays, unsupported values and unknown fields;
+3. validate the type marker and the correct schema version(s);
+4. validate every known nested domain object;
+5. reconstruct all MajikMoney fields through MajikMoney;
+6. normalize data deterministically and validate complete state before construction;
+7. reject unsupported future versions and malformed records.
+
+A live MajikMoney instance is not a substitute for a serialized Money DTO in a protocol object.
+
+### Strict parsing and tamper boundaries
+
+All three V1 text parsers first run a bounded JSON scanner before materializing the value. The scanner enforces the supplied protocol's UTF-8 byte ceiling, MajikSKU nesting and per-container limits, and service-wide aggregate limits of 50,000 graph nodes and 1,048,576 string characters. It rejects duplicate object keys after JSON escape decoding, rather than accepting ambiguous last-key-wins objects.
+
+Plain object inputs do not pass through the text scanner. They are copied through the own-descriptor graph validator, which rejects accessors, unsupported prototypes, symbols, sparse arrays, cycles and values outside the JSON/Money-aware data model. Null-prototype copies keep keys such as __proto__ as inert data. Money reconstruction stays schema-directed and booking Money amount strings are capped at 128 digits.
+
+Serializers use the canonical class implementation and reject unsupported subclass dispatch. Service protocol serialization rejects instances that shadow validation or base-projection methods. ServiceBooking protects lifecycle and captured snapshot state with ECMAScript private fields, prevents instance extension and freezes its prototype/class.
+
+These controls detect malformed or structurally inconsistent data; they do not authenticate its author or detect replacement with a different but valid envelope. No digital signature, MAC, authenticated encryption, freshness, replay, authorization, tenant isolation or trusted storage guarantee is implied. Applications requiring tamper evidence must cryptographically bind the exact serialized bytes and enforce key trust and replay policy at their own boundary.
+
+### Compatibility
+
+The former MajikService 1.x API and serialized representation are not supported by the 2.0 rewrite. No automatic 1.x parser, alias layer or heuristic migration is planned.
+
+Applications holding 1.x data must implement and test an explicit migration before passing data to a 2.0 parser.

@@ -11,6 +11,7 @@ import { normalizeServiceUsagePolicy } from "../usage/service-usage-policy.js";
 import { normalizeServiceRentalPolicy } from "../rental/rental-policy.js";
 
 /** Stable service-domain validation issue codes. */
+/** Frozen set of stable machine-readable validation issue codes for service-owned fields. */
 export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
   metadataInvalid: "majik-service.metadata.invalid",
   attributesInvalid: "majik-service.metadata.attributes.invalid",
@@ -27,6 +28,7 @@ export const MAJIK_SERVICE_VALIDATION_CODES = Object.freeze({
 } as const);
 
 /** Union of stable service-domain validation issue codes. */
+/** Union of all service-specific validation issue code values. */
 export type MajikServiceValidationCode =
   (typeof MAJIK_SERVICE_VALIDATION_CODES)[keyof typeof MAJIK_SERVICE_VALIDATION_CODES];
 
@@ -80,6 +82,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Validate service-owned metadata and settings without invoking getters. */
+/** Validate service metadata and settings and return structured service-owned validation issues. */
 export function validateMajikService(
   metadataValue: unknown,
   settingsValue: unknown

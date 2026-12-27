@@ -5,6 +5,9 @@ import type { ServiceRentalAgreementId } from "../types/service-rental-id.js";
 import type { ServiceRentalStatus } from "../constants/service-rental.js";
 
 /** Rental configuration attached to one service definition. */
+/**
+ * Service-owned rules for rental duration, extensions, cancellation, deposits and late fees.
+ */
 export interface ServiceRentalPolicy {
   readonly minimumDurationMinutes?: number;
   readonly maximumDurationMinutes?: number;
@@ -16,6 +19,9 @@ export interface ServiceRentalPolicy {
 }
 
 /** Canonical, validated rental policy with defaults resolved. */
+/**
+ * Validated rental policy with supported defaults resolved.
+ */
 export interface NormalizedServiceRentalPolicy {
   readonly minimumDurationMinutes: number;
   readonly maximumDurationMinutes: number;
@@ -27,12 +33,18 @@ export interface NormalizedServiceRentalPolicy {
 }
 
 /** A refundable security deposit is a liability snapshot, not earned revenue or payment proof. */
+/**
+ * Captured MajikMoney deposit amount and its refundable classification.
+ */
 export interface ServiceRentalDeposit {
   readonly amount: MajikMoney;
   readonly refundable: boolean;
 }
 
 /** Price per started late interval. The maximum is an optional cap on billable intervals. */
+/**
+ * Rate, interval and maximum interval count for deterministic late-fee calculation.
+ */
 export interface ServiceRentalLateFee {
   readonly intervalMinutes: number;
   readonly unitPrice: MajikMoney;
@@ -40,9 +52,15 @@ export interface ServiceRentalLateFee {
 }
 
 /** Policy rules captured by an agreement; the deposit amount is captured separately. */
+/**
+ * Rental terms captured by an agreement, excluding the separately captured deposit.
+ */
 export type ServiceRentalPolicySnapshot = Omit<NormalizedServiceRentalPolicy, "deposit">;
 
 /** Planned rental period; all timestamps are explicit offset-aware instants. */
+/**
+ * Planned rental start and expected-return instants with an IANA time zone.
+ */
 export interface ServiceRentalPeriod {
   readonly startAt: string;
   readonly expectedReturnAt: string;
@@ -50,12 +68,18 @@ export interface ServiceRentalPeriod {
 }
 
 /** Opaque reference into an application-owned asset or inventory directory. */
+/**
+ * Opaque application-owned asset reference and quantity assigned to an agreement.
+ */
 export interface ServiceRentalAsset {
   readonly reference: string;
   readonly quantity: number;
 }
 
 /** A successful extension is an immutable history entry. */
+/**
+ * Recorded extension of an agreement's expected return time.
+ */
 export interface ServiceRentalExtension {
   readonly previousExpectedReturnAt: string;
   readonly newExpectedReturnAt: string;
@@ -63,6 +87,9 @@ export interface ServiceRentalExtension {
 }
 
 /** Explicit caller-assessed post-return charge; it is not a damage finding or payment record. */
+/**
+ * Explicit post-return charge supplied by the calling application.
+ */
 export interface ServiceRentalAdditionalCharge {
   readonly id: string;
   readonly description: string;
@@ -71,6 +98,9 @@ export interface ServiceRentalAdditionalCharge {
 }
 
 /** Complete initialization for one standalone rental agreement. */
+/**
+ * Complete constructor input for a standalone ServiceRentalAgreement record.
+ */
 export interface ServiceRentalAgreementInit {
   readonly id: ServiceRentalAgreementId;
   readonly serviceId: ServiceId;
@@ -92,6 +122,9 @@ export interface ServiceRentalAgreementInit {
 }
 
 /** Input for creating an agreement through a service with an active rental policy. */
+/**
+ * Input accepted by a service when creating a rental agreement and binding its service ID.
+ */
 export interface CreateServiceRentalAgreementInput {
   readonly id: ServiceRentalAgreementId;
   readonly bookingId?: ServiceBookingId;
@@ -101,23 +134,35 @@ export interface CreateServiceRentalAgreementInput {
 }
 
 /** Canonical wire representation of a MajikMoney value. */
+/**
+ * Canonical serialized MajikMoney value used in the rental agreement protocol.
+ */
 export interface ServiceRentalMoneyDTO {
   readonly __type: "MajikMoney";
   readonly amount: string;
   readonly currency: string;
 }
 
+/**
+ * Serialized deposit snapshot containing a canonical money DTO and refundable flag.
+ */
 export interface ServiceRentalDepositDTO {
   readonly amount: ServiceRentalMoneyDTO;
   readonly refundable: boolean;
 }
 
+/**
+ * Serialized late-fee policy expressed with a canonical money DTO.
+ */
 export interface ServiceRentalLateFeeDTO {
   readonly intervalMinutes: number;
   readonly unitPrice: ServiceRentalMoneyDTO;
   readonly maximumIntervals?: number;
 }
 
+/**
+ * Serialized post-return additional charge expressed with a canonical money DTO.
+ */
 export interface ServiceRentalAdditionalChargeDTO {
   readonly id: string;
   readonly description: string;
@@ -125,6 +170,9 @@ export interface ServiceRentalAdditionalChargeDTO {
   readonly recordedAt: string;
 }
 
+/**
+ * Serialized rental policy snapshot used in a rental agreement envelope.
+ */
 export interface ServiceRentalPolicySnapshotDTO {
   readonly minimumDurationMinutes: number;
   readonly maximumDurationMinutes: number;
@@ -135,6 +183,9 @@ export interface ServiceRentalPolicySnapshotDTO {
 }
 
 /** Versioned standalone agreement envelope. It is not a MajikSKU or booking envelope. */
+/**
+ * Versioned plain-data representation of a standalone rental agreement.
+ */
 export interface ServiceRentalAgreementJSON {
   readonly schemaVersion: 1;
   readonly __type: "ServiceRentalAgreement";
@@ -159,11 +210,17 @@ export interface ServiceRentalAgreementJSON {
 }
 
 /** Input to the explicit, clock-free overdue check. */
+/**
+ * Explicit current instant used to determine whether a rental agreement is overdue.
+ */
 export interface ServiceRentalOverdueInput {
   readonly asOf: string;
 }
 
 /** Calculated late charge; no payment or settlement is performed. */
+/**
+ * Calculated late charge and billable interval count for a returned rental.
+ */
 export interface ServiceRentalLateChargeResult {
   readonly overdueMinutes: number;
   readonly billableIntervals: number;

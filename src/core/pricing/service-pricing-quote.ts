@@ -221,6 +221,7 @@ function quoteTaxes(
 }
 
 /** Calculate a deterministic quote from a declarative plan and explicit caller inputs. */
+/** Calculate a detached quote from a normalized price plan, explicit quantities and selections, optional taxes and runtime extensions. */
 export function quoteServicePricing(
   pricingValue: ServicePricing,
   inputValue: ServicePriceQuoteInput,

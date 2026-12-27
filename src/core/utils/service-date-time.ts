@@ -1,6 +1,7 @@
 const ISO_INSTANT_PATTERN =
   /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:0\d|1\d|2[0-3]):[0-5]\d)$/;
 
+/** Local calendar and clock fields derived from an instant in a specified IANA time zone. */
 export interface ServiceZonedDateTimeParts {
   readonly year: number;
   readonly month: number;
@@ -11,6 +12,7 @@ export interface ServiceZonedDateTimeParts {
 }
 
 /** Parse a strict ISO-8601 instant with an explicit UTC offset. */
+/** Validate an offset-aware timestamp and return its epoch-millisecond instant. */
 export function parseServiceInstant(value: unknown, field: string): number {
   if (typeof value !== "string" || !ISO_INSTANT_PATTERN.test(value)) {
     throw new TypeError(field + " must be an ISO-8601 timestamp with an explicit UTC offset.");
@@ -24,6 +26,7 @@ export function parseServiceInstant(value: unknown, field: string): number {
 }
 
 /** Parse a calendar date in YYYY-MM-DD form without local machine time-zone influence. */
+/** Validate a canonical local calendar date in YYYY-MM-DD form. */
 export function parseServiceLocalDate(value: unknown, field: string): string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new TypeError(field + " must use YYYY-MM-DD format.");
@@ -46,6 +49,7 @@ export function parseServiceLocalDate(value: unknown, field: string): string {
   return value;
 }
 
+/** Add a whole number of calendar days without converting through a time zone. */
 export function addServiceLocalDays(date: string, amount: number): string {
   const [year, month, day] = date.split("-").map(Number);
   const value = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, (day ?? 1) + amount));
@@ -56,12 +60,14 @@ export function addServiceLocalDays(date: string, amount: number): string {
   ].join("-");
 }
 
+/** Return the ISO weekday for a canonical local calendar date. */
 export function serviceWeekday(date: string): number {
   const [year, month, day] = date.split("-").map(Number);
   const weekday = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1)).getUTCDay();
   return weekday === 0 ? 7 : weekday;
 }
 
+/** Create a reusable formatter for the supplied IANA time zone. */
 export function createServiceTimeZoneFormatter(timeZone: string): Intl.DateTimeFormat {
   try {
     return new Intl.DateTimeFormat("en-US", {
@@ -81,6 +87,7 @@ export function createServiceTimeZoneFormatter(timeZone: string): Intl.DateTimeF
   }
 }
 
+/** Read local date and clock fields for an instant in the supplied IANA time zone. */
 export function serviceZonedParts(
   milliseconds: number,
   formatter: Intl.DateTimeFormat
@@ -104,6 +111,7 @@ export function serviceZonedParts(
   };
 }
 
+/** Return the local YYYY-MM-DD calendar date for an instant in the supplied IANA time zone. */
 export function serviceLocalDate(
   milliseconds: number,
   formatter: Intl.DateTimeFormat

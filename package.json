@@ -29,12 +29,13 @@
   "files": [
     "dist",
     "README.md",
-    "MASTERPLAN.md",
-    "ROADMAP.md",
-    "CHECKLIST.md",
+    "INSTALLATION_GUIDE.md",
+    "API_REFERENCE.md",
+    "CLI_README.md",
+    "CONTRIBUTING.md",
     "LICENSE",
     "SECURITY.md",
-    "docs"
+    "docs/ARCHITECTURE.md"
   ],
   "repository": {
     "type": "git",

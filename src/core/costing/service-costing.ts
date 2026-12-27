@@ -326,6 +326,7 @@ function normalizeComponent(value: unknown, field: string, currency: string): Se
 }
 
 /** Validate and return detached bounded cost configuration with live MajikMoney values. */
+/** Validate and return a detached canonical service costing plan. */
 export function normalizeServiceCosting(value: unknown): ServiceCosting {
   const snapshot = cloneServiceMoneyData(value, "costing");
   const record = readRecord(

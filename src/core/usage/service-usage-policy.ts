@@ -103,6 +103,7 @@ function readMoney(value: unknown, field: string): MajikMoney {
   return value;
 }
 
+/** Validate and return a detached usage meter definition. */
 export function normalizeServiceUsageMeter(value: unknown): ServiceUsageMeter {
   const record = readRecord(value, "usage meter", ["id", "name", "unit", "maximumEventQuantity"], ["id", "name", "unit"]);
   const output: {
@@ -120,6 +121,7 @@ export function normalizeServiceUsageMeter(value: unknown): ServiceUsageMeter {
   return output;
 }
 
+/** Validate and return a detached IANA calendar quota-period definition. */
 export function normalizeServiceUsagePeriod(value: unknown): ServiceUsageQuotaPeriod {
   const record = readRecord(value, "usage quota period", ["unit", "timeZone", "weekStartsOn"], ["unit", "timeZone"]);
   const unit = record.unit;
@@ -195,6 +197,7 @@ function normalizeQuota(value: unknown): ServiceUsageQuota {
   return output;
 }
 
+/** Validate and return the complete service usage policy with bounded meters and quotas. */
 export function normalizeServiceUsagePolicy(value: unknown): ServiceUsagePolicy {
   const snapshot = cloneServiceMoneyData(value, "usagePolicy");
   const record = readRecord(snapshot, "usagePolicy", ["meters", "quotas"], ["meters"]);

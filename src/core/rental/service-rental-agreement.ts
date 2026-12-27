@@ -294,6 +294,7 @@ function normalizeAdditionalCharges(
 }
 
 /** Calculate a capped charge for every started late interval without using floating-point money arithmetic. */
+/** Calculate a deterministic late charge from a captured late-fee policy and explicit return instant. */
 export function calculateServiceRentalLateCharge(
   policyValue: ServiceRentalPolicySnapshot,
   expectedReturnAt: string,
@@ -335,6 +336,10 @@ export function calculateServiceRentalLateCharge(
 }
 
 /** Standalone rental agreement with explicit, deterministic lifecycle transitions. */
+/**
+ * Standalone rental agreement with captured service terms, asset references,
+ * deposit details and validated checkout, extension, return and cancellation transitions.
+ */
 export class ServiceRentalAgreement {
   readonly id: ReturnType<typeof assertServiceRentalAgreementId>;
   readonly serviceId: ReturnType<typeof assertServiceId>;
@@ -344,7 +349,13 @@ export class ServiceRentalAgreement {
   readonly #capturedPolicySnapshot: ServiceRentalPolicySnapshot;
   readonly #capturedDepositSnapshot: ServiceRentalDeposit | undefined;
   #state: AgreementState;
-
+  /**
+   * Create a rental agreement from caller-supplied identity, period and captured policy data.
+   *
+   * @param init - Complete agreement data, including service identity and explicit timestamps.
+   * @throws {TypeError} If required fields or captured values have an unsupported shape.
+   * @throws {RangeError} If the rental period or lifecycle history is inconsistent.
+   */
   constructor(init: ServiceRentalAgreementInit) {
     const snapshot = cloneServiceMoneyData(init, "rental agreement init");
     const record = readRecord(
@@ -509,24 +520,37 @@ export class ServiceRentalAgreement {
     Object.preventExtensions(this);
   }
 
+  /** Current rental agreement lifecycle status. */
   get status(): AgreementStatus { return this.#state.status; }
+  /** Detached planned rental period, including start and expected-return instants. */
   get period(): ServiceRentalPeriod { return cloneServiceData(this.#state.period); }
+  /** Detached opaque asset references and quantities assigned to the agreement. */
   get assets(): readonly ServiceRentalAsset[] { return cloneServiceData(this.#assetRecords); }
+  /** Detached rental terms captured when the agreement was created. */
   get policySnapshot(): ServiceRentalPolicySnapshot {
     return cloneServiceMoneyData(this.#capturedPolicySnapshot, "rental.policySnapshot");
   }
+  /** Detached deposit terms captured when the agreement was created, when a deposit applies. */
   get depositSnapshot(): ServiceRentalDeposit | undefined {
     return this.#capturedDepositSnapshot === undefined
       ? undefined
       : cloneServiceMoneyData(this.#capturedDepositSnapshot, "rental.depositSnapshot");
   }
+  /** Detached history of accepted expected-return extensions. */
   get extensions(): readonly ServiceRentalExtension[] { return cloneServiceData(this.#state.extensions); }
+  /** Last explicit lifecycle or schedule update time. */
   get updatedAt(): string { return this.#state.updatedAt; }
+  /** Time at which the rental was checked out, if checkout has occurred. */
   get checkedOutAt(): string | undefined { return this.#state.checkedOutAt; }
+  /** Time at which the rental was returned, if return has occurred. */
   get returnedAt(): string | undefined { return this.#state.returnedAt; }
+  /** Time at which the rental was cancelled, if cancellation has occurred. */
   get cancelledAt(): string | undefined { return this.#state.cancelledAt; }
+  /** Optional reason captured when the rental was cancelled. */
   get cancellationReason(): string | undefined { return this.#state.cancellationReason; }
+  /** Calculated MajikMoney late charge captured on return, if applicable. */
   get lateCharge(): MajikMoney | undefined { return this.#state.lateCharge; }
+  /** Detached explicit post-return charges supplied by the application. */
   get additionalCharges(): readonly ServiceRentalAdditionalCharge[] {
     return this.#state.additionalCharges.map((charge) => ({
       ...charge,
@@ -767,6 +791,7 @@ export class ServiceRentalAgreement {
     };
   }
 
+  /** Validate a lifecycle timestamp against creation time and the previous update. */
   private assertTransitionTime(asOf: string, instant: number): void {
     if (typeof asOf !== "string" || asOf.trim() !== asOf) {
       throw new TypeError("asOf must be a trimmed ISO-8601 instant with an explicit offset.");
@@ -779,6 +804,7 @@ export class ServiceRentalAgreement {
     }
   }
 
+  /** Check that lifecycle timestamps, status and captured policy history form a valid agreement state. */
   private validateHistory(): void {
     const created = parseServiceInstant(this.createdAt, "rental.createdAt");
     const updated = parseServiceInstant(this.#state.updatedAt, "rental.updatedAt");
@@ -860,13 +886,16 @@ export class ServiceRentalAgreement {
 
 /** Create a standalone agreement from an active service rental policy. */
 /** Minimal service contract accepted by the rental agreement factory. */
+/** Minimal service reference required to create a rental agreement without coupling the agreement to the full service class. */
 export interface ServiceRentalOwner {
   readonly id: ReturnType<typeof assertServiceId>;
   readonly metadata: Pick<ServiceMetadata, "rentalPolicy">;
+  /** Validate the referenced service before capturing its rental policy. */
   assertValid(): unknown;
 }
 
 /** Create a standalone agreement from any generic MajikService instance. */
+/** Create a validated standalone rental agreement bound to a service and its current rental policy. */
 export function createServiceRentalAgreement(
   service: ServiceRentalOwner,
   input: CreateServiceRentalAgreementInput
@@ -898,6 +927,7 @@ export function createServiceRentalAgreement(
 }
 
 /** Create a standalone rental agreement without a service policy for import or explicit domain construction. */
+/** Create a validated standalone rental agreement from an explicit service owner and caller-supplied input. */
 export function createStandaloneServiceRentalAgreement(
   init: ServiceRentalAgreementInit
 ): ServiceRentalAgreement {
