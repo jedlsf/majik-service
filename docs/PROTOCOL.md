@@ -155,6 +155,11 @@ Phase 6 adds `ServiceUsagePolicy` to service-owned declarative metadata. It can 
 
 A `ServiceUsageEvent` is a bounded caller-supplied input record with a stable caller-assigned ID, meter ID, integer quantity and offset-aware occurredAt instant. Applications persist and transport these records. The SDK creates a validated immutable event value and consumes supplied event batches in deterministic aggregation/quota functions, but does not serialize an event log, persist ingestion checkpoints or guarantee exactly-once processing. Cross-request idempotency and authoritative quota state remain application responsibilities.
 
+## Planning records and persistence boundary
+
+Phase 8 defines bounded ServiceDemandForecast and ServiceSupplyPlan values, but does not introduce a planning wire protocol or embed plans in the MajikService JSON envelope. Each plan remains a standalone caller-owned record with a branded caller-assigned ID, service reference, discriminated measure/unit basis and explicit canonical periods. Applications decide how to persist, version, authorize and transport these values.
+
+Period IDs are derived from normalized UTC interval boundaries. The evaluator consumes matching forecast and supply snapshots and returns a derived result; that result is not persisted as mutable plan state. No booking, usage-event or rental-agreement history is serialized as part of a planning record. Any future portable storage format must define explicit version ownership and bounded parsing before it is treated as a supported protocol.
 ## Money representation
 
 Every live MajikMoney value is projected to the canonical MajikMoney JSON representation, for example:
@@ -173,7 +178,7 @@ Currency must remain consistent within each quote, cost calculation, deposit and
 
 ## Serialized and runtime-only data
 
-The protocol may contain service definitions, pricing configuration, cost inputs, schedules, capacity plans, policies, bookings, quote snapshots, usage configuration and rental agreements.
+The implemented standalone protocols are booking V1 and rental agreement V1. Service configuration and its nested policies still await the Phase 10 MajikService envelope; Phase 8 demand forecasts and supply plans are also not yet part of a versioned wire envelope.
 
 The protocol must not serialize:
 - live runtime capability or extension instances;

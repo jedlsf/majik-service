@@ -139,7 +139,7 @@ MajikService is not:
 
 ## Implementation progress
 
-As of 27 December 2026, Phases 0–6 have been merged. Phase 7 rental implementation is being delivered as one consolidated review branch. It adds service-owned rental policy, standalone caller-identified agreements, policy/deposit snapshots, bounded assets and extension history, explicit lifecycle transitions, deterministic late-fee calculations, explicit post-return additional charges and a standalone V1 protocol. Inventory, inspection, payment, refunds, settlement and accounting remain application-owned. Runtime and type tests are authored, but the branch remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
+As of 27 December 2026, Phases 0–7 have been merged. Phase 8 planning is being delivered as one consolidated implementation PR. It introduces standalone demand forecasts and separate supply plans, typed measure/unit bases, canonical half-open periods, bounded expected/minimum/maximum demand, caller-provided committed quantities and deterministic capacity-gap/utilization evaluation. Plans remain detached caller-owned records; the SDK does not persist them or create operational bookings/reservations. Runtime, type and package consumer coverage are authored, but Phase 8 remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
 
 ## Relationship to implementation planning
 

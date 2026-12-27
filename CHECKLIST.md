@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–6 are merged. Phase 7 rental implementation and focused tests are present on the consolidated review branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
+> Phases 0–7 are merged. Phase 8 planning implementation and focused tests are present on the consolidated implementation branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
 
 ## Architecture and boundaries
 
@@ -117,11 +117,11 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 
 ## Planning
 
-- [ ] Forecast inputs can represent bookings, sessions, people, billable time, usage or rental periods.
-- [ ] Supply/capacity plans are separate from demand forecasts.
-- [ ] Plans use canonical period identifiers and stable uniqueness rules.
-- [ ] Forecasts are not actual bookings or recognized revenue.
-- [ ] Planning quantities are not silently conflated across units.
+- [x] Forecast inputs can represent bookings, sessions, participants, billable time, usage meters and rental periods.
+- [x] Supply/capacity plans are separate from demand forecasts.
+- [x] Plans use canonical UTC interval identifiers, unique sorted intervals and non-overlap rules.
+- [x] Forecasts are standalone estimates, not actual bookings, recognized revenue or persisted operational history.
+- [x] Planning quantities use a discriminated measure/unit basis and cannot be silently conflated.
 
 ## Protocol and serialization
 
@@ -141,7 +141,7 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 - [x] Utilities export is curated and matches package exports.
 - [ ] Internal core paths are not public package imports.
 - [x] Runtime tests cover positive, negative and boundary cases.
-- [x] Type tests cover custom service types, identifiers, attributes, capabilities, booking and rental contracts.
+- [x] Type tests cover custom service types, identifiers, attributes, capabilities, booking, rental and planning contracts.
 - [x] README examples use the implemented API.
 - [x] API reference matches declarations.
 - [x] Architecture, protocol, security and maintainer guidance match behavior.

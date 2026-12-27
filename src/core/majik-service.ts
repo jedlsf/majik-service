@@ -75,6 +75,18 @@ import type { ServiceRentalPolicy, CreateServiceRentalAgreementInput } from "./c
 import { normalizeServiceRentalPolicy } from "./rental/rental-policy.js";
 import { createServiceRentalAgreement } from "./rental/service-rental-agreement.js";
 import type { ServiceRentalAgreement } from "./rental/service-rental-agreement.js";
+import {
+  createStandaloneServiceDemandForecast,
+  createStandaloneServiceSupplyPlan,
+  evaluateServicePlanning
+} from "./planning/index.js";
+import type {
+  ServiceDemandForecast,
+  ServiceDemandForecastInput,
+  ServicePlanningEvaluation,
+  ServiceSupplyPlan,
+  ServiceSupplyPlanInput
+} from "./contracts/service-planning.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -590,6 +602,54 @@ export class MajikService<
   /** Create a standalone rental agreement tied to this service and its current policy. */
   createRentalAgreement(input: CreateServiceRentalAgreementInput): ServiceRentalAgreement {
     return createServiceRentalAgreement(this, input);
+  }
+
+  /** Create a standalone demand forecast explicitly bound to this service. */
+  createDemandForecast(
+    input: Omit<ServiceDemandForecastInput, "serviceId">
+  ): ServiceDemandForecast {
+    this.assertValid();
+    const snapshot = cloneServiceData(input, "demand forecast input") as Omit<
+      ServiceDemandForecastInput,
+      "serviceId"
+    >;
+    if (Object.prototype.hasOwnProperty.call(snapshot, "serviceId")) {
+      throw new TypeError("demand forecast input must not supply serviceId.");
+    }
+    return createStandaloneServiceDemandForecast({
+      ...snapshot,
+      serviceId: this.id
+    }, this.metadata.usagePolicy);
+  }
+
+  /** Create a standalone supply/capacity plan explicitly bound to this service. */
+  createSupplyPlan(
+    input: Omit<ServiceSupplyPlanInput, "serviceId">
+  ): ServiceSupplyPlan {
+    this.assertValid();
+    const snapshot = cloneServiceData(input, "supply plan input") as Omit<
+      ServiceSupplyPlanInput,
+      "serviceId"
+    >;
+    if (Object.prototype.hasOwnProperty.call(snapshot, "serviceId")) {
+      throw new TypeError("supply plan input must not supply serviceId.");
+    }
+    return createStandaloneServiceSupplyPlan({
+      ...snapshot,
+      serviceId: this.id
+    }, this.metadata.usagePolicy);
+  }
+
+  /** Compare a forecast and supply plan owned by this service. */
+  evaluatePlanning(
+    forecast: ServiceDemandForecast,
+    supplyPlan: ServiceSupplyPlan
+  ): ServicePlanningEvaluation {
+    this.assertValid();
+    if (forecast.serviceId !== this.id || supplyPlan.serviceId !== this.id) {
+      throw new RangeError("planning inputs must reference this service.");
+    }
+    return evaluateServicePlanning(forecast, supplyPlan, this.metadata.usagePolicy);
   }
 
   /**

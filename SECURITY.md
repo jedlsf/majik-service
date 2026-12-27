@@ -49,3 +49,7 @@ All monetary operations use MajikMoney. Mixed currencies must be rejected unless
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately to the repository maintainer rather than opening a public issue with exploit details. Include the affected version, relevant input shape, expected impact and a reproducible report where possible. Do not include real customer data, secrets or payment credentials.
+
+## Planning inputs
+
+Demand forecasts and supply plans are untrusted caller-provided planning snapshots. Keep plan IDs caller-assigned and branded, periods offset-aware and bounded, normalized to canonical UTC half-open intervals, and strictly ordered without duplicate or overlapping ranges. Validate each measure/unit pair, meter identity, quantity precision, per-period bounds, collection length and aggregate totals. Inspect only enumerable own data properties; do not invoke getters. Planning comparisons require matching service identity, basis, unit and exact periods. Treat committed quantities as explicit application snapshots and forecast estimates, not transactional reservations or proof of actual bookings. Never persist a derived evaluation as an authoritative accounting result.

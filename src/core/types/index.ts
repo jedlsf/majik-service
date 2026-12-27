@@ -24,3 +24,11 @@ export {
   isServiceRentalAgreementId
 } from "./service-rental-id.js";
 export type { ServiceRentalAgreementId } from "./service-rental-id.js";
+
+export {
+  assertServiceDemandForecastId,
+  isServiceDemandForecastId,
+  assertServiceSupplyPlanId,
+  isServiceSupplyPlanId
+} from "./service-planning-id.js";
+export type { ServiceDemandForecastId, ServiceSupplyPlanId } from "./service-planning-id.js";
