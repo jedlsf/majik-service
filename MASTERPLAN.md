@@ -139,7 +139,7 @@ MajikService is not:
 
 ## Implementation progress
 
-As of 27 December 2026, Phases 0–4 have been merged. Phase 5 standalone booking implementation is being delivered as one consolidated review branch. This progress note does not alter the architecture or release acceptance criteria above; the current branch remains unverified until the full repository check and release review pass.
+As of 27 December 2026, Phases 0–5 have been merged. Phase 6 usage and quota implementation is being delivered as one consolidated review branch. It adds declarative service-owned meter/quota policy and deterministic evaluation over caller-supplied usage-event snapshots; persistence, ingestion and concurrency enforcement remain application-owned. Runtime and type tests are authored, but the branch remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
 
 ## Relationship to implementation planning
 

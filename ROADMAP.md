@@ -8,20 +8,20 @@ This roadmap describes the intended delivery order for the breaking MajikService
 | 1 | Service foundation | Direct MajikSKU inheritance, service contracts, types, constants, attributes, factory, validation and capability composition | Merged |
 | 2 | Pricing | Composable price plans, billing units, base charges, fixed/time/quantity/session/recurring/usage/rental components, volume and graduated tiers, modules, add-ons, adjustments and quote breakdowns | Merged |
 | 3 | Costing | Service cost components, cost drivers, labor/resource costs, unit economics, margins and break-even calculations | Merged |
-| 4 | Availability and capacity | Time-zone-aware schedules, operating windows, blackout periods, durations, resource requirements, capacity plans and availability evaluation | Merged; full local check pending |
-| 5 | Booking | Standalone ServiceBooking model, policy checks, participant/resource references, holds, lifecycle transitions, quote snapshots and booking protocol | Consolidated implementation branch; verification pending |
-| 6 | Usage and quotas | Meter definitions, usage event contracts, quota windows, included allowances, limits, rollover and overage calculations | Not started |
+| 4 | Availability and capacity | Time-zone-aware schedules, operating windows, blackout periods, durations, resource requirements, capacity plans and availability evaluation | Merged |
+| 5 | Booking | Standalone ServiceBooking model, policy checks, participant/resource references, holds, lifecycle transitions, quote snapshots and booking protocol | Merged |
+| 6 | Usage and quotas | Meter definitions, usage event contracts, quota windows, included allowances, limits, rollover and overage calculations | Consolidated implementation branch; verification pending |
 | 7 | Rental | Rental configuration, standalone agreements, deposits, checkout/return, extensions, late charges and rental protocol | Not started |
 | 8 | Planning | Demand forecasts and supply/capacity plans for bookings, billable time, participants, usage and rental periods | Not started |
 | 9 | Financial modelling | Period projections, service revenue, direct costs, gross profit, contribution, utilization, break-even and scenario adjustments | Not started |
 | 10 | Protocol and serialization | Complete service/rental serialization and remaining cross-domain protocol guarantees; booking V1 is implemented in Phase 5 | Partially implemented; service and rental envelopes pending |
 | 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Facades and smoke-test coverage in place; final package verification pending |
 | 12 | Security hardening | Adversarial input, size/depth limits, mutation rollback, accessor/proxy and protocol-boundary testing | Not started |
-| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 5; verification and release review pending |
+| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 6; verification and release review pending |
 
 ## Current implementation progress
 
-Phases 0–4 are merged to main. Phase 5 has a consolidated implementation branch covering booking identity, policy, lifecycle, snapshots and protocol. The implementation and its tests are authored, but the full local verification sequence remains outstanding; the 2.0.0 release gate is still closed.
+Phases 0–5 are merged to main. Phase 6 has a consolidated implementation branch covering stable meters, bounded events, IANA calendar quota windows, explicit allowances and limits, caller-supplied rollover, duplicate-aware aggregation and MajikMoney overage calculations. Runtime and type tests are authored; full local verification remains outstanding and the 2.0.0 release gate is still closed.
 
 ## Cross-phase rules
 
