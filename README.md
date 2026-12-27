@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations.
+**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations. Phase 7 adds service-owned rental policies, standalone agreements, deposits, lifecycle transitions, late fees, explicit additional charges and a V1 rental protocol.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phases 0–5 are merged. Phase 6 usage and quota implementation is on the consolidated review branch; run `npm run check` before treating that branch as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–6 are merged. Phase 7 rental APIs and focused tests are on the consolidated review branch; run `npm run check` before treating that branch as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -173,6 +173,71 @@ Capacity uses explicit snapshots of existing bookings or holds. When resource re
 
 Availability and capacity evaluation is a deterministic snapshot decision. It does not create bookings, reserve resources, persist holds, or provide distributed locking or concurrency guarantees. The application must enforce the decision transactionally.
 
+## Phase 7 standalone rentals
+
+Rental configuration lives on a service, while each rental agreement is a separate caller-identified record. Agreements can reference an existing booking and opaque application-owned asset references. The service policy and deposit are captured when the agreement is created, so later policy edits do not rewrite active agreements.
+
+~~~ts
+import { MajikMoney } from "@thezelijah/majik-money";
+import {
+  assertServiceId,
+  assertServiceRentalAgreementId,
+  createService,
+  parseServiceRentalAgreement,
+  serializeServiceRentalAgreement
+} from "@thezelijah/majik-service";
+
+const service = createService({
+  id: assertServiceId("camera-rental"),
+  name: "Camera Rental",
+  category: "Equipment",
+  type: "rental",
+  rentalPolicy: {
+    minimumDurationMinutes: 60,
+    maximumDurationMinutes: 720,
+    allowExtensions: true,
+    maximumExtensions: 2,
+    deposit: {
+      amount: MajikMoney.fromMajor(500, "PHP"),
+      refundable: true
+    },
+    lateFee: {
+      intervalMinutes: 60,
+      unitPrice: MajikMoney.fromMajor(50, "PHP"),
+      maximumIntervals: 6
+    }
+  }
+});
+
+const agreement = service.createRentalAgreement({
+  id: assertServiceRentalAgreementId("camera-rental-001"),
+  period: {
+    startAt: "2027-01-05T02:00:00.000Z",
+    expectedReturnAt: "2027-01-05T06:00:00.000Z",
+    timeZone: "Asia/Manila"
+  },
+  createdAt: "2027-01-04T00:00:00.000Z"
+});
+
+agreement.checkout("2027-01-05T02:00:00.000Z");
+agreement.extend({
+  expectedReturnAt: "2027-01-05T08:00:00.000Z",
+  asOf: "2027-01-05T05:00:00.000Z"
+});
+agreement.returnRental("2027-01-05T09:01:00.000Z");
+agreement.addAdditionalCharge({
+  id: "cleaning-001",
+  description: "Post-return cleaning",
+  amount: MajikMoney.fromMajor(100, "PHP"),
+  asOf: "2027-01-05T09:02:00.000Z"
+});
+
+const saved = serializeServiceRentalAgreement(agreement);
+const restored = parseServiceRentalAgreement(saved);
+~~~
+
+The `agreement.isOverdue(asOf)` check derives overdue status from an explicit instant. Late fees round up to started intervals and use MajikMoney. Additional charges are supplied explicitly after return; the SDK does not infer damage, loss or cleaning fees. Deposits remain separate from service revenue and are not automatically collected, forfeited or refunded. Inventory, inspections, payment and accounting remain application-owned.
+
 ## Planned domains
 
 - **Pricing:** implemented in Phase 2; optional composable plans, tiers, add-ons, adjustments, deposits and quote breakdowns.
@@ -180,7 +245,7 @@ Availability and capacity evaluation is a deterministic snapshot decision. It do
 - **Availability and capacity:** implemented in Phase 4; IANA-zone schedules, date overrides, blackouts, duration rules and snapshot-based resource capacity evaluation.
 - **Bookings:** Phase 5 implements standalone ServiceBooking records, group participant references, opaque resource allocations, captured booking policies and MajikMoney quote snapshots, guarded lifecycle transitions and a V1 booking protocol.
 - **Usage and quotas:** Phase 6 implements stable meter IDs, bounded immutable usage events, IANA calendar windows, duplicate-aware aggregation, included allowances, soft/hard limits, caller-supplied rollover and MajikMoney overage calculations.
-- **Rentals:** rental policies and standalone rental agreements.
+- **Rentals:** Phase 7 implements service-owned rental policies, standalone agreements, captured deposits, explicit checkout/return/extensions, derived overdue checks, deterministic late fees, explicit post-return additional charges and standalone rental V1 serialization.
 - **Planning and finance:** demand forecasts, supply plans and financial projections.
 - **Protocol:** explicit versioned service and operational-record serialization.
 

@@ -71,6 +71,10 @@ import type { ServiceBooking } from "./booking/service-booking.js";
 import { normalizeServiceBookingPolicy } from "./booking/booking-policy.js";
 import type { ServiceUsagePolicy } from "./contracts/service-usage.js";
 import { normalizeServiceUsagePolicy } from "./usage/service-usage-policy.js";
+import type { ServiceRentalPolicy, CreateServiceRentalAgreementInput } from "./contracts/service-rental.js";
+import { normalizeServiceRentalPolicy } from "./rental/rental-policy.js";
+import { createServiceRentalAgreement } from "./rental/service-rental-agreement.js";
+import type { ServiceRentalAgreement } from "./rental/service-rental-agreement.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -573,6 +577,19 @@ export class MajikService<
     return this.update({
       metadata: { usagePolicy: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
     });
+  }
+
+  /** Replace the complete rental policy captured by subsequently created agreements. */
+  setRentalPolicy(policy: ServiceRentalPolicy): this {
+    const normalized = normalizeServiceRentalPolicy(policy);
+    return this.update({
+      metadata: { rentalPolicy: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Create a standalone rental agreement tied to this service and its current policy. */
+  createRentalAgreement(input: CreateServiceRentalAgreementInput): ServiceRentalAgreement {
+    return createServiceRentalAgreement(this, input);
   }
 
   /**

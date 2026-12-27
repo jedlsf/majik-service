@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–5 are merged. Phase 6 usage/quota implementation and focused tests are present on the consolidated review branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
+> Phases 0–6 are merged. Phase 7 rental implementation and focused tests are present on the consolidated review branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
 
 ## Architecture and boundaries
 
@@ -107,13 +107,13 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 
 ## Rental
 
-- [ ] Rental configuration is separate from ServiceRentalAgreement records.
-- [ ] Rental agreement references service, schedule and optional booking.
-- [ ] Checkout, return, extension, overdue and cancellation transitions are validated.
-- [ ] Deposits are separately represented and excluded from earned revenue until explicitly recognized by the application.
-- [ ] Late fees and additional charges are explicit and deterministic.
-- [ ] Asset inventory, inspection and damage adjudication remain application-owned.
-- [ ] Rental protocol is versioned and round-trips supported fields.
+- [x] Rental configuration is service-owned and separate from standalone ServiceRentalAgreement records.
+- [x] Rental agreements bind a service, period, optional booking and bounded opaque asset references.
+- [x] Checkout, return, extension, explicit-time overdue and cancellation transitions are validated.
+- [x] Deposits are separate MajikMoney snapshots and are not recognized as earned revenue or automatically settled.
+- [x] Late fees use deterministic started-interval calculations; additional charges are explicit bounded post-return records.
+- [x] Asset inventory, inspection and damage adjudication remain application-owned.
+- [x] Rental V1 protocol is versioned, bounded and round-trips supported fields including Money and extension history.
 
 ## Planning
 
@@ -126,7 +126,7 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 ## Protocol and serialization
 
 - [ ] MajikService schema version is independent of MajikSKU base schema version.
-- [ ] Standalone booking and rental protocols have explicit version ownership.
+- [x] Standalone booking and rental protocols have explicit version ownership.
 - [ ] All Money values are projected to canonical MajikMoney DTOs.
 - [ ] Runtime capability instances and derived calculations are excluded.
 - [ ] Parsers validate bounded graphs without invoking getters.
@@ -141,7 +141,7 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 - [x] Utilities export is curated and matches package exports.
 - [ ] Internal core paths are not public package imports.
 - [x] Runtime tests cover positive, negative and boundary cases.
-- [x] Type tests cover custom service types, identifiers, attributes, capabilities and booking contracts.
+- [x] Type tests cover custom service types, identifiers, attributes, capabilities, booking and rental contracts.
 - [x] README examples use the implemented API.
 - [x] API reference matches declarations.
 - [x] Architecture, protocol, security and maintainer guidance match behavior.

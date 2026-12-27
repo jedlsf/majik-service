@@ -13,3 +13,5 @@ export type * from "./service-capacity.js";
 export type * from "./service-booking.js";
 
 export type * from "./service-usage.js";
+
+export type * from "./service-rental.js";

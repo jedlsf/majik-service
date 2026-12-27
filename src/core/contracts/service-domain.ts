@@ -4,6 +4,7 @@ import type { ServiceAvailability } from "./service-availability.js";
 import type { ServiceCapacityPlan } from "./service-capacity.js";
 import type { ServiceBookingPolicy } from "./service-booking.js";
 import type { ServiceUsagePolicy } from "./service-usage.js";
+import type { ServiceRentalPolicy } from "./service-rental.js";
 import type { MajikSKUCapability } from "@thezelijah/majik-sku/capabilities";
 import type {
   MajikSKUBaseMetadata,
@@ -40,6 +41,8 @@ export interface ServiceMetadata<
   readonly bookingPolicy?: ServiceBookingPolicy;
   /** Optional declarative meters, quota windows, limits and overage policy. */
   readonly usagePolicy?: ServiceUsagePolicy;
+  /** Optional rental terms captured by each standalone rental agreement. */
+  readonly rentalPolicy?: ServiceRentalPolicy;
 }
 
 /** Service settings retain MajikSKU lifecycle and visibility contracts. */
@@ -90,6 +93,7 @@ export interface CreateMajikServiceInput<
   readonly capacity?: ServiceCapacityPlan;
   readonly bookingPolicy?: ServiceBookingPolicy;
   readonly usagePolicy?: ServiceUsagePolicy;
+  readonly rentalPolicy?: ServiceRentalPolicy;
   readonly sku?: string;
   readonly description?: string | MajikSKUDescription;
   readonly photos?: readonly string[];
