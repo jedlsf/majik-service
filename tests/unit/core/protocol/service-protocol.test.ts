@@ -307,15 +307,15 @@ describe("MajikService V1 protocol", () => {
 
     const categoryMismatch = cloneEnvelope(source);
     (categoryMismatch as unknown as Record<string, unknown>).category = "Other";
-    expect(() => parseMajikService(categoryMismatch)).toThrow(/must match metadata\\/settings/i);
+    expect(() => parseMajikService(categoryMismatch)).toThrow(/must match metadata\/settings/i);
 
     const typeMismatch = cloneEnvelope(source);
     (typeMismatch.metadata as unknown as Record<string, unknown>).type = "other";
-    expect(() => parseMajikService(typeMismatch)).toThrow(/must match metadata\\/settings/i);
+    expect(() => parseMajikService(typeMismatch)).toThrow(/must match metadata\/settings/i);
 
     const statusMismatch = cloneEnvelope(source);
     (statusMismatch.settings as unknown as Record<string, unknown>).status = "active";
-    expect(() => parseMajikService(statusMismatch)).toThrow(/must match metadata\\/settings/i);
+    expect(() => parseMajikService(statusMismatch)).toThrow(/must match metadata\/settings/i);
   });
 
   it("rejects malformed Money DTOs rather than coercing or rounding them", () => {
