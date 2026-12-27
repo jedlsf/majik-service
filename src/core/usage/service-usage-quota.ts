@@ -112,13 +112,14 @@ export function evaluateServiceUsageQuota(
   let overageAmount: MajikMoney | undefined;
   if (quota.overagePricing !== undefined) {
     const increment = quota.overagePricing.billingIncrement;
-    const ratio = overageUnits / increment;
-    const rounded = quota.overagePricing.rounding === "ceil"
-      ? Math.ceil(ratio)
+    const wholeIncrements = Math.floor(overageUnits / increment);
+    const remainder = overageUnits % increment;
+    const roundedIncrements = quota.overagePricing.rounding === "ceil"
+      ? wholeIncrements + (remainder === 0 ? 0 : 1)
       : quota.overagePricing.rounding === "floor"
-        ? Math.floor(ratio)
-        : Math.round(ratio);
-    billableOverageUnits = rounded * increment;
+        ? wholeIncrements
+        : wholeIncrements + (remainder * 2 >= increment ? 1 : 0);
+    billableOverageUnits = roundedIncrements * increment;
     if (!Number.isSafeInteger(billableOverageUnits) || billableOverageUnits > MAJIK_SERVICE_USAGE_LIMITS.maximumTotalQuantity) {
       throw new RangeError("billable overage exceeds the configured aggregate quantity maximum.");
     }

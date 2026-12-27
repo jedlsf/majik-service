@@ -234,6 +234,39 @@ describe("MajikService Phase 6 usage metering and quotas", () => {
     expect(result.rolloverToNextPeriod).toBe(0);
   });
 
+  it("rounds overage billing increments using integer arithmetic", () => {
+    const window = resolveServiceUsageWindow(period, "2026-12-10T10:00:00+08:00");
+    const base = policy();
+    const baseQuota = base.quotas[0]!;
+    const makePolicy = (rounding: "ceil" | "floor" | "nearest"): ServiceUsagePolicy => ({
+      meters: base.meters,
+      quotas: [{
+        ...baseQuota,
+        includedUnits: 0,
+        softLimitUnits: undefined,
+        hardLimitUnits: undefined,
+        rollover: undefined,
+        overagePricing: {
+          unitPrice: MajikMoney.fromMajor(1, "PHP"),
+          billingIncrement: 3,
+          rounding
+        }
+      }]
+    });
+    const events = [event("round-4", 4, window.startAt)];
+    const ceil = evaluateServiceUsageQuota(makePolicy("ceil"), "monthly-api", { window, events });
+    const floor = evaluateServiceUsageQuota(makePolicy("floor"), "monthly-api", { window, events });
+    const nearestDown = evaluateServiceUsageQuota(makePolicy("nearest"), "monthly-api", { window, events });
+    const nearestUp = evaluateServiceUsageQuota(makePolicy("nearest"), "monthly-api", {
+      window,
+      events: [event("round-5", 5, window.startAt)]
+    });
+    expect(ceil.billableOverageUnits).toBe(6);
+    expect(floor.billableOverageUnits).toBe(3);
+    expect(nearestDown.billableOverageUnits).toBe(3);
+    expect(nearestUp.billableOverageUnits).toBe(6);
+  });
+
   it("returns a blocked decision at the hard limit and caps unused rollover", () => {
     const currentPolicy = policy();
     const window = resolveServiceUsageWindow(period, "2026-12-10T10:00:00+08:00");
