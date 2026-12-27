@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–9 are merged. Phase 10 service protocol implementation and focused coverage are present on the consolidated implementation branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
+> Phases 0–10 are merged. Phase 11 public API/package-readiness implementation and focused coverage are present on the consolidated branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
 
 ## Architecture and boundaries
 
@@ -155,13 +155,28 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 
 - [x] Root and focused facades are explicit and tested.
 - [x] Utilities export is curated and matches package exports.
-- [ ] Internal core paths are not public package imports.
+- [x] Internal core paths are not public package imports; packed runtime and declaration consumers reject deep imports.
 - [x] Runtime tests cover positive, negative and boundary cases.
 - [x] Type tests cover custom service types, identifiers, attributes, capabilities, booking, rental, planning and financial projection contracts.
 - [x] README examples use the implemented API.
 - [x] API reference matches declarations.
 - [x] Architecture, protocol, security and maintainer guidance match behavior.
-- [ ] Documentation links and package paths are checked.
+- [x] Documentation links and package paths are checked by the package verification scripts.
+
+## Phase 11 public API and package readiness
+
+- [x] Root, focused MajikService and utility facades are explicit and have distinct intended roles.
+- [x] Root and focused facade exports are verified as equivalent.
+- [x] Utilities remain a curated surface without service classes, factories or full domain barrels.
+- [x] Package exports contain only root, focused and utils subpaths.
+- [x] Export targets have ESM runtime and declaration conditions that resolve inside `dist/`.
+- [x] Internal core and direct build deep imports are rejected by packed Node and TypeScript consumers.
+- [x] External strict TypeScript consumer checks the declarations extracted from the actual tarball.
+- [x] Package identity, root fallback fields, dependencies, repository links, discovery keywords and files allowlist are asserted.
+- [x] Tarball includes the required compiled artifacts, documentation and legal files.
+- [x] Tarball excludes source, tests, scripts, CI and maintainer-only configuration.
+- [x] npm 11 and npm 12 pack JSON response shapes are normalized by the package smoke test.
+- [x] No dependencies, lockfile changes, version bump, CI workflow, publish, tag or release action is included.
 
 ## Release gate
 
