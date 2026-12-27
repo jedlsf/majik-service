@@ -1,6 +1,6 @@
 # MajikService Documentation
 
-This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–9 are merged; Phase 10 service protocol implementation is on the consolidated draft PR branch, with full local verification pending.
+This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–10 are merged; Phase 11 public API and package-readiness work is on one consolidated branch, with local verification pending.
 
 - [Project Structure](./PROJECT_STRUCTURE.md) — complete repository tree and implemented Phase 1–10 domain modules.
 - [Architecture](./ARCHITECTURE.md) — domain boundaries, dependency ownership and implemented Phase 1–10 domains.
@@ -23,6 +23,8 @@ This documentation describes the approved MajikService 2.0 architecture and impl
 - [Phase 9 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-9-financial-modelling.md) — consolidated financial engine, public API, tests, package coverage and verification criteria.
 - [Phase 10 design specification](./superpowers/specs/2026-12-27-majik-service-phase-10-protocol-serialization-design.md) — service envelope, independent schema versioning, schema-directed Money DTOs and strict parser invariants.
 - [Phase 10 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-10-protocol-serialization.md) — consolidated protocol implementation, exports, tests, packed-package coverage and verification criteria.
+- [Phase 11 design specification](./superpowers/specs/2026-12-27-majik-service-phase-11-public-api-package-readiness-design.md) — supported package entry points, private implementation boundaries, declaration distribution and tarball contract.
+- [Phase 11 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-11-public-api-package-readiness.md) — package metadata, facade, export-boundary, external declaration and packed-consumer checks.
 - [Masterplan](../MASTERPLAN.md) — mission, scope and acceptance criteria.
 - [Roadmap](../ROADMAP.md) — phased delivery outline and current status.
 - [Checklist](../CHECKLIST.md) — implementation and release checklist.
