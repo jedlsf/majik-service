@@ -1,5 +1,9 @@
 # MajikService
 
+[![Developed by Zelijah](https://img.shields.io/badge/Developed%20by-Zelijah-red?logo=github&logoColor=white&style=for-the-badge)](https://thezelijah.world) ![GitHub Sponsors](https://img.shields.io/github/sponsors/jedlsf?style=for-the-badge&label=Sponsors&link=https%3A%2F%2Fgithub.com%2Fsponsors%2Fjedlsf)
+
+![npm](https://img.shields.io/npm/v/@thezelijah/majik-service) ![npm downloads](https://img.shields.io/npm/dm/@thezelijah/majik-service) [![Socket Badge](https://badge.socket.dev/npm/package/@thezelijah/majik-service)](https://badge.socket.dev/npm/package/@thezelijah/majik-service) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0) ![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue)
+
 **A service-domain SDK for building, pricing, costing, scheduling and modelling service offerings.**
 
 MajikService is a TypeScript SDK for defining service offerings and calculating the commercial and operational values around them. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for all monetary values and calculations.
@@ -99,6 +103,31 @@ MajikService is an in-memory domain SDK. It does not provide a database, reserva
 
 Financial and costing results are estimates, not accounting entries or tax advice. Tax amounts are explicit inputs. Currency conversion is never automatic.
 
+## Related projects
+
+- [MajikSKU](https://github.com/jedlsf/majik-sku) — strongly typed foundation for building your own product, service, subscription, and catalog models.
+- [MajikKey](https://github.com/Majikah/majik-key) — cryptographic identity and key management.
+
+
+---
+
 ## License
 
-Apache-2.0. See [LICENSE](./LICENSE).
+[Apache-2.0](LICENSE) — free for personal and commercial use.
+
+---
+
+## Author and maintenance
+
+Created and maintained independently by **Zelijah**.
+
+- **GitHub**: [github.com/jedlsf](https://github.com/jedlsf)
+  
+- **Project repository**: [github.com/jedlsf/majik-sku](https://github.com/jedlsf/majik-product)
+  
+- **Personal website**: [thezelijah.world](https://www.thezelijah.world)
+
+## Support
+
+- For usage questions and ordinary bug reports, use [GitHub Issues](https://github.com/jedlsf/majik-product/issues).
+- For security-sensitive reports, follow the [Security Policy](./SECURITY.md).
