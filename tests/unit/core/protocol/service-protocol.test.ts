@@ -257,10 +257,10 @@ describe("MajikService V1 protocol", () => {
     });
     expect(parsed.metadata.attributes.moneyLike).not.toBeInstanceOf(MajikMoney);
     expect(
-      (parsed.metadata.pricing?.components[1] as { configuration: { moneyLike: unknown } }).configuration.moneyLike
+      (parsed.metadata.pricing?.components[1] as unknown as { configuration: { moneyLike: unknown } }).configuration.moneyLike
     ).toEqual({ __type: "MajikMoney", amount: "1250", currency: "PHP" });
     expect(
-      (parsed.metadata.pricing?.components[1] as { configuration: { moneyLike: unknown } }).configuration.moneyLike
+      (parsed.metadata.pricing?.components[1] as unknown as { configuration: { moneyLike: unknown } }).configuration.moneyLike
     ).not.toBeInstanceOf(MajikMoney);
 
     expect(serializeMajikService(parsed)).toEqual(envelope);
@@ -307,15 +307,15 @@ describe("MajikService V1 protocol", () => {
 
     const categoryMismatch = cloneEnvelope(source);
     (categoryMismatch as unknown as Record<string, unknown>).category = "Other";
-    expect(() => parseMajikService(categoryMismatch)).toThrow(/must match metadata/settings/i);
+    expect(() => parseMajikService(categoryMismatch)).toThrow(/must match metadata\\/settings/i);
 
     const typeMismatch = cloneEnvelope(source);
     (typeMismatch.metadata as unknown as Record<string, unknown>).type = "other";
-    expect(() => parseMajikService(typeMismatch)).toThrow(/must match metadata/settings/i);
+    expect(() => parseMajikService(typeMismatch)).toThrow(/must match metadata\\/settings/i);
 
     const statusMismatch = cloneEnvelope(source);
     (statusMismatch.settings as unknown as Record<string, unknown>).status = "active";
-    expect(() => parseMajikService(statusMismatch)).toThrow(/must match metadata/settings/i);
+    expect(() => parseMajikService(statusMismatch)).toThrow(/must match metadata\\/settings/i);
   });
 
   it("rejects malformed Money DTOs rather than coercing or rounding them", () => {
@@ -377,7 +377,7 @@ describe("MajikService V1 protocol", () => {
       name: "Derived",
       metadata: {
         category: "Tests",
-        type: "custom",
+        type: ServiceType.OTHER,
         description: { text: "Derived service" },
         attributes: {}
       },
