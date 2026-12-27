@@ -84,9 +84,9 @@ describe("MajikService package foundation", () => {
   });
 
   it("keeps legacy root metadata aligned with the root export", () => {
-    expect(manifest.main).toBe(manifest.exports["."].import);
-    expect(manifest.module).toBe(manifest.exports["."].import);
-    expect(manifest.types).toBe(manifest.exports["."].types);
+    expect(manifest.main).toBe(manifest.exports["."]!.import);
+    expect(manifest.module).toBe(manifest.exports["."]!.import);
+    expect(manifest.types).toBe(manifest.exports["."]!.types);
   });
 
   it("declares complete repository and package discovery metadata", () => {
