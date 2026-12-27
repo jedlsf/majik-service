@@ -1,4 +1,5 @@
 import { CURRENCIES, MajikMoney } from "@thezelijah/majik-money";
+import { MAJIK_SERVICE_PROTOCOL_LIMITS } from "../constants/service-protocol.js";
 import {
   assertSafeDataGraph,
   isPlainRecord,
@@ -67,6 +68,7 @@ function moneyDTO(value: MajikMoney, field: string): {
     !Object.prototype.hasOwnProperty.call(CURRENCIES, code) ||
     CURRENCIES[code] !== currency ||
     typeof amount !== "string" ||
+    amount.length > MAJIK_SERVICE_PROTOCOL_LIMITS.moneyAmountDigits ||
     !/^(0|-?[1-9][0-9]*)$/.test(amount)
   ) {
     fail(field, "must contain a valid finite MajikMoney amount and supported currency.");

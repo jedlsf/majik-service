@@ -1,10 +1,10 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations. Phase 7 adds service-owned rental policies, standalone agreements, deposits, lifecycle transitions, late fees, explicit additional charges and a V1 rental protocol. Phase 8 adds standalone demand forecasts and separate supply/capacity plans. Phase 9 adds deterministic service-level financial projections and scenario overlays based on explicit planning, pricing and costing inputs.
+**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations. Phase 7 adds service-owned rental policies, standalone agreements, deposits, lifecycle transitions, late fees, explicit additional charges and a V1 rental protocol. Phase 8 adds standalone demand forecasts and separate supply/capacity plans. Phase 9 adds deterministic service-level financial projections and scenario overlays based on explicit planning, pricing and costing inputs. Phase 10 adds the versioned MajikService service-definition envelope, strict bounded parsing and canonical Money DTO projection.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phases 0–8 are merged. Phase 9 financial projection APIs, focused tests and packed-package coverage are being delivered in one consolidated PR; run `npm run check` on that branch before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–9 are merged. Phase 10 service-protocol APIs, focused runtime/type tests and packed-package coverage are being delivered in one consolidated PR; run `npm run check` on that branch before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
 
 ## Phase 1 service foundation
 
@@ -290,6 +290,14 @@ Financial projections combine a matched demand forecast and supply plan with exp
 
 Results are on-demand estimates, not ledger entries, cash-flow statements, actual financial statements, tax calculations, payment settlement or company-wide runway. No projections are persisted or serialized as a financial protocol.
 
+## Phase 10 service protocol and serialization
+
+MajikService defines an independent V1 service envelope alongside the shared MajikSKU base version. `serializeMajikService(service)` returns a detached canonical envelope, `parseMajikService(value)` reconstructs a validated service from JSON text or a plain data object, and `service.serialize()` writes the same envelope as JSON text. Both schema versions are validated independently.
+
+Every schema-defined MajikMoney field in pricing, costing, usage overage and rental policy is projected to the canonical DTO with a MajikMoney type marker, integer-minor-unit amount string and currency code, then reconstructed through `MajikMoney.fromMinor`. Arbitrary service attributes and extension configuration remain JSON data even when they contain a similarly shaped object. Runtime capabilities, executable pricing extensions, demand/supply plans, financial projections, derived quotes and operational histories are excluded.
+
+The parser enforces the shared bounded data-graph rules plus the service protocol byte and Money-amount limits. It rejects unknown fields, accessors, unsupported markers and versions, inconsistent root/metadata projections, and malformed nested policies. ServiceBooking V1 and ServiceRentalAgreement V1 remain independent standalone protocols.
+
 ## Planned domains
 
 - **Pricing:** implemented in Phase 2; optional composable plans, tiers, add-ons, adjustments, deposits and quote breakdowns.
@@ -300,7 +308,7 @@ Results are on-demand estimates, not ledger entries, cash-flow statements, actua
 - **Rentals:** Phase 7 implements service-owned rental policies, standalone agreements, captured deposits, explicit checkout/return/extensions, derived overdue checks, deterministic late fees, explicit post-return additional charges and standalone rental V1 serialization.
 - **Planning:** Phase 8 implements caller-owned demand forecasts and separate supply/capacity plans across bookings, sessions, participants, billable time, usage meters and rental periods, with deterministic period evaluation.
 - **Financial modelling:** Phase 9 implements period revenue/cost projections, profitability, utilization, break-even and named scenario overlays from explicit caller-supplied inputs.
-- **Protocol:** explicit versioned service and operational-record serialization.
+- **Protocol:** Phase 10 implements the versioned MajikService V1 envelope and parser alongside the existing independent booking V1 and rental agreement V1 protocols.
 
 Applications own persistence, transactions, distributed locking, payment settlement, notifications, event history, audit storage and external resource/customer directories.
 

@@ -19,3 +19,4 @@ export * from "./planning/index.js";
 export * from "./finance/index.js";
 export * from "./majik-service.js";
 export { cloneServiceData } from "./utils/service-data.js";
+export * from "./protocol/index.js";

@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 0–8 are merged. Phase 9 financial projection APIs, tests and packed-package coverage are on the consolidated implementation branch; run the full package check before treating that branch as verified. The MajikService service envelope and parser remain a later protocol target.
+> **Implementation status:** Phases 0–9 are merged. Phase 10 MajikService V1 protocol APIs, focused tests and packed-package consumer coverage are present on the consolidated implementation branch; run the full package check before treating that branch as verified.
 
 ## Package imports
 
@@ -446,10 +446,19 @@ Ratios with zero denominators and per-unit metrics with zero delivered units are
 
 These outputs are estimates, not ledger entries, financial statements, tax calculations, cash-flow statements or company-wide runway. The SDK does not persist them or define a financial wire protocol.
 
-## Later APIs — roadmap targets after Phase 9
+## Phase 10 — service protocol and serialization
 
-The following area remains unimplemented:
+MajikService has a service-owned JSON envelope version independent of the inherited MajikSKU base-envelope version. The current service schema is V1; the current base schema is separately read from `MAJIK_SKU_BASE_SCHEMA_VERSION`.
 
-- **Service protocol:** the MajikService envelope and parser, independent of the already implemented booking V1 and rental agreement V1 standalone protocols.
+### Envelope and Money boundary
+
+- `MajikServiceJSON<TType, TId, TAttributes>` is the canonical readonly wire contract. It includes `schemaVersion`, `baseSchemaVersion`, the MajikService type/object markers, MajikSKU catalogue projections, service metadata and settings.
+- `ServiceMoneyDTO` represents Money as `{ __type: "MajikMoney", amount: string, currency: string }`, where `amount` is a canonical integer string in minor units.
+- `ServiceProtocolValue<T>` maps live `MajikMoney` leaves to `ServiceMoneyDTO` without changing ordinary JSON-shaped objects in attributes or extension configuration.
+- `serializeMajikService(service)` returns the detached canonical envelope and rejects unsupported service subclasses.
+- `parseMajikService(value)` accepts bounded JSON text or a plain data object, validates service/base versions independently, rejects unknown envelope fields and inconsistent duplicated projections, reconstructs schema-defined Money values through `MajikMoney.fromMinor`, and validates the complete service before returning it.
+- `MajikService.toJSON()` / inherited `service.serialize()` emit the MajikService V1 envelope; `toBaseJSON()` continues to provide the base MajikSKU projection.
+
+The protocol limit is 2 MiB and canonical Money amounts are limited to 128 digits. All nested price, cost, usage and rental policy validation remains delegated to the existing domain normalizers. Service capabilities, executable callbacks, quote/cost/finance results, demand/supply plans and operational histories are excluded. Booking V1 and rental agreement V1 keep independent standalone envelopes. There is no planning or financial-projection wire protocol in this phase.
 
 The application owns persistence, transactions, access control, payment collection, notifications, distributed locking, exactly-once event deduplication, audit storage and external directories. MajikService does not claim to provide these systems.

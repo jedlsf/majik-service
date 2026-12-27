@@ -2,7 +2,7 @@
 
 Track the breaking 2.0 rewrite here. Mark implementation items complete when the behavior and focused test coverage are present on the branch. Full command execution, independent review and release approval remain separate gates.
 
-> Phases 0–8 are merged. Phase 9 financial modelling implementation and focused tests are present on the consolidated implementation branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
+> Phases 0–9 are merged. Phase 10 service protocol implementation and focused coverage are present on the consolidated implementation branch. Checked boxes indicate implementation and corresponding coverage are present; they do not imply that the full `npm run check` has passed. The package/release verification gate remains open.
 
 ## Architecture and boundaries
 
@@ -137,15 +137,19 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 
 ## Protocol and serialization
 
-- [ ] MajikService schema version is independent of MajikSKU base schema version.
+- [x] MajikService schema version is independent of MajikSKU base schema version.
 - [x] Standalone booking and rental protocols have explicit version ownership.
-- [ ] All Money values are projected to canonical MajikMoney DTOs.
-- [ ] Runtime capability instances and derived calculations are excluded.
-- [ ] Parsers validate bounded graphs without invoking getters.
-- [ ] Unknown fields and unsupported schema versions are rejected.
-- [ ] Parser reconstructs Money fields through MajikMoney.
-- [ ] Round-trip tests cover each supported serialized field.
-- [ ] Legacy 1.x JSON is rejected.
+- [x] All schema-defined service Money values are projected to canonical MajikMoney DTOs.
+- [x] Runtime capability instances, executable extensions and derived calculations are excluded.
+- [x] Parsers validate bounded graphs without invoking getters.
+- [x] Unknown fields and unsupported schema versions are rejected.
+- [x] Parser reconstructs Money fields through MajikMoney.
+- [x] Round-trip tests cover each service-owned policy and every Money-bearing policy.
+- [x] Legacy 1.x JSON is rejected by the required V1 envelope/version markers.
+
+- [x] MajikService V1 toJSON/serialize include the service-owned schema version and base MajikSKU version.
+- [x] Public serializeMajikService and parseMajikService APIs are exported from the root and focused facades.
+- [x] Arbitrary JSON values with a MajikMoney-like marker are not reconstructed unless they occupy a schema-defined Money field.
 
 ## Public API, quality and docs
 

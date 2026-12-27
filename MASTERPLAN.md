@@ -147,7 +147,7 @@ MajikService is not:
 
 ## Implementation progress
 
-As of 27 December 2026, Phases 0–8 have been merged. Phase 9 financial modelling is being delivered as one consolidated implementation PR. It combines matched standalone demand and supply plans with explicit per-period price quote and cost estimate inputs; derives service revenue, separate tax/deposit totals, profitability, contribution, utilization and break-even; and evaluates caller-defined other-income/other-expense scenarios. Outputs remain on-demand estimates rather than ledger, tax or cash-runway records. Runtime, type and packed-package coverage are authored, but Phase 9 remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
+As of 27 December 2026, Phases 0–9 have been merged. Phase 10 service protocol and serialization are being delivered as one consolidated implementation PR. It introduces a MajikService V1 envelope versioned independently from MajikSKU, schema-aware Money DTO projection and reconstruction, strict bounded parsing, runtime/type/adversarial tests, packed-package consumer coverage and synchronized protocol documentation. The service protocol remains a service-definition format only: bookings and rentals retain standalone V1 envelopes, while forecasts, supply plans and derived financial projections are not embedded. Phase 10 remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
 
 ## Relationship to implementation planning
 
