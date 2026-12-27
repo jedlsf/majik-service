@@ -243,9 +243,6 @@ describe("MajikService Phase 6 usage metering and quotas", () => {
       quotas: [{
         ...baseQuota,
         includedUnits: 0,
-        softLimitUnits: undefined,
-        hardLimitUnits: undefined,
-        rollover: undefined,
         overagePricing: {
           unitPrice: MajikMoney.fromMajor(1, "PHP"),
           billingIncrement: 3,
