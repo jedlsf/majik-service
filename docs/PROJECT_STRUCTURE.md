@@ -1,6 +1,6 @@
 # MajikService 2.0 — Project Structure
 
-This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–10 implement pricing, costing, availability/capacity, standalone booking, usage/quota evaluation, rental agreements, demand/supply planning, financial projections and the versioned service-definition protocol.
+This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–10 implement pricing, costing, availability/capacity, standalone booking, usage/quota evaluation, rental agreements, demand/supply planning, financial projections and the versioned service-definition protocol. Phase 11 verifies the public facades, package export map, declaration output, tarball consumer behavior and distribution metadata.
 
 ## Repository tree
 
@@ -25,7 +25,8 @@ majik-service/
 │       │   ├── 2026-12-27-majik-service-phase-7-rental.md
 │       │   ├── 2026-12-27-majik-service-phase-8-planning.md
 │       │   ├── 2026-12-27-majik-service-phase-9-financial-modelling.md
-│       │   └── 2026-12-27-majik-service-phase-10-protocol-serialization.md
+│       │   ├── 2026-12-27-majik-service-phase-10-protocol-serialization.md
+│       │   ├── 2026-12-27-majik-service-phase-11-public-api-package-readiness.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
@@ -36,7 +37,8 @@ majik-service/
 │           ├── 2026-12-27-majik-service-phase-7-rental-design.md
 │           ├── 2026-12-27-majik-service-phase-8-planning-design.md
 │           ├── 2026-12-27-majik-service-phase-9-financial-modelling-design.md
-│           └── 2026-12-27-majik-service-phase-10-protocol-serialization-design.md
+│           ├── 2026-12-27-majik-service-phase-10-protocol-serialization-design.md
+│           ├── 2026-12-27-majik-service-phase-11-public-api-package-readiness-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -234,7 +236,8 @@ majik-service/
 - The pricing and costing placeholders have been replaced by the Phase 2 and Phase 3 implementation files.
 - Availability and capacity contain the Phase 4 policies, normalizers and evaluators. Booking contains standalone records, policy normalization/evaluation, lifecycle transitions and the independent V1 protocol. Usage contains declarative meters/quotas, event validation, IANA calendar windows, bounded duplicate-aware aggregation and explicit quota/overage evaluation. Rental contains service-owned policy normalization, standalone agreement lifecycle, deposit and charge snapshots, and the independent bounded V1 protocol. Planning contains bounded standalone forecasts, supply plans and deterministic evaluation. Finance contains bounded period-level financial projections and non-mutating scenario overlays. Phase 10 adds the MajikService V1 protocol serializer/parser and schema-aware Money DTO conversion.
 - The curated `src/core/index.ts` exports the implemented Phase 1–10 APIs.
-- The package still exposes only the root, focused `majik-service` and curated `utils` subpaths; internal `src/core/**` paths are not package imports.
-- Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`.
+- The package exposes only the root, focused `majik-service` and curated `utils` subpaths; Phase 11 runtime and declaration consumers verify that internal `src/core/**` and direct `dist/core/**` paths are not public package imports.
+- Package metadata, export conditions, tarball contents and external consumer declarations are verified by `tests/unit/core/package-exports.test.ts`, `tests/unit/core/package-foundation.test.ts` and `scripts/test-package.mjs`.
+- Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`, with the packed-package consumer compiling the published declarations from an isolated extraction.
 
 This layout distinguishes implemented behavior from planned domain directories. See [ROADMAP.md](../ROADMAP.md) for delivery order and [ARCHITECTURE.md](./ARCHITECTURE.md) for module responsibilities.
