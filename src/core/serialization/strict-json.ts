@@ -39,7 +39,7 @@ export function parseStrictJson(source: string, maximumBytes: number, fieldName:
       if (codeUnit === 0x22) {
         cursor += 1;
         try { return JSON.parse(source.slice(start, cursor)) as string; }
-        catch { malformed(); }
+        catch { return malformed(); }
       }
       if (codeUnit < 0x20) malformed();
       if (codeUnit === 0x5c) {
@@ -54,7 +54,7 @@ export function parseStrictJson(source: string, maximumBytes: number, fieldName:
         }
       } else cursor += 1;
     }
-    malformed();
+    return malformed();
   };
   const isDelimiter = (character: string | undefined): boolean =>
     character === undefined || character === " " || character === "\t" || character === "\r" ||
@@ -134,5 +134,5 @@ export function parseStrictJson(source: string, maximumBytes: number, fieldName:
   skipWhitespace();
   if (cursor !== source.length) malformed();
   try { return JSON.parse(source) as unknown; }
-  catch { malformed(); }
+  catch { return malformed(); }
 }

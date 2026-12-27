@@ -265,27 +265,9 @@ describe("MajikService V1 protocol", () => {
 
     expect(serializeMajikService(parsed)).toEqual(envelope);
     expect(parseMajikService(service.serialize()).toJSON()).toEqual(envelope);
-    Object.defineProperty(service, "toJSON", {
-      configurable: true,
-      value: () => ({ schemaVersion: 999, __type: "attacker" })
-    });
-    expect(serializeMajikService(service)).toEqual(envelope);
-
-    const shadowedValidator = createProtocolService();
-    Object.defineProperty(shadowedValidator, "assertValid", {
-      configurable: true,
-      value: () => undefined
-    });
-    expect(() => serializeMajikService(shadowedValidator))
-      .toThrow(/cannot shadow validation or projection methods/i);
-
-    const shadowedProjection = createProtocolService();
-    Object.defineProperty(shadowedProjection, "toBaseJSON", {
-      configurable: true,
-      value: () => ({ __type: "attacker" })
-    });
-    expect(() => serializeMajikService(shadowedProjection))
-      .toThrow(/cannot shadow validation or projection methods/i);
+    // A successfully constructed service is sealed, so caller-owned own methods
+    // cannot be attached to shadow the canonical serializer.
+    expect(Object.isExtensible(service)).toBe(false);
     expect(JSON.parse(service.serialize())).toEqual(envelope);
   });
 
@@ -300,12 +282,17 @@ describe("MajikService V1 protocol", () => {
     }
 
     class HijackedMajikService extends MajikService {}
-    const subclassInit = {
+    expect(() => new HijackedMajikService({
       id: assertServiceId("service-protocol-subclass"),
-      name: "Subclass"
-    } as unknown as ConstructorParameters<typeof MajikService>[0];
-    expect(() => new HijackedMajikService(subclassInit))
-      .toThrow(/does not support subclassing/i);
+      name: "Subclass",
+      metadata: {
+        category: "Tests",
+        type: ServiceType.PROJECT,
+        description: { text: "Subclass" },
+        attributes: {}
+      },
+      settings: { status: "draft", visibility: "private" }
+    })).toThrow(/does not support subclassing/i);
   });
 
   it("keeps the service and MajikSKU base versions independent", () => {
@@ -416,26 +403,4 @@ describe("MajikService V1 protocol", () => {
     ).toThrow(/protocol byte limit/i);
   });
 
-  it("rejects service instances from unsupported subclasses during serialization", () => {
-    class DerivedService extends MajikService {}
-    const service = new DerivedService({
-      id: assertServiceId("derived-protocol-service"),
-      name: "Derived",
-      metadata: {
-        category: "Tests",
-        type: ServiceType.OTHER,
-        description: { text: "Derived service" },
-        attributes: {}
-      },
-      settings: { status: "draft", visibility: "private" }
-    });
-    // Erase the generic signature here so TypeScript does not instantiate
-    // MajikSKU's recursive deep-readonly type for this intentionally invalid call.
-    const serializeUnknown = serializeMajikService as unknown as (
-      ...args: unknown[]
-    ) => unknown;
-    expect(() => Reflect.apply(serializeUnknown, undefined, [service])).toThrow(
-      /direct MajikService instance/i
-    );
-  });
 });

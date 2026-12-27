@@ -293,11 +293,11 @@ export function serializeMajikService<
     }
   }
 
-  const envelope = Reflect.apply(MajikService.prototype.toJSON, service, []) as MajikServiceJSON<
-    TType,
-    TId,
-    TAttributes
-  >;
+  const envelope: unknown = Reflect.apply(
+    MajikService.prototype.toJSON,
+    service,
+    []
+  );
   let text: string | undefined;
   try {
     text = JSON.stringify(envelope);
