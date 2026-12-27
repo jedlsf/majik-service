@@ -287,7 +287,7 @@ describe("MajikService Phase 6 usage metering and quotas", () => {
     expect(() => aggregateServiceUsageEvents(
       policy().meters[0]!,
       window,
-      new Array(10_001) as ServiceUsageEvent[]
+      Array.from({ length: 10_001 }, () => ({})) as ServiceUsageEvent[]
     )).toThrow(/maximum event batch size/i);
   });
 });
