@@ -206,6 +206,7 @@ Track the breaking 2.0 rewrite here. Mark implementation items complete when the
 - [x] Use canonical serializer dispatch and reject booking subclasses.
 - [x] Encapsulate booking lifecycle and captured policy/quote data with ECMAScript private fields.
 - [x] Prevent booking instance extension and freeze its prototype/class.
+- [x] Reject MajikService subclass construction and prevent instance extension after successful validation.
 - [x] Reject MajikService instances that shadow validation or base-projection methods during protocol serialization.
 - [x] Cover duplicate keys, oversized graphs/strings, malformed JSON, prototype-shaped keys, hostile proxy traps, serializer shadowing, and update rollback with adversarial tests.
 - [ ] npm run typecheck

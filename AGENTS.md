@@ -204,7 +204,7 @@ Do not claim checks passed without current command output. Package scripts are f
 - Reject duplicate JSON keys before JSON materialization; compare decoded key values, not only their raw source spelling.
 - Keep unknown protocol fields and future schema versions rejected. Preserve schema-directed Money reconstruction; do not recursively interpret arbitrary marker-looking user JSON as Money.
 - Copy arbitrary data into null-prototype records; never use assignment or object spread to materialize attacker-controlled __proto__ keys before validation.
-- Do not allow instance-owned validation, projection or serialization methods to hijack canonical protocol output. Keep booking lifecycle state in ECMAScript private fields.
+- Make MajikService reject subclass construction and prevent instance extension after validation; do not allow instance-owned methods to hijack canonical protocol output. Keep booking lifecycle state in ECMAScript private fields.
 - Preserve update atomicity: failed candidate validation must not change any field or advance timestamps.
 - Be precise about Proxy behavior: throwing traps reject, but transparent same-realm proxies cannot be reliably distinguished from normal objects and this code is not a sandbox.
 - Distinguish structural validation from cryptographic authenticity. Do not claim that a valid envelope is signed, tamper-evident, fresh, authorized, or replay-safe unless a separate cryptographic/application mechanism establishes that property.

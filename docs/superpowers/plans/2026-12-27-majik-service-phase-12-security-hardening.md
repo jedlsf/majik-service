@@ -39,3 +39,4 @@ Implementation and regression coverage are authored. The full commands have not 
 ## Exit criteria
 
 Phase 12 is complete only when the full npm run check command passes on the final consolidated branch, the new security tests pass, the packed package includes the phase documentation, and independent review confirms that the implementation and documented trust boundaries agree. Merge and release approval remain separate actions.
+- [x] Seal MajikService instances against post-construction own-method hijacking and reject subclass construction.

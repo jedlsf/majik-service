@@ -289,6 +289,25 @@ describe("MajikService V1 protocol", () => {
     expect(JSON.parse(service.serialize())).toEqual(envelope);
   });
 
+  it("seals MajikService instances against method and subclass hijacking", () => {
+    const service = createProtocolService();
+    expect(Object.isExtensible(service)).toBe(false);
+    for (const method of ["toJSON", "assertValid", "toBaseJSON"] as const) {
+      expect(() => Object.defineProperty(service, method, {
+        configurable: true,
+        value: () => ({ schemaVersion: 999, __type: "attacker" })
+      })).toThrow();
+    }
+
+    class HijackedMajikService extends MajikService {}
+    expect(() => new HijackedMajikService({
+      id: assertServiceId("service-protocol-subclass"),
+      name: "Subclass",
+      category: "Tests",
+      type: ServiceType.PROJECT
+    })).toThrow(/does not support subclassing/i);
+  });
+
   it("keeps the service and MajikSKU base versions independent", () => {
     const envelope = cloneEnvelope(serializeMajikService(createProtocolService()));
     (envelope as unknown as Record<string, unknown>).schemaVersion = 99;
