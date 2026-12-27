@@ -357,6 +357,9 @@ export class MajikService<
   constructor(
     init: MajikServiceInit<TType, TId, TAttributes, TCapability>
   ) {
+    if (new.target !== MajikService) {
+      throw new TypeError("MajikService does not support subclassing.");
+    }
     const snapshot = snapshotServiceInit(init);
     super(snapshot.skuInit);
     this.metadata = snapshot.metadata;
@@ -379,6 +382,7 @@ export class MajikService<
     }
 
     this.assertValid();
+    Object.preventExtensions(this);
   }
 
   /**

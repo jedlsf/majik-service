@@ -265,7 +265,34 @@ describe("MajikService V1 protocol", () => {
 
     expect(serializeMajikService(parsed)).toEqual(envelope);
     expect(parseMajikService(service.serialize()).toJSON()).toEqual(envelope);
+    // A successfully constructed service is sealed, so caller-owned own methods
+    // cannot be attached to shadow the canonical serializer.
+    expect(Object.isExtensible(service)).toBe(false);
     expect(JSON.parse(service.serialize())).toEqual(envelope);
+  });
+
+  it("seals MajikService instances against method and subclass hijacking", () => {
+    const service = createProtocolService();
+    expect(Object.isExtensible(service)).toBe(false);
+    for (const method of ["toJSON", "assertValid", "toBaseJSON"] as const) {
+      expect(() => Object.defineProperty(service, method, {
+        configurable: true,
+        value: () => ({ schemaVersion: 999, __type: "attacker" })
+      })).toThrow();
+    }
+
+    class HijackedMajikService extends MajikService {}
+    expect(() => new HijackedMajikService({
+      id: assertServiceId("service-protocol-subclass"),
+      name: "Subclass",
+      metadata: {
+        category: "Tests",
+        type: ServiceType.PROJECT,
+        description: { text: "Subclass" },
+        attributes: {}
+      },
+      settings: { status: "draft", visibility: "private" }
+    })).toThrow(/does not support subclassing/i);
   });
 
   it("keeps the service and MajikSKU base versions independent", () => {
@@ -316,6 +343,12 @@ describe("MajikService V1 protocol", () => {
     const statusMismatch = cloneEnvelope(source);
     (statusMismatch.settings as unknown as Record<string, unknown>).status = "active";
     expect(() => parseMajikService(statusMismatch)).toThrow(/must match metadata\/settings/i);
+  });
+
+  it("rejects duplicate JSON keys before last-key-wins parsing", () => {
+    const text = JSON.stringify(serializeMajikService(createProtocolService()))
+      .replace('"schemaVersion":1', '"schemaVersion":1,"schemaVersion":1');
+    expect(() => parseMajikService(text)).toThrow(/duplicate object key/i);
   });
 
   it("rejects malformed Money DTOs rather than coercing or rounding them", () => {
@@ -370,26 +403,4 @@ describe("MajikService V1 protocol", () => {
     ).toThrow(/protocol byte limit/i);
   });
 
-  it("rejects service instances from unsupported subclasses during serialization", () => {
-    class DerivedService extends MajikService {}
-    const service = new DerivedService({
-      id: assertServiceId("derived-protocol-service"),
-      name: "Derived",
-      metadata: {
-        category: "Tests",
-        type: ServiceType.OTHER,
-        description: { text: "Derived service" },
-        attributes: {}
-      },
-      settings: { status: "draft", visibility: "private" }
-    });
-    // Erase the generic signature here so TypeScript does not instantiate
-    // MajikSKU's recursive deep-readonly type for this intentionally invalid call.
-    const serializeUnknown = serializeMajikService as unknown as (
-      ...args: unknown[]
-    ) => unknown;
-    expect(() => Reflect.apply(serializeUnknown, undefined, [service])).toThrow(
-      /direct MajikService instance/i
-    );
-  });
 });

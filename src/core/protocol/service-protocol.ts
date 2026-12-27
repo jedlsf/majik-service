@@ -7,6 +7,7 @@ import type { ServiceId } from "../types/service-id.js";
 import { assertServiceId } from "../types/service-id.js";
 import { cloneServiceData } from "../utils/service-data.js";
 import { restoreServiceMoneyDTO } from "../serialization/service-money-serialization.js";
+import { parseStrictJson } from "../serialization/strict-json.js";
 import { MajikService } from "../majik-service.js";
 import type { ServiceType } from "../constants/service.js";
 
@@ -286,11 +287,17 @@ export function serializeMajikService<
     throw new TypeError("service must be a direct MajikService instance.");
   }
 
-  const envelope = (service as unknown as { toJSON: () => unknown }).toJSON() as MajikServiceJSON<
-    TType,
-    TId,
-    TAttributes
-  >;
+  for (const method of ["assertValid", "validateSelf", "validateBase", "toBaseJSON"] as const) {
+    if (Object.getOwnPropertyDescriptor(service, method) !== undefined) {
+      throw new TypeError("service cannot shadow validation or projection methods.");
+    }
+  }
+
+  const envelope: unknown = Reflect.apply(
+    MajikService.prototype.toJSON,
+    service,
+    []
+  );
   let text: string | undefined;
   try {
     text = JSON.stringify(envelope);
@@ -322,21 +329,9 @@ export function parseMajikService<
   TId extends ServiceId = ServiceId,
   TAttributes extends ServiceAttributes = ServiceAttributes
 >(value: unknown): MajikService<TType, TId, TAttributes> {
-  let input: unknown = value;
-  if (typeof value === "string") {
-    if (
-      utf8ByteLength(value, MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes) >
-      MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes
-    ) {
-      throw new RangeError("service JSON exceeds the configured protocol byte limit.");
-    }
-    try {
-      input = JSON.parse(value) as unknown;
-    } catch {
-      throw new SyntaxError("service JSON is malformed.");
-    }
-  }
-
+  const input = typeof value === "string"
+    ? parseStrictJson(value, MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes, "service")
+    : value;
   const snapshot = cloneServiceData(input, "service protocol input");
   const envelope = readRecord(
     snapshot,

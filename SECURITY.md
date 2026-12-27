@@ -62,3 +62,25 @@ Demand forecasts and supply plans are untrusted caller-provided planning snapsho
 The MajikService V1 parser accepts only the service-owned envelope and the currently supported MajikSKU base version. It checks both versions independently, rejects unknown root/metadata/settings/description fields, verifies duplicated root projections against metadata/settings, and validates the complete reconstructed service before returning it. JSON text is bounded by the service protocol byte limit; object input is cloned through the shared bounded graph validator. Money DTOs are restored only at schema-defined pricing, costing, usage-overage and rental-policy fields. Arbitrary service attributes and pricing-extension configuration remain caller JSON and must never be reinterpreted as live Money based only on a type marker.
 
 The service envelope excludes runtime capability instances, executable extension callbacks, operational histories, planning snapshots, derived financial projections and calculated caches. A valid envelope proves structural/domain validity only; it does not authenticate its source, authorize a tenant, attest to policy ownership, or establish that the service definition is current. Applications remain responsible for signatures, authorization, storage integrity, version migration and access control. MajikService 1.x payloads are not accepted; migration must be explicit and application-owned.
+
+## Phase 12 aggregate input and protocol hardening
+
+The ordinary service-data clone and Money-aware clone enforce an aggregate budget in addition to MajikSKU's per-container and nesting ceilings:
+
+- At most 50,000 visited graph nodes per clone operation.
+- At most 1,048,576 UTF-16 string characters across values and property names per clone operation.
+- Protocol text remains subject to each envelope's explicit UTF-8 byte ceiling.
+- JSON parsing additionally enforces nesting, per-object property and per-array element ceilings before calling the platform JSON materializer.
+- Booking Money DTO minor-unit strings are bounded by the booking Money amount limit (128 digits).
+
+The JSON text scanner rejects duplicate object keys before JSON.parse can apply last-key-wins semantics. Duplicate comparison occurs after escape decoding, so equivalent keys written with different JSON escapes are still duplicates. Service V1, booking V1 and rental V1 use this parser for string input; plain object input uses bounded descriptor-based cloning. Unknown fields, unsupported versions and invalid domain values remain rejected.
+
+Ordinary object snapshots use null-prototype records, so attacker-controlled property names such as __proto__ and constructor remain data fields rather than changing the clone's prototype. Own accessors, symbols, non-enumerable data, cycles, sparse arrays, custom toJSON properties and unsupported prototypes reject. The implementation reads own property descriptors instead of invoking ordinary getters.
+
+ServiceBooking stores mutable lifecycle state and captured policy/quote values in ECMAScript private fields. Booking instances cannot be extended after construction, and the class prototype is frozen. Its protocol serializer accepts only direct ServiceBooking instances and uses the canonical prototype method. MajikService rejects subclass construction, prevents instance extension after validation, and its protocol serializer rejects own shadowing of validation and base-projection methods.
+
+JavaScript Proxy traps can run during Array.isArray, prototype inspection, own-key enumeration and descriptor inspection. Throwing traps fail validation. There is no reliable general-purpose way to detect every transparent same-realm Proxy without invoking its traps; callers must provide ordinary data objects. This validator is not a sandbox for hostile executable objects.
+
+### Tamper-evidence and authenticity boundary
+
+The protocol parsers reject malformed, duplicate-key, unsupported, over-budget and domain-inconsistent payloads. Those checks do not prove who created a payload or whether a valid payload was replaced by another valid payload. They do not provide a digital signature, MAC, authenticated encryption, replay protection, tenant authorization, freshness, or trusted storage. Applications that need origin authentication or tamper evidence must bind the serialized bytes to a cryptographic signature/MAC and enforce key trust, authorization, freshness and replay policy at their own boundary. Do not describe plain schema validation as cryptographic tamper detection.

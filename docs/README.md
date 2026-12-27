@@ -1,6 +1,6 @@
 # MajikService Documentation
 
-This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–10 are merged; Phase 11 public API and package-readiness work is on one consolidated branch, with local verification pending.
+This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–11 are merged; Phase 12 security-hardening work is on one consolidated draft branch, with local verification pending.
 
 - [Project Structure](./PROJECT_STRUCTURE.md) — complete repository tree and implemented Phase 1–10 domain modules.
 - [Architecture](./ARCHITECTURE.md) — domain boundaries, dependency ownership and implemented Phase 1–10 domains.
@@ -25,6 +25,9 @@ This documentation describes the approved MajikService 2.0 architecture and impl
 - [Phase 10 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-10-protocol-serialization.md) — consolidated protocol implementation, exports, tests, packed-package coverage and verification criteria.
 - [Phase 11 design specification](./superpowers/specs/2026-12-27-majik-service-phase-11-public-api-package-readiness-design.md) — supported package entry points, private implementation boundaries, declaration distribution and tarball contract.
 - [Phase 11 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-11-public-api-package-readiness.md) — package metadata, facade, export-boundary, external declaration and packed-consumer checks.
+- [Phase 12 design specification](./superpowers/specs/2026-12-27-majik-service-phase-12-security-hardening-design.md) — threat model, aggregate budgets, strict JSON scanning, anti-hijack boundaries and explicit non-goals.
+- [Phase 12 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-12-security-hardening.md) — consolidated code, adversarial tests, documentation and verification tasks.
+- [Security Policy](../SECURITY.md) — supported security boundaries, limitations and vulnerability reporting.
 - [Masterplan](../MASTERPLAN.md) — mission, scope and acceptance criteria.
 - [Roadmap](../ROADMAP.md) — phased delivery outline and current status.
 - [Checklist](../CHECKLIST.md) — implementation and release checklist.

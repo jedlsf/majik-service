@@ -541,12 +541,12 @@ export class ServiceBooking {
   readonly id: ReturnType<typeof assertServiceBookingId>;
   readonly serviceId: ReturnType<typeof assertServiceId>;
   readonly participantCount: number;
-  private readonly participantRecords: readonly ServiceBookingParticipant[];
-  private readonly resourceRecords: readonly ServiceBookingResource[];
-  private readonly capturedPolicySnapshot: NormalizedServiceBookingPolicy;
-  private readonly capturedPricingSnapshot: ServiceBookingPriceSnapshot | undefined;
+  #participantRecords: readonly ServiceBookingParticipant[];
+  #resourceRecords: readonly ServiceBookingResource[];
+  #capturedPolicySnapshot: NormalizedServiceBookingPolicy;
+  #capturedPricingSnapshot: ServiceBookingPriceSnapshot | undefined;
   readonly createdAt: string;
-  private state: BookingState;
+  #state: BookingState;
 
   constructor(init: ServiceBookingInit) {
     const snapshot = cloneServiceMoneyData(init, "booking init");
@@ -564,7 +564,7 @@ export class ServiceBooking {
     this.id = assertServiceBookingId(record.id);
     this.serviceId = assertServiceId(record.serviceId);
     const schedule = normalizeSchedule(record.schedule);
-    this.capturedPolicySnapshot = normalizeServiceBookingPolicy(
+    this.#capturedPolicySnapshot = normalizeServiceBookingPolicy(
       (record.policySnapshot === undefined ? {} : record.policySnapshot) as ServiceBookingPolicy
     );
     const participantCount = record.participantCount === undefined ? 1 : positiveInteger(
@@ -573,18 +573,18 @@ export class ServiceBooking {
       MAJIK_SERVICE_BOOKING_LIMITS.participantCount
     );
     if (
-      participantCount < this.capturedPolicySnapshot.minimumParticipants ||
-      participantCount > this.capturedPolicySnapshot.maximumParticipants
+      participantCount < this.#capturedPolicySnapshot.minimumParticipants ||
+      participantCount > this.#capturedPolicySnapshot.maximumParticipants
     ) {
       throw new RangeError("booking.participantCount is outside the captured booking policy limits.");
     }
     this.participantCount = participantCount;
-    this.participantRecords = normalizeParticipants(record.participants);
-    if (this.participantRecords.length > participantCount) {
+    this.#participantRecords = normalizeParticipants(record.participants);
+    if (this.#participantRecords.length > participantCount) {
       throw new RangeError("booking.participants cannot exceed participantCount.");
     }
-    this.resourceRecords = normalizeResources(record.resources);
-    this.capturedPricingSnapshot = normalizePriceSnapshot(record.pricingSnapshot);
+    this.#resourceRecords = normalizeResources(record.resources);
+    this.#capturedPricingSnapshot = normalizePriceSnapshot(record.pricingSnapshot);
     const createdAt = boundedText(record.createdAt, "booking.createdAt", 64);
     parseServiceInstant(createdAt, "booking.createdAt");
     this.createdAt = createdAt;
@@ -609,7 +609,7 @@ export class ServiceBooking {
     const cancellationReason = record.cancellationReason === undefined
       ? undefined
       : boundedText(record.cancellationReason, "booking.cancellationReason", MAJIK_SERVICE_BOOKING_LIMITS.cancellationReasonLength);
-    this.state = {
+    this.#state = {
       status: status as BookingStatus,
       schedule,
       updatedAt,
@@ -620,16 +620,16 @@ export class ServiceBooking {
       ...(expiredAt === undefined ? {} : { expiredAt }),
       ...(cancellationReason === undefined ? {} : { cancellationReason })
     };
-    validateHistory(this.state, createdAt, schedule);
+    validateHistory(this.#state, createdAt, schedule);
     if (holdExpiresAt !== undefined) {
-      if (!this.capturedPolicySnapshot.allowHolds) fail("booking.holdExpiresAt", "is not allowed by the captured booking policy.");
+      if (!this.#capturedPolicySnapshot.allowHolds) fail("booking.holdExpiresAt", "is not allowed by the captured booking policy.");
       const expires = parseServiceInstant(holdExpiresAt, "booking.holdExpiresAt");
       const created = parseServiceInstant(createdAt, "booking.createdAt");
-      if (expires <= created || expires > created + this.capturedPolicySnapshot.holdDurationMinutes * 60_000) {
+      if (expires <= created || expires > created + this.#capturedPolicySnapshot.holdDurationMinutes * 60_000) {
         throw new RangeError("booking.holdExpiresAt must be after creation and within the captured hold duration.");
       }
     }
-    for (const key of ["id", "serviceId", "participantCount", "participantRecords", "resourceRecords", "capturedPolicySnapshot", "capturedPricingSnapshot", "createdAt"] as const) {
+    for (const key of ["id", "serviceId", "participantCount", "createdAt"] as const) {
       const descriptor = Object.getOwnPropertyDescriptor(this, key);
       if (descriptor !== undefined) {
         Object.defineProperty(this, key, {
@@ -640,58 +640,59 @@ export class ServiceBooking {
         });
       }
     }
+    Object.preventExtensions(this);
   }
 
   /** Current lifecycle status. */
-  get status(): BookingStatus { return this.state.status; }
+  get status(): BookingStatus { return this.#state.status; }
 
   /** Detached participant references and bounded optional details. */
-  get participants(): readonly ServiceBookingParticipant[] { return cloneServiceData(this.participantRecords); }
+  get participants(): readonly ServiceBookingParticipant[] { return cloneServiceData(this.#participantRecords); }
 
   /** Detached opaque resource allocations. */
-  get resources(): readonly ServiceBookingResource[] { return cloneServiceData(this.resourceRecords); }
+  get resources(): readonly ServiceBookingResource[] { return cloneServiceData(this.#resourceRecords); }
 
   /** Detached policy snapshot captured at creation. */
-  get policySnapshot(): NormalizedServiceBookingPolicy { return cloneServiceData(this.capturedPolicySnapshot); }
+  get policySnapshot(): NormalizedServiceBookingPolicy { return cloneServiceData(this.#capturedPolicySnapshot); }
 
   /** Detached quote snapshot; MajikMoney instances remain intact. */
   get pricingSnapshot(): ServiceBookingPriceSnapshot | undefined {
-    return this.capturedPricingSnapshot === undefined
+    return this.#capturedPricingSnapshot === undefined
       ? undefined
-      : cloneServiceMoneyData(this.capturedPricingSnapshot, "booking.pricingSnapshot");
+      : cloneServiceMoneyData(this.#capturedPricingSnapshot, "booking.pricingSnapshot");
   }
 
   /** Detached current schedule. */
-  get schedule(): ServiceBookingSchedule { return cloneServiceData(this.state.schedule); }
+  get schedule(): ServiceBookingSchedule { return cloneServiceData(this.#state.schedule); }
 
   /** Last explicit lifecycle or schedule update time. */
-  get updatedAt(): string { return this.state.updatedAt; }
+  get updatedAt(): string { return this.#state.updatedAt; }
 
   /** Hold deadline, when this booking was created as a temporary hold. */
-  get holdExpiresAt(): string | undefined { return this.state.holdExpiresAt; }
+  get holdExpiresAt(): string | undefined { return this.#state.holdExpiresAt; }
 
   /** Lifecycle timestamps are absent until their transition occurs. */
-  get confirmedAt(): string | undefined { return this.state.confirmedAt; }
-  get cancelledAt(): string | undefined { return this.state.cancelledAt; }
-  get completedAt(): string | undefined { return this.state.completedAt; }
-  get expiredAt(): string | undefined { return this.state.expiredAt; }
-  get cancellationReason(): string | undefined { return this.state.cancellationReason; }
+  get confirmedAt(): string | undefined { return this.#state.confirmedAt; }
+  get cancelledAt(): string | undefined { return this.#state.cancelledAt; }
+  get completedAt(): string | undefined { return this.#state.completedAt; }
+  get expiredAt(): string | undefined { return this.#state.expiredAt; }
+  get cancellationReason(): string | undefined { return this.#state.cancellationReason; }
 
   /** Transition a pending booking or unexpired hold to confirmed. */
   confirm(asOf: string): this {
     const now = parseServiceInstant(asOf, "asOf");
     this.assertTransitionTime(asOf, now);
-    if (this.state.status !== ServiceBookingStatus.PENDING && this.state.status !== ServiceBookingStatus.HELD) {
+    if (this.#state.status !== ServiceBookingStatus.PENDING && this.#state.status !== ServiceBookingStatus.HELD) {
       throw new RangeError("Only pending bookings and active holds can be confirmed.");
     }
     if (
-      this.state.status === ServiceBookingStatus.HELD &&
-      this.state.holdExpiresAt !== undefined &&
-      now >= parseServiceInstant(this.state.holdExpiresAt, "booking.holdExpiresAt")
+      this.#state.status === ServiceBookingStatus.HELD &&
+      this.#state.holdExpiresAt !== undefined &&
+      now >= parseServiceInstant(this.#state.holdExpiresAt, "booking.holdExpiresAt")
     ) {
       throw new RangeError("The booking hold has expired and cannot be confirmed.");
     }
-    this.state = { ...this.state, status: ServiceBookingStatus.CONFIRMED, confirmedAt: asOf, updatedAt: asOf };
+    this.#state = { ...this.#state, status: ServiceBookingStatus.CONFIRMED, confirmedAt: asOf, updatedAt: asOf };
     return this;
   }
 
@@ -703,26 +704,26 @@ export class ServiceBooking {
     const now = parseServiceInstant(asOf, "cancel input.asOf");
     this.assertTransitionTime(asOf, now);
     if (
-      this.state.status !== ServiceBookingStatus.PENDING &&
-      this.state.status !== ServiceBookingStatus.HELD &&
-      this.state.status !== ServiceBookingStatus.CONFIRMED
+      this.#state.status !== ServiceBookingStatus.PENDING &&
+      this.#state.status !== ServiceBookingStatus.HELD &&
+      this.#state.status !== ServiceBookingStatus.CONFIRMED
     ) throw new RangeError("Only held, pending or confirmed bookings can be cancelled.");
-    const decision = evaluateServiceBookingPolicy(this.capturedPolicySnapshot, {
+    const decision = evaluateServiceBookingPolicy(this.#capturedPolicySnapshot, {
       action: "cancel",
-      schedule: this.state.schedule,
+      schedule: this.#state.schedule,
       asOf
     });
     if (!decision.allowed) throw new RangeError(decision.issues.map((issue) => issue.message).join(" "));
     if (
-      this.state.status === ServiceBookingStatus.HELD &&
-      this.state.holdExpiresAt !== undefined &&
-      now >= parseServiceInstant(this.state.holdExpiresAt, "booking.holdExpiresAt")
+      this.#state.status === ServiceBookingStatus.HELD &&
+      this.#state.holdExpiresAt !== undefined &&
+      now >= parseServiceInstant(this.#state.holdExpiresAt, "booking.holdExpiresAt")
     ) throw new RangeError("The booking hold has expired; expire it before attempting cancellation.");
     const reason = record.reason === undefined
       ? undefined
       : boundedText(record.reason, "cancel input.reason", MAJIK_SERVICE_BOOKING_LIMITS.cancellationReasonLength);
-    this.state = {
-      ...this.state,
+    this.#state = {
+      ...this.#state,
       status: ServiceBookingStatus.CANCELLED,
       cancelledAt: asOf,
       updatedAt: asOf,
@@ -739,26 +740,26 @@ export class ServiceBooking {
     const now = parseServiceInstant(asOf, "reschedule input.asOf");
     this.assertTransitionTime(asOf, now);
     if (
-      this.state.status !== ServiceBookingStatus.PENDING &&
-      this.state.status !== ServiceBookingStatus.HELD &&
-      this.state.status !== ServiceBookingStatus.CONFIRMED
+      this.#state.status !== ServiceBookingStatus.PENDING &&
+      this.#state.status !== ServiceBookingStatus.HELD &&
+      this.#state.status !== ServiceBookingStatus.CONFIRMED
     ) throw new RangeError("Only held, pending or confirmed bookings can be rescheduled.");
     const decision = evaluateServiceBookingPolicy(this.policySnapshot, {
       action: "reschedule",
-      schedule: this.state.schedule,
+      schedule: this.#state.schedule,
       asOf
     });
     if (!decision.allowed) throw new RangeError(decision.issues.map((issue) => issue.message).join(" "));
     if (
-      this.state.status === ServiceBookingStatus.HELD &&
-      this.state.holdExpiresAt !== undefined &&
-      now >= parseServiceInstant(this.state.holdExpiresAt, "booking.holdExpiresAt")
+      this.#state.status === ServiceBookingStatus.HELD &&
+      this.#state.holdExpiresAt !== undefined &&
+      now >= parseServiceInstant(this.#state.holdExpiresAt, "booking.holdExpiresAt")
     ) throw new RangeError("The booking hold has expired; expire it before attempting rescheduling.");
     const schedule = normalizeSchedule(record.schedule);
     if (parseServiceInstant(schedule.startAt, "schedule.startAt") <= now) {
       throw new RangeError("A rescheduled booking must start after asOf.");
     }
-    this.state = { ...this.state, schedule, updatedAt: asOf };
+    this.#state = { ...this.#state, schedule, updatedAt: asOf };
     return this;
   }
 
@@ -766,13 +767,13 @@ export class ServiceBooking {
   expire(asOf: string): this {
     const now = parseServiceInstant(asOf, "asOf");
     this.assertTransitionTime(asOf, now);
-    if (this.state.status !== ServiceBookingStatus.HELD || this.state.holdExpiresAt === undefined) {
+    if (this.#state.status !== ServiceBookingStatus.HELD || this.#state.holdExpiresAt === undefined) {
       throw new RangeError("Only a booking with an active hold can expire.");
     }
-    if (now < parseServiceInstant(this.state.holdExpiresAt, "booking.holdExpiresAt")) {
+    if (now < parseServiceInstant(this.#state.holdExpiresAt, "booking.holdExpiresAt")) {
       throw new RangeError("A booking hold cannot expire before its deadline.");
     }
-    this.state = { ...this.state, status: ServiceBookingStatus.EXPIRED, expiredAt: asOf, updatedAt: asOf };
+    this.#state = { ...this.#state, status: ServiceBookingStatus.EXPIRED, expiredAt: asOf, updatedAt: asOf };
     return this;
   }
 
@@ -780,13 +781,13 @@ export class ServiceBooking {
   complete(asOf: string): this {
     const now = parseServiceInstant(asOf, "asOf");
     this.assertTransitionTime(asOf, now);
-    if (this.state.status !== ServiceBookingStatus.CONFIRMED) {
+    if (this.#state.status !== ServiceBookingStatus.CONFIRMED) {
       throw new RangeError("Only confirmed bookings can be completed.");
     }
-    if (now < parseServiceInstant(this.state.schedule.endAt, "booking.schedule.endAt")) {
+    if (now < parseServiceInstant(this.#state.schedule.endAt, "booking.schedule.endAt")) {
       throw new RangeError("A booking cannot be completed before its scheduled end.");
     }
-    this.state = { ...this.state, status: ServiceBookingStatus.COMPLETED, completedAt: asOf, updatedAt: asOf };
+    this.#state = { ...this.#state, status: ServiceBookingStatus.COMPLETED, completedAt: asOf, updatedAt: asOf };
     return this;
   }
 
@@ -798,26 +799,26 @@ export class ServiceBooking {
       __object: "json",
       id: this.id,
       serviceId: this.serviceId,
-      status: this.state.status,
-      schedule: cloneServiceData(this.state.schedule),
+      status: this.#state.status,
+      schedule: cloneServiceData(this.#state.schedule),
       participantCount: this.participantCount,
-      participants: cloneServiceData(this.participantRecords),
-      resources: cloneServiceData(this.resourceRecords),
-      policySnapshot: cloneServiceData(this.capturedPolicySnapshot),
-      pricingSnapshot: this.capturedPricingSnapshot === undefined ? null : quoteToDTO(this.capturedPricingSnapshot),
+      participants: cloneServiceData(this.#participantRecords),
+      resources: cloneServiceData(this.#resourceRecords),
+      policySnapshot: cloneServiceData(this.#capturedPolicySnapshot),
+      pricingSnapshot: this.#capturedPricingSnapshot === undefined ? null : quoteToDTO(this.#capturedPricingSnapshot),
       createdAt: this.createdAt,
-      updatedAt: this.state.updatedAt,
-      holdExpiresAt: this.state.holdExpiresAt ?? null,
-      confirmedAt: this.state.confirmedAt ?? null,
-      cancelledAt: this.state.cancelledAt ?? null,
-      completedAt: this.state.completedAt ?? null,
-      expiredAt: this.state.expiredAt ?? null,
-      cancellationReason: this.state.cancellationReason ?? null
+      updatedAt: this.#state.updatedAt,
+      holdExpiresAt: this.#state.holdExpiresAt ?? null,
+      confirmedAt: this.#state.confirmedAt ?? null,
+      cancelledAt: this.#state.cancelledAt ?? null,
+      completedAt: this.#state.completedAt ?? null,
+      expiredAt: this.#state.expiredAt ?? null,
+      cancellationReason: this.#state.cancellationReason ?? null
     };
   }
 
   private assertTransitionTime(asOf: string, instant: number): void {
-    if (instant < parseServiceInstant(this.state.updatedAt, "booking.updatedAt")) {
+    if (instant < parseServiceInstant(this.#state.updatedAt, "booking.updatedAt")) {
       throw new RangeError("A booking transition cannot move time backwards.");
     }
     if (instant < parseServiceInstant(this.createdAt, "booking.createdAt")) {
@@ -828,6 +829,9 @@ export class ServiceBooking {
     }
   }
 }
+
+Object.freeze(ServiceBooking.prototype);
+Object.freeze(ServiceBooking);
 
 /** Create a standalone booking. The identifier and all timestamps are caller-supplied. */
 export function createServiceBooking(init: ServiceBookingInit): ServiceBooking {

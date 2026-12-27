@@ -270,6 +270,32 @@ describe("MajikService Phase 5 booking domain", () => {
       .toThrow(/byte limit/i);
   });
 
+  it("rejects duplicate JSON keys and oversized Money DTO strings", () => {
+    const dto = createBooking().toJSON();
+    const duplicateText = JSON.stringify(dto).replace('"schemaVersion":1', '"schemaVersion":1,"schemaVersion":1');
+    expect(() => parseServiceBooking(duplicateText)).toThrow(/duplicate object key/i);
+    const oversized = JSON.parse(JSON.stringify(dto)) as { pricingSnapshot: { total: { amount: string } } };
+    oversized.pricingSnapshot.total.amount = "9".repeat(129);
+    expect(() => parseServiceBooking(oversized)).toThrow(/bounded canonical integer/i);
+  });
+
+  it("uses a canonical serializer and rejects subclass and own-method hijacks", () => {
+    const booking = createBooking();
+    expect(Object.isExtensible(booking)).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(booking, "state")).toBe(false);
+    expect(Reflect.set(booking, "state", { status: ServiceBookingStatus.CANCELLED })).toBe(false);
+    expect(booking.status).toBe(ServiceBookingStatus.PENDING);
+    expect(() => Object.defineProperty(booking, "toJSON", {
+      configurable: true,
+      value: () => ({ schemaVersion: 999, __type: "attacker" })
+    })).toThrow();
+    expect(serializeServiceBooking(booking).schemaVersion).toBe(1);
+    const subclassPrototype = Object.create(Object.getPrototypeOf(booking)) as object;
+    const subclassLike = Object.create(subclassPrototype) as typeof booking;
+    expect(subclassLike).toBeInstanceOf(Object.getPrototypeOf(booking).constructor);
+    expect(() => serializeServiceBooking(subclassLike)).toThrow(/direct ServiceBooking instance/i);
+  });
+
   it("rejects malformed inputs without invoking getters", () => {
     let calls = 0;
     const init = {

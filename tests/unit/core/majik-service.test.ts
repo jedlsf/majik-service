@@ -144,6 +144,34 @@ describe("MajikService Phase 1 foundation", () => {
     expect(service.last_update).toBe(previousTimestamp);
   });
 
+  it("rejects hostile proxy updates without changing prior service state", () => {
+    const service = new MajikService(createServiceInit());
+    const previousName = service.name;
+    const previousMetadata = service.metadata;
+    const previousSettings = service.settings;
+    const previousTimestamp = service.last_update;
+    const hostileMetadata = new Proxy({ attributes: { changed: true } }, {
+      getOwnPropertyDescriptor() {
+        throw new Error("hostile descriptor trap");
+      }
+    });
+
+    expect(() => service.update({ metadata: hostileMetadata as never })).toThrow();
+    expect(service.name).toBe(previousName);
+    expect(service.metadata).toBe(previousMetadata);
+    expect(service.settings).toBe(previousSettings);
+    expect(service.last_update).toBe(previousTimestamp);
+  });
+
+  it("protects immutable service identity fields from assignment and reconfiguration", () => {
+    const service = new MajikService(createServiceInit());
+    for (const key of ["id", "timestamp", "__type", "__object"] as const) {
+      const descriptor = Object.getOwnPropertyDescriptor(service, key);
+      expect(descriptor?.writable).toBe(false);
+      expect(descriptor?.configurable).toBe(false);
+    }
+  });
+
   it("detaches attribute replacements and touches the update timestamp", () => {
     const service = new MajikService(createServiceInit());
     const attributes = { room: "Auditorium", seats: 80 };
