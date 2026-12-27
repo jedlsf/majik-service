@@ -81,10 +81,16 @@ export function normalizeServiceUsageWindow(value: unknown): ServiceUsageWindow 
   if (end <= start) throw new RangeError("usage window.endAt must be later than startAt.");
   let weekStartsOn: number | undefined;
   if (record.unit === "week") {
-    weekStartsOn = record.weekStartsOn;
-    if (typeof weekStartsOn !== "number" || !Number.isSafeInteger(weekStartsOn) || weekStartsOn < 1 || weekStartsOn > 7) {
+    const candidate = record.weekStartsOn;
+    if (
+      typeof candidate !== "number" ||
+      !Number.isSafeInteger(candidate) ||
+      candidate < 1 ||
+      candidate > 7
+    ) {
       throw new TypeError("usage window.weekStartsOn must be an ISO weekday between 1 and 7.");
     }
+    weekStartsOn = candidate;
   } else if (record.weekStartsOn !== undefined) {
     throw new TypeError("usage window.weekStartsOn is supported only for weekly windows.");
   }
