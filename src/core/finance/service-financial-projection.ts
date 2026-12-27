@@ -226,12 +226,16 @@ function normalizeAdjustment(
     fail(field + ".kind", "must be other-income or other-expense.");
   }
 
+  const amount = assertMoney(record.amount, field + ".amount", currency);
+  if (amount.toMinorBigInt() === 0n) {
+    fail(field + ".amount", "must be greater than zero.");
+  }
   return {
     id,
     name,
     periodId,
     kind: record.kind,
-    amount: assertMoney(record.amount, field + ".amount", currency)
+    amount
   };
 }
 
@@ -289,11 +293,13 @@ function normalizeScenarios(
     const scenarioPeriods: ServiceFinancialScenarioPeriodProjection[] = periods.map((period) => {
       const otherIncome = otherIncomeByPeriod.get(period.period.id) ?? zero(currency);
       const otherExpense = otherExpenseByPeriod.get(period.period.id) ?? zero(currency);
+      const adjustedEstimatedProfit = period.estimatedProfit.add(otherIncome).subtract(otherExpense);
+      assertMoney(adjustedEstimatedProfit, field + ".periods.adjustedEstimatedProfit", currency, true);
       return {
         period: period.period,
         otherIncome,
         otherExpense,
-        adjustedEstimatedProfit: period.estimatedProfit.add(otherIncome).subtract(otherExpense)
+        adjustedEstimatedProfit
       };
     });
 
@@ -501,6 +507,16 @@ export function projectServiceFinancials(
   }
 
   const scenarios = normalizeScenarios(inputRecord.scenarios, currency, periodResults);
+  const revenuePerUnit = serviceUnits === 0 ? null : serviceRevenueTotal.divide(serviceUnits);
+  const costPerUnit = serviceUnits === 0 ? null : totalCost.divide(serviceUnits);
+  const profitPerUnit = serviceUnits === 0 ? null : estimatedProfit.divide(serviceUnits);
+  const contributionPerUnit = serviceUnits === 0 ? null : contribution.divide(serviceUnits);
+  if (revenuePerUnit !== null) assertMoney(revenuePerUnit, "financial projection revenue per unit", currency);
+  if (costPerUnit !== null) assertMoney(costPerUnit, "financial projection cost per unit", currency);
+  if (profitPerUnit !== null) assertMoney(profitPerUnit, "financial projection profit per unit", currency, true);
+  if (contributionPerUnit !== null) {
+    assertMoney(contributionPerUnit, "financial projection contribution per unit", currency, true);
+  }
 
   return {
     serviceId: planning.serviceId,
@@ -533,10 +549,10 @@ export function projectServiceFinancials(
     estimatedProfit,
     estimatedProfitMargin: ratio(estimatedProfit, serviceRevenueTotal),
     markup: ratio(estimatedProfit, totalCost),
-    revenuePerUnit: serviceUnits === 0 ? null : serviceRevenueTotal.divide(serviceUnits),
-    costPerUnit: serviceUnits === 0 ? null : totalCost.divide(serviceUnits),
-    profitPerUnit: serviceUnits === 0 ? null : estimatedProfit.divide(serviceUnits),
-    contributionPerUnit: serviceUnits === 0 ? null : contribution.divide(serviceUnits),
+    revenuePerUnit,
+    costPerUnit,
+    profitPerUnit,
+    contributionPerUnit,
     breakEvenUnits,
     breakEvenRevenue,
     scenarios

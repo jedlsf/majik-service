@@ -444,7 +444,7 @@ describe("Phase 9 financial projections", () => {
     })).toThrow(/currency/i);
   });
 
-  it("rejects invalid scenario periods, duplicate IDs, negative adjustments and unknown fields", () => {
+  it("rejects invalid scenario periods, duplicate IDs, non-positive adjustments and unknown fields", () => {
     const service = financialService();
     const { forecast, supply } = planning(service);
     const base: ServiceFinancialProjectionInput = {
@@ -517,6 +517,45 @@ describe("Phase 9 financial projections", () => {
         }]
       }]
     })).toThrow(/must not be negative/i);
+
+    expect(() => service.projectFinancials({
+      ...base,
+      scenarios: [{
+        id: "zero",
+        name: "Zero",
+        adjustments: [{
+          id: "zero-expense",
+          name: "Zero expense",
+          periodId: forecast.periods[0]!.period.id,
+          kind: "other-expense",
+          amount: money(0)
+        }]
+      }]
+    })).toThrow(/greater than zero/i);
+
+    expect(() => service.projectFinancials({
+      ...base,
+      scenarios: Array.from({ length: 51 }, (_, index) => ({
+        id: "scenario-" + String(index),
+        name: "Scenario " + String(index),
+        adjustments: []
+      }))
+    })).toThrow(/maximum of 50/i);
+
+    expect(() => service.projectFinancials({
+      ...base,
+      scenarios: [{
+        id: "too-many",
+        name: "Too many adjustments",
+        adjustments: Array.from({ length: 1_001 }, (_, index) => ({
+          id: "adjustment-" + String(index),
+          name: "Adjustment " + String(index),
+          periodId: forecast.periods[0]!.period.id,
+          kind: "other-income" as const,
+          amount: money(1)
+        }))
+      }]
+    })).toThrow(/maximum of 1000/i);
 
     expect(() => service.projectFinancials({
       ...base,

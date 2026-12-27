@@ -42,7 +42,7 @@ export interface ServiceFinancialScenarioAdjustmentInput {
   readonly name: string;
   readonly periodId: string;
   readonly kind: ServiceFinancialAdjustmentKind;
-  /** Non-negative amount in the projection currency. */
+  /** Positive amount in the projection currency. */
   readonly amount: MajikMoney;
 }
 
