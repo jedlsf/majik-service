@@ -571,6 +571,28 @@ export class MajikService<
    */
   createBooking(input: CreateServiceBookingInput): ServiceBooking {
     this.assertValid();
+    const allowedFields = new Set([
+      "id", "schedule", "participantCount", "participants", "resources",
+      "pricingSnapshot", "status", "createdAt", "updatedAt", "holdExpiresAt",
+      "confirmedAt", "cancelledAt", "completedAt", "expiredAt",
+      "cancellationReason", "availabilitySnapshot"
+    ]);
+    let inputKeys: PropertyKey[];
+    try {
+      inputKeys = Reflect.ownKeys(input);
+    } catch {
+      throw new TypeError("booking input cannot be inspected safely.");
+    }
+    for (const key of inputKeys) {
+      if (typeof key !== "string" || !allowedFields.has(key)) {
+        throw new TypeError(
+          "booking input contains an unsupported field: " +
+            (typeof key === "string" ? key : "symbol") +
+            "."
+        );
+      }
+    }
+
     const requiresAvailabilitySnapshot =
       this.metadata.availability !== undefined ||
       this.metadata.capacity !== undefined;
@@ -595,12 +617,6 @@ export class MajikService<
       }
     }
     const snapshot = cloneServiceMoneyData(input, "booking input");
-    const allowedFields = new Set([
-      "id", "schedule", "participantCount", "participants", "resources",
-      "pricingSnapshot", "status", "createdAt", "updatedAt", "holdExpiresAt",
-      "confirmedAt", "cancelledAt", "completedAt", "expiredAt",
-      "cancellationReason", "availabilitySnapshot"
-    ]);
     for (const key of Object.keys(snapshot)) {
       if (!allowedFields.has(key)) {
         throw new TypeError("booking input contains an unsupported field: " + key + ".");
@@ -634,7 +650,6 @@ export class MajikService<
       const evaluationInput = {
         startAt: booking.schedule.startAt,
         endAt: booking.schedule.endAt,
-        asOf: booking.createdAt,
         units: booking.participantCount,
         occupancies: availabilitySnapshot.occupancies,
         ...(availabilitySnapshot.resourceCapacities === undefined
@@ -643,7 +658,10 @@ export class MajikService<
       };
       const evaluation = this.metadata.availability === undefined
         ? evaluateServiceCapacity(this.metadata.capacity, evaluationInput)
-        : this.evaluateAvailability(evaluationInput);
+        : this.evaluateAvailability({
+            ...evaluationInput,
+            asOf: booking.createdAt
+          });
 
       if (!evaluation.available) {
         throw new RangeError(
