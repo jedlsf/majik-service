@@ -17,7 +17,7 @@ This roadmap describes the intended delivery order for the breaking MajikService
 | 10 | Protocol and serialization | Complete versioned service envelope, independent MajikSKU base version, canonical Money DTOs, strict bounded parsing and remaining cross-domain protocol guarantees | Merged |
 | 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Consolidated implementation PR; local verification pending |
 | 12 | Security hardening | Adversarial input, size/depth limits, mutation rollback, accessor/proxy and protocol-boundary testing | Not started |
-| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 9; verification and release review pending |
+| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 11; verification and release review pending |
 
 ## Current implementation progress
 
