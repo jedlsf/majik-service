@@ -306,7 +306,10 @@ export function serializeMajikService<
   ) {
     throw new RangeError("service JSON exceeds the configured protocol byte limit.");
   }
-  return envelope;
+  // Return the JSON-normalized object rather than the live projection. This
+  // strips non-JSON array properties and guarantees the returned value can be
+  // passed directly to parseMajikService as a plain protocol object.
+  return JSON.parse(text) as MajikServiceJSON<TType, TId, TAttributes>;
 }
 
 /**
