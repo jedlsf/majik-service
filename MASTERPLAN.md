@@ -147,7 +147,9 @@ MajikService is not:
 
 ## Implementation progress
 
-As of 27 December 2026, Phases 0–9 have been merged. Phase 10 service protocol and serialization are being delivered as one consolidated implementation PR. It introduces a MajikService V1 envelope versioned independently from MajikSKU, schema-aware Money DTO projection and reconstruction, strict bounded parsing, runtime/type/adversarial tests, packed-package consumer coverage and synchronized protocol documentation. The service protocol remains a service-definition format only: bookings and rentals retain standalone V1 envelopes, while forecasts, supply plans and derived financial projections are not embedded. Phase 10 remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
+As of 27 December 2026, Phases 0–10 have been merged. Phase 10 introduced the MajikService V1 envelope versioned independently from MajikSKU, schema-aware Money DTO projection and reconstruction, strict bounded parsing, runtime/type/adversarial tests and synchronized protocol documentation. The service protocol remains a service-definition format only: bookings and rentals retain standalone V1 envelopes, while forecasts, supply plans and derived financial projections are not embedded.
+
+Phase 11 is being delivered as one consolidated public API and package-readiness PR. It verifies the root, focused and utility facades, the package export allowlist, external declaration consumption from the packed tarball, rejection of internal deep imports, package metadata and distribution documentation. Local verification and independent review remain outstanding. This progress note does not alter the architecture or release acceptance criteria above.
 
 ## Relationship to implementation planning
 
