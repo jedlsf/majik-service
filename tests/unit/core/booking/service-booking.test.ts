@@ -281,10 +281,14 @@ describe("MajikService Phase 5 booking domain", () => {
 
   it("uses a canonical serializer and rejects subclass and own-method hijacks", () => {
     const booking = createBooking();
-    Object.defineProperty(booking, "toJSON", {
+    expect(Object.isExtensible(booking)).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(booking, "state")).toBe(false);
+    expect(Reflect.set(booking, "state", { status: ServiceBookingStatus.CANCELLED })).toBe(false);
+    expect(booking.status).toBe(ServiceBookingStatus.PENDING);
+    expect(() => Object.defineProperty(booking, "toJSON", {
       configurable: true,
       value: () => ({ schemaVersion: 999, __type: "attacker" })
-    });
+    })).toThrow();
     expect(serializeServiceBooking(booking).schemaVersion).toBe(1);
     const subclassPrototype = Object.create(Object.getPrototypeOf(booking)) as object;
     const subclassLike = Object.create(subclassPrototype) as typeof booking;
