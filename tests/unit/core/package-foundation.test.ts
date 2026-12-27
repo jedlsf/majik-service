@@ -14,6 +14,14 @@ interface PackageManifest {
   exports: Record<string, Record<string, string>>;
   files: string[];
   scripts: Record<string, string>;
+  main: string;
+  module: string;
+  types: string;
+  repository: { type: string; url: string };
+  homepage: string;
+  bugs: { url: string };
+  funding: { type: string; url: string };
+  keywords: string[];
 }
 
 const repositoryRoot = fileURLToPath(new URL("../../../", import.meta.url));
@@ -73,6 +81,36 @@ describe("MajikService package foundation", () => {
       "test:package": "node scripts/test-package.mjs",
       "check:docs": "node scripts/check-doc-links.mjs",
     });
+  });
+
+  it("keeps legacy root metadata aligned with the root export", () => {
+    expect(manifest.main).toBe(manifest.exports["."]!.import);
+    expect(manifest.module).toBe(manifest.exports["."]!.import);
+    expect(manifest.types).toBe(manifest.exports["."]!.types);
+  });
+
+  it("declares complete repository and package discovery metadata", () => {
+    expect(manifest.repository).toEqual({
+      type: "git",
+      url: "git+https://github.com/jedlsf/majik-service.git"
+    });
+    expect(manifest.homepage).toBe("https://github.com/jedlsf/majik-service#readme");
+    expect(manifest.bugs.url).toBe("https://github.com/jedlsf/majik-service/issues");
+    expect(manifest.funding).toEqual({
+      type: "github",
+      url: "https://github.com/sponsors/jedlsf"
+    });
+    expect(manifest.keywords.length).toBeGreaterThan(0);
+    expect(new Set(manifest.keywords).size).toBe(manifest.keywords.length);
+    for (const keyword of [
+      "service-domain-sdk",
+      "service-booking",
+      "service-rental",
+      "demand-forecasting",
+      "financial-projections"
+    ]) {
+      expect(manifest.keywords).toContain(keyword);
+    }
   });
 
   it("includes the consumer and legal documentation in the package allowlist", () => {

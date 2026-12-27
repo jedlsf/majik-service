@@ -14,14 +14,14 @@ This roadmap describes the intended delivery order for the breaking MajikService
 | 7 | Rental | Rental configuration, standalone agreements, deposits, checkout/return, extensions, late fees, explicit additional charges and V1 rental protocol | Merged |
 | 8 | Planning | Demand forecasts and supply/capacity plans for bookings, billable time, participants, usage and rental periods | Merged |
 | 9 | Financial modelling | Period projections, service revenue, direct costs, gross profit, contribution, utilization, break-even and scenario adjustments | Merged |
-| 10 | Protocol and serialization | Complete versioned service envelope, independent MajikSKU base version, canonical Money DTOs, strict bounded parsing and remaining cross-domain protocol guarantees | Consolidated implementation PR; verification pending |
-| 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Facades and smoke-test coverage in place; final package verification pending |
+| 10 | Protocol and serialization | Complete versioned service envelope, independent MajikSKU base version, canonical Money DTOs, strict bounded parsing and remaining cross-domain protocol guarantees | Merged |
+| 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Consolidated implementation PR; local verification pending |
 | 12 | Security hardening | Adversarial input, size/depth limits, mutation rollback, accessor/proxy and protocol-boundary testing | Not started |
-| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 9; verification and release review pending |
+| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 11; verification and release review pending |
 
 ## Current implementation progress
 
-Phases 0–9 are merged to main. Phase 10 is being delivered as one consolidated protocol and serialization PR. It adds the independent MajikService V1 envelope, canonical Money DTO projection/reconstruction, bounded parsing, runtime/type/adversarial tests, packed-package consumer coverage and synchronized protocol documentation. Full local verification and review remain outstanding; the 2.0.0 release gate is still closed.
+Phases 0–10 are merged to main. Phase 11 is being delivered as one consolidated public API and package-readiness PR. It verifies the root, focused and utility facades, tightens the package export boundary, checks declarations from the extracted tarball, rejects internal deep imports, validates package metadata and synchronizes distribution documentation. Full local verification and independent review remain outstanding; the 2.0.0 release gate is still closed.
 
 ## Cross-phase rules
 

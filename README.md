@@ -1,10 +1,20 @@
 # MajikService
 
-**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations. Phase 7 adds service-owned rental policies, standalone agreements, deposits, lifecycle transitions, late fees, explicit additional charges and a V1 rental protocol. Phase 8 adds standalone demand forecasts and separate supply/capacity plans. Phase 9 adds deterministic service-level financial projections and scenario overlays based on explicit planning, pricing and costing inputs. Phase 10 adds the versioned MajikService service-definition envelope, strict bounded parsing and canonical Money DTO projection.
+**MajikService 2.0 is under active implementation.** Phases 1–4 establish the MajikSKU-backed service model, composable pricing and costing, and time-zone-aware availability/capacity evaluation. Phase 5 adds standalone bookings with policy snapshots, participant/resource references, lifecycle transitions, immutable quote snapshots and a versioned booking protocol. Phase 6 adds caller-persisted usage events, stable meters, IANA calendar quota windows, allowances, limits, rollover and deterministic MajikMoney overage calculations. Phase 7 adds service-owned rental policies, standalone agreements, deposits, lifecycle transitions, late fees, explicit additional charges and a V1 rental protocol. Phase 8 adds standalone demand forecasts and separate supply/capacity plans. Phase 9 adds deterministic service-level financial projections and scenario overlays based on explicit planning, pricing and costing inputs. Phase 10 adds the versioned MajikService service-definition envelope, strict bounded parsing and canonical Money DTO projection. Phase 11 hardens the public package entry points, declaration surface, package metadata and packed-tarball consumer guarantees.
 
 MajikService is a service-centric TypeScript SDK for defining and managing service offerings across industries. It extends [MajikSKU](https://github.com/jedlsf/majik-sku) and uses [MajikMoney](https://github.com/jedlsf/majik-money) for every monetary value and calculation.
 
-> **Implementation status:** Phases 0–9 are merged. Phase 10 service-protocol APIs, focused runtime/type tests and packed-package coverage are being delivered in one consolidated PR; run `npm run check` on that branch before treating it as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+> **Implementation status:** Phases 0–10 are merged. Phase 11 public API/package-readiness implementation is on one consolidated branch with strengthened facade, declaration and packed-tarball checks. Run `npm run check` on that branch before treating Phase 11 as verified. Do not publish the intermediate 2.0 package until the complete roadmap and release gate are satisfied. The published 1.x release remains a separate breaking-change predecessor.
+
+## Public package entry points
+
+The supported package imports are:
+
+- `@thezelijah/majik-service` — root curated service API.
+- `@thezelijah/majik-service/majik-service` — focused service facade with the same named exports as the root.
+- `@thezelijah/majik-service/utils` — curated pure helpers and the `ServiceId` type.
+
+The package export map is an allowlist. Internal `core/**` modules and direct `dist/core/**` paths are implementation details, even though compiled internal files ship in the tarball to support the public entry points. Consumers should import only through the three supported package paths.
 
 ## Phase 1 service foundation
 

@@ -50,6 +50,19 @@ describe("MajikService package exports", () => {
   it("does not expose internal core implementation paths", () => {
     for (const exportPath of Object.keys(manifest.exports)) {
       expect(exportPath).not.toMatch(/^\.\/core(?:\/|$)/);
+      expect(exportPath).not.toMatch(/^\.\/dist(?:\/|$)/);
+      expect(exportPath).not.toContain("*");
+    }
+  });
+
+  it("uses complete declaration and ESM conditions with build-local targets", () => {
+    for (const [subpath, conditions] of Object.entries(manifest.exports)) {
+      expect(Object.keys(conditions)).toEqual(["types", "import", "default"]);
+      for (const target of Object.values(conditions)) {
+        expect(target).toMatch(/^\.\/dist\//);
+        expect(target).not.toContain("..");
+      }
+      expect(subpath).toBeDefined();
     }
   });
 });

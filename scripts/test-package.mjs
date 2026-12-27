@@ -19,6 +19,31 @@ const repositoryRoot = path.resolve(
 const manifest = JSON.parse(
   readFileSync(path.join(repositoryRoot, "package.json"), "utf8")
 );
+
+assert.equal(manifest.name, "@thezelijah/majik-service");
+assert.equal(manifest.version, "2.0.0");
+assert.equal(manifest.type, "module");
+assert.equal(manifest.sideEffects, false);
+assert.equal(manifest.license, "Apache-2.0");
+assert.deepEqual(Object.keys(manifest.exports), [
+  ".",
+  "./majik-service",
+  "./utils"
+]);
+assert.deepEqual(Object.keys(manifest.dependencies).sort(), [
+  "@thezelijah/majik-money",
+  "@thezelijah/majik-sku"
+]);
+assert.equal(manifest.main, manifest.exports["."].import);
+assert.equal(manifest.module, manifest.exports["."].import);
+assert.equal(manifest.types, manifest.exports["."].types);
+assert.equal(manifest.repository.url, "git+https://github.com/jedlsf/majik-service.git");
+assert.ok(manifest.description.length > 0);
+assert.ok(manifest.keywords.length > 0);
+assert.equal(new Set(manifest.keywords).size, manifest.keywords.length);
+for (const requiredFile of ["dist", "README.md", "LICENSE", "SECURITY.md", "docs"]) {
+  assert.ok(manifest.files.includes(requiredFile), "Package files allowlist is missing " + requiredFile + ".");
+}
 const isWindows = process.platform === "win32";
 const temporaryRoot = path.join(
   os.tmpdir(),
@@ -175,6 +200,14 @@ try {
     "docs/superpowers/plans/2026-12-27-majik-service-phase-6-usage-quotas.md",
     "docs/superpowers/specs/2026-12-27-majik-service-phase-7-rental-design.md",
     "docs/superpowers/plans/2026-12-27-majik-service-phase-7-rental.md",
+    "docs/superpowers/specs/2026-12-27-majik-service-phase-8-planning-design.md",
+    "docs/superpowers/plans/2026-12-27-majik-service-phase-8-planning.md",
+    "docs/superpowers/specs/2026-12-27-majik-service-phase-9-financial-modelling-design.md",
+    "docs/superpowers/plans/2026-12-27-majik-service-phase-9-financial-modelling.md",
+    "docs/superpowers/specs/2026-12-27-majik-service-phase-10-protocol-serialization-design.md",
+    "docs/superpowers/plans/2026-12-27-majik-service-phase-10-protocol-serialization.md",
+    "docs/superpowers/specs/2026-12-27-majik-service-phase-11-public-api-package-readiness-design.md",
+    "docs/superpowers/plans/2026-12-27-majik-service-phase-11-public-api-package-readiness.md",
     ...requiredBuildFiles
   ];
 
@@ -202,13 +235,27 @@ try {
     "Tarball contains development-only files."
   );
 
+  assert.deepEqual(Object.keys(manifest.exports), [
+    ".",
+    "./majik-service",
+    "./utils"
+  ]);
   for (const [subpath, conditions] of Object.entries(manifest.exports)) {
+    assert.deepEqual(
+      Object.keys(conditions),
+      ["types", "import", "default"],
+      "Export " + subpath + " must expose only its declared ESM/declaration conditions."
+    );
     for (const condition of ["types", "import", "default"]) {
       const target = conditions[condition];
       assert.equal(
         typeof target,
         "string",
         "Export " + subpath + " is missing " + condition + "."
+      );
+      assert.ok(
+        target.startsWith("./dist/") && !target.includes(".."),
+        "Export " + subpath + " must resolve to an internal build artifact."
       );
       assert.ok(
         packedFiles.has(normalizePackPath(target)),
@@ -272,6 +319,13 @@ try {
       "",
       "assert.equal(root.MajikService, focused.MajikService);",
       "assert.equal(root.createService, focused.createService);",
+      "assert.deepEqual(Object.keys(root).sort(), Object.keys(focused).sort());",
+      "assert.equal(root.assertServiceId, utilities.assertServiceId);",
+      "assert.equal(\"MajikService\" in utilities, false);",
+      "assert.equal(\"createService\" in utilities, false);",
+      "for (const internalPath of [\"core\", \"core/index.js\", \"core/contracts/service-domain.js\", \"dist/core/index.js\"]) {",
+      "  await assert.rejects(import(\"@thezelijah/majik-service/\" + internalPath), (error) => error !== null && typeof error === \"object\" && \"code\" in error && error.code === \"ERR_PACKAGE_PATH_NOT_EXPORTED\");",
+      "}",
       'assert.equal(root.ServiceType.OTHER, "other");',
       'assert.equal(typeof root.normalizeServicePricing, "function");',
       'assert.equal(typeof root.quoteServicePricing, "function");',
@@ -460,6 +514,13 @@ try {
       'import type { ServiceAttributes, ServiceId, ServiceBookingId, ServiceBooking, ServiceBookingPolicy, ServiceBookingJSON, ServiceBookingSchedule, ServicePricing, ServicePriceQuote, ServiceCosting, ServiceCostEstimate, ServiceUnitEconomics, ServiceAvailability, ServiceAvailabilityEvaluationInput, ServiceCapacityPlan, ServiceCapacityEvaluationInput, ServiceAvailabilityEvaluation, ServiceCapacityEvaluation, ServiceUsageMeter, ServiceUsagePolicy, ServiceUsageEvent, ServiceUsageWindow, ServiceUsageAggregate, ServiceUsageQuotaEvaluation, ServiceUsageQuotaPeriod, ServiceRentalPolicy, ServiceRentalAgreement, ServiceRentalAgreementJSON, ServiceRentalPeriod, ServiceDemandForecastId, ServiceSupplyPlanId, ServiceDemandForecast, ServiceSupplyPlan, ServicePlanningBasis, ServicePlanningPeriod, ServicePlanningEvaluation, ServiceFinancialProjection, ServiceFinancialProjectionInput, ServiceFinancialScenarioInput, MajikServiceJSON, ServiceMoneyDTO } from "@thezelijah/majik-service";',
       'import { assertServiceId as assertUtilityServiceId } from "@thezelijah/majik-service/utils";',
       'import type { ServiceId as UtilityServiceId } from "@thezelijah/majik-service/utils";',
+      'import { assertServiceId as assertFocusedServiceId, createService as createFocusedService, ServiceType as FocusedServiceType, serializeMajikService as serializeFocusedMajikService } from "@thezelijah/majik-service/majik-service";',
+      'import type { MajikServiceJSON as FocusedMajikServiceJSON, ServiceId as FocusedServiceId } from "@thezelijah/majik-service/majik-service";',
+      "",
+      "// @ts-expect-error Internal core contracts are not public package subpaths.",
+      'import type { ServiceMetadata as InternalServiceMetadata } from "@thezelijah/majik-service/core/contracts/service-domain";',
+      "// @ts-expect-error Built implementation files are not public package subpaths.",
+      'import type { MajikService as InternalBuiltService } from "@thezelijah/majik-service/dist/core/majik-service";',
       "",
       "const id: ServiceId = assertServiceId(\"consumer-type-smoke\");",
       "const bookingId: ServiceBookingId = assertServiceBookingId(\"consumer-booking-type-smoke\");",
@@ -469,6 +530,9 @@ try {
       "const bookingEnvelope: ServiceBookingJSON = serializeServiceBooking(typedBooking);",
       "const parsedBooking: ServiceBooking = parseServiceBooking(bookingEnvelope);",
       "const utilityId: UtilityServiceId = assertUtilityServiceId(\"utility-type-smoke\");",
+      "const focusedId: FocusedServiceId = assertFocusedServiceId(\"focused-type-smoke\");",
+      'const focusedService = createFocusedService({ id: focusedId, name: "Focused Type Consumer", category: "Package Verification", type: FocusedServiceType.OTHER, attributes: { facade: "focused" } });',
+      "const focusedEnvelope: FocusedMajikServiceJSON<typeof FocusedServiceType.OTHER> = serializeFocusedMajikService(focusedService);",
       "const service = createService({",
       "  id,",
       '  name: "External Type Consumer",',
@@ -582,6 +646,8 @@ try {
       "const invalidAttributes: ServiceAttributes = { value: undefined };",
       "",
       "void utilityId;",
+      "void focusedEnvelope;",
+      "void focusedService;",
       "void parsedBooking;",
       "void narrowedType;",
       "void seatCount;",

@@ -57,7 +57,14 @@
     "typescript",
     "javascript",
     "majik-sku",
-    "majik-money"
+    "majik-money",
+    "service-domain-sdk",
+    "service-booking",
+    "service-rental",
+    "demand-forecasting",
+    "financial-projections",
+    "service-pricing",
+    "service-costing"
   ],
   "homepage": "https://github.com/jedlsf/majik-service#readme",
   "funding": {

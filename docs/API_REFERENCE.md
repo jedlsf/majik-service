@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 0–9 are merged. Phase 10 MajikService V1 protocol APIs, focused tests and packed-package consumer coverage are present on the consolidated implementation branch; run the full package check before treating that branch as verified.
+> **Implementation status:** Phases 0–10 are merged. Phase 11 public facade, package metadata, export-boundary and packed declaration/runtime consumer checks are on the consolidated implementation branch; run the full `npm run check` before treating package readiness as verified.
 
 ## Package imports
 
@@ -10,7 +10,7 @@ The supported package entry points are:
 - `@thezelijah/majik-service/majik-service` — focused service facade.
 - `@thezelijah/majik-service/utils` — supported pure service helpers.
 
-Internal `src/core/**` paths are not supported package imports.
+Internal `src/core/**` paths and direct `dist/core/**` paths are not supported package imports. The package export map is the authoritative allowlist; the packed-package runtime and declaration consumers verify that these deep imports are rejected.
 
 ## Phase 1 — service foundation
 
