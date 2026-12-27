@@ -291,16 +291,18 @@ export function serializeMajikService<
     TId,
     TAttributes
   >;
-  let text: string;
+  let text: string | undefined;
   try {
     text = JSON.stringify(envelope);
   } catch {
     throw new TypeError("service JSON projection could not be encoded.");
   }
+  if (typeof text !== "string") {
+    throw new TypeError("service JSON projection could not be encoded.");
+  }
   if (
-    typeof text !== "string" ||
     utf8ByteLength(text, MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes) >
-      MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes
+    MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes
   ) {
     throw new RangeError("service JSON exceeds the configured protocol byte limit.");
   }
@@ -450,10 +452,10 @@ export function parseMajikService<
   const restoredMetadata = restoreMetadataMoney(metadata);
   const init: MajikServiceInit<TType, TId, TAttributes> = {
     id: assertServiceId(envelope.id) as TId,
-    name: envelope.name,
-    slug: envelope.slug,
-    timestamp: envelope.timestamp,
-    last_update: envelope.last_update,
+    name: envelope.name as string,
+    slug: envelope.slug as string,
+    timestamp: envelope.timestamp as string,
+    last_update: envelope.last_update as string,
     metadata: restoredMetadata as ServiceMetadata<TType, TAttributes>,
     settings: settings as ServiceSettings
   };
