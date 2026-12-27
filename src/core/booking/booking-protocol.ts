@@ -6,46 +6,13 @@ import type {
 } from "../contracts/service-booking.js";
 import type { ServicePriceQuote, ServicePriceQuoteLine } from "../contracts/service-pricing.js";
 import { cloneServiceData } from "../utils/service-data.js";
+import { parseStrictJson } from "../serialization/strict-json.js";
 import { ServiceBooking } from "./service-booking.js";
 
 type UnknownRecord = Record<string, unknown>;
 
 function fail(field: string, message: string): never {
   throw new TypeError(field + " " + message);
-}
-
-/**
- * Count UTF-8 bytes without relying on DOM or Node globals.
- * Lone UTF-16 surrogates count as the three-byte replacement character,
- * matching the behavior of TextEncoder.
- */
-function utf8ByteLength(value: string, maximumBytes: number): number {
-  let bytes = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    const codeUnit = value.charCodeAt(index);
-    if (codeUnit <= 0x7f) {
-      bytes += 1;
-    } else if (codeUnit <= 0x7ff) {
-      bytes += 2;
-    } else if (
-      codeUnit >= 0xd800 &&
-      codeUnit <= 0xdbff &&
-      index + 1 < value.length
-    ) {
-      const nextCodeUnit = value.charCodeAt(index + 1);
-      if (nextCodeUnit >= 0xdc00 && nextCodeUnit <= 0xdfff) {
-        bytes += 4;
-        index += 1;
-      } else {
-        bytes += 3;
-      }
-    } else {
-      bytes += 3;
-    }
-
-    if (bytes > maximumBytes) return bytes;
-  }
-  return bytes;
 }
 
 function readRecord(
@@ -85,8 +52,9 @@ function moneyFromDTO(value: unknown, field: string): MajikMoney {
   if (dto.__type !== "MajikMoney") fail(field + ".__type", "must be MajikMoney.");
   if (
     typeof dto.amount !== "string" ||
+    dto.amount.length > MAJIK_SERVICE_BOOKING_LIMITS.moneyAmountDigits ||
     !/^(0|-?[1-9][0-9]*)$/.test(dto.amount)
-  ) fail(field + ".amount", "must be a canonical integer string in minor currency units.");
+  ) fail(field + ".amount", "must be a bounded canonical integer string in minor currency units.");
   if (typeof dto.currency !== "string") fail(field + ".currency", "must be a currency code.");
   try {
     return MajikMoney.fromMinor(dto.amount, dto.currency);
@@ -154,10 +122,13 @@ function quoteFromDTO(value: unknown): ServicePriceQuote {
 
 /** Return a validated, detached booking JSON envelope. */
 export function serializeServiceBooking(booking: ServiceBooking): ServiceBookingJSON {
-  if (!(booking instanceof ServiceBooking)) {
-    throw new TypeError("booking must be a ServiceBooking instance.");
+  if (
+    !(booking instanceof ServiceBooking) ||
+    Object.getPrototypeOf(booking) !== ServiceBooking.prototype
+  ) {
+    throw new TypeError("booking must be a direct ServiceBooking instance.");
   }
-  return booking.toJSON();
+  return ServiceBooking.prototype.toJSON.call(booking);
 }
 
 /**
@@ -165,17 +136,9 @@ export function serializeServiceBooking(booking: ServiceBooking): ServiceBooking
  * versions are rejected; Money DTOs are reconstructed using MajikMoney.
  */
 export function parseServiceBooking(value: unknown): ServiceBooking {
-  let parsed: unknown = value;
-  if (typeof value === "string") {
-    if (utf8ByteLength(value, MAJIK_SERVICE_BOOKING_LIMITS.protocolBytes) > MAJIK_SERVICE_BOOKING_LIMITS.protocolBytes) {
-      throw new RangeError("booking JSON exceeds the configured protocol byte limit.");
-    }
-    try {
-      parsed = JSON.parse(value) as unknown;
-    } catch {
-      throw new SyntaxError("booking JSON is malformed.");
-    }
-  }
+  const parsed = typeof value === "string"
+    ? parseStrictJson(value, MAJIK_SERVICE_BOOKING_LIMITS.protocolBytes, "booking")
+    : value;
   const snapshot = cloneServiceData(parsed, "booking protocol input");
   const envelope = readRecord(
     snapshot,

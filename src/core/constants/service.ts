@@ -95,3 +95,10 @@ export const MAJIK_SERVICE_CAPACITY_LIMITS = Object.freeze({
   maximumCapacity: 1_000_000,
   maximumBufferMinutes: 10_080
 } as const);
+
+
+/** Aggregate input limits applied before service data is cloned or parsed. */
+export const MAJIK_SERVICE_DATA_SECURITY_LIMITS = Object.freeze({
+  totalNodes: 50_000,
+  totalStringCharacters: 1_048_576
+} as const);

@@ -265,6 +265,11 @@ describe("MajikService V1 protocol", () => {
 
     expect(serializeMajikService(parsed)).toEqual(envelope);
     expect(parseMajikService(service.serialize()).toJSON()).toEqual(envelope);
+    Object.defineProperty(service, "toJSON", {
+      configurable: true,
+      value: () => ({ schemaVersion: 999, __type: "attacker" })
+    });
+    expect(serializeMajikService(service)).toEqual(envelope);
     expect(JSON.parse(service.serialize())).toEqual(envelope);
   });
 
@@ -316,6 +321,12 @@ describe("MajikService V1 protocol", () => {
     const statusMismatch = cloneEnvelope(source);
     (statusMismatch.settings as unknown as Record<string, unknown>).status = "active";
     expect(() => parseMajikService(statusMismatch)).toThrow(/must match metadata\/settings/i);
+  });
+
+  it("rejects duplicate JSON keys before last-key-wins parsing", () => {
+    const text = JSON.stringify(serializeMajikService(createProtocolService()))
+      .replace('"schemaVersion":1', '"schemaVersion":1,"schemaVersion":1');
+    expect(() => parseMajikService(text)).toThrow(/duplicate object key/i);
   });
 
   it("rejects malformed Money DTOs rather than coercing or rounding them", () => {

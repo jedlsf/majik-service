@@ -385,6 +385,12 @@ describe("MajikService Phase 7 rental domain", () => {
     })).toThrow(/agreement currency/i);
   });
 
+  it("rejects duplicate JSON keys in the standalone rental envelope", () => {
+    const dto = createAgreement().toJSON();
+    const text = JSON.stringify(dto).replace('"schemaVersion":1', '"schemaVersion":1,"schemaVersion":1');
+    expect(() => parseServiceRentalAgreement(text)).toThrow(/duplicate object key/i);
+  });
+
   it("rejects unknown fields, future versions, invalid Money and oversized protocols", () => {
     const wire = createAgreement().toJSON();
     expect(() => parseServiceRentalAgreement({ ...wire, extra: true })).toThrow(/unsupported field/i);

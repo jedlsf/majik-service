@@ -12,35 +12,13 @@ import type {
   ServiceRentalPolicySnapshot
 } from "../contracts/service-rental.js";
 import { cloneServiceData } from "../utils/service-data.js";
+import { parseStrictJson } from "../serialization/strict-json.js";
 import { ServiceRentalAgreement } from "./service-rental-agreement.js";
 
 type UnknownRecord = Record<string, unknown>;
 
 function fail(field: string, message: string): never {
   throw new TypeError(field + " " + message);
-}
-
-/** Count UTF-8 bytes without relying on Node or DOM globals. */
-function utf8ByteLength(value: string, maximumBytes: number): number {
-  let bytes = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    const codeUnit = value.charCodeAt(index);
-    if (codeUnit <= 0x7f) bytes += 1;
-    else if (codeUnit <= 0x7ff) bytes += 2;
-    else if (
-      codeUnit >= 0xd800 &&
-      codeUnit <= 0xdbff &&
-      index + 1 < value.length
-    ) {
-      const next = value.charCodeAt(index + 1);
-      if (next >= 0xdc00 && next <= 0xdfff) {
-        bytes += 4;
-        index += 1;
-      } else bytes += 3;
-    } else bytes += 3;
-    if (bytes > maximumBytes) return bytes;
-  }
-  return bytes;
 }
 
 function readRecord(
@@ -162,20 +140,9 @@ export function serializeServiceRentalAgreement(
 
 /** Parse a bounded V1 rental envelope; unknown fields and versions are rejected. */
 export function parseServiceRentalAgreement(value: unknown): ServiceRentalAgreement {
-  let parsed: unknown = value;
-  if (typeof value === "string") {
-    if (
-      utf8ByteLength(value, MAJIK_SERVICE_RENTAL_LIMITS.protocolBytes) >
-      MAJIK_SERVICE_RENTAL_LIMITS.protocolBytes
-    ) {
-      throw new RangeError("rental agreement JSON exceeds the configured protocol byte limit.");
-    }
-    try {
-      parsed = JSON.parse(value) as unknown;
-    } catch {
-      throw new SyntaxError("rental agreement JSON is malformed.");
-    }
-  }
+  const parsed = typeof value === "string"
+    ? parseStrictJson(value, MAJIK_SERVICE_RENTAL_LIMITS.protocolBytes, "rental agreement")
+    : value;
   const snapshot = cloneServiceData(parsed, "rental agreement protocol input");
   const envelope = readRecord(
     snapshot,

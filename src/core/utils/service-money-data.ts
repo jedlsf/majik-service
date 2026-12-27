@@ -1,5 +1,6 @@
 import { CURRENCIES, MajikMoney } from "@thezelijah/majik-money";
 import { MAJIK_SERVICE_PROTOCOL_LIMITS } from "../constants/service-protocol.js";
+import { accountServiceDataKey, accountServiceDataNode, createServiceDataBudget, type ServiceDataBudget } from "./service-data.js";
 import {
   assertSafeDataGraph,
   isPlainRecord,
@@ -12,7 +13,7 @@ function fail(field: string, reason: string): never {
   throw new TypeError(field + " " + reason);
 }
 
-function moneyDTO(value: MajikMoney, field: string): {
+function moneyDTO(value: MajikMoney, field: string, budget: ServiceDataBudget): {
   readonly __type: "MajikMoney";
   readonly amount: string;
   readonly currency: string;
@@ -74,6 +75,12 @@ function moneyDTO(value: MajikMoney, field: string): {
     fail(field, "must contain a valid finite MajikMoney amount and supported currency.");
   }
 
+  accountServiceDataKey(budget, "__type", field);
+  accountServiceDataKey(budget, "amount", field);
+  accountServiceDataKey(budget, "currency", field);
+  accountServiceDataNode(budget, "MajikMoney", field + ".__type");
+  accountServiceDataNode(budget, amount, field + ".amount");
+  accountServiceDataNode(budget, code, field + ".currency");
   return { __type: "MajikMoney", amount, currency: code };
 }
 
@@ -82,8 +89,10 @@ function cloneNode(
   field: string,
   ancestors: WeakSet<object>,
   depth: number,
+  budget: ServiceDataBudget,
   mode: CloneMode
 ): unknown {
+  accountServiceDataNode(budget, value, field);
   if (value === null || typeof value === "string" || typeof value === "boolean") {
     return value;
   }
@@ -96,7 +105,7 @@ function cloneNode(
   }
 
   if (value instanceof MajikMoney) {
-    const dto = moneyDTO(value, field);
+    const dto = moneyDTO(value, field, budget);
     return mode === "preserve-money"
       ? value
       : { __type: dto.__type, amount: dto.amount, currency: dto.currency };
@@ -152,6 +161,7 @@ function cloneNode(
             field + "[" + index + "]",
             ancestors,
             depth + 1,
+            budget,
             mode
           )
         );
@@ -180,6 +190,7 @@ function cloneNode(
       if (typeof key !== "string" || key === "toJSON") {
         fail(field, "cannot contain symbol keys or custom toJSON properties.");
       }
+      accountServiceDataKey(budget, key, field);
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (
         descriptor === undefined ||
@@ -194,6 +205,7 @@ function cloneNode(
           field + "." + key,
           ancestors,
           depth + 1,
+          budget,
           mode
         ),
         enumerable: true,
@@ -217,6 +229,7 @@ export function cloneServiceMoneyData<TValue>(
     fieldName,
     new WeakSet<object>(),
     1,
+    createServiceDataBudget(),
     "project-money"
   );
   assertSafeDataGraph(projection, fieldName);
@@ -225,6 +238,7 @@ export function cloneServiceMoneyData<TValue>(
     fieldName,
     new WeakSet<object>(),
     1,
+    createServiceDataBudget(),
     "preserve-money"
   ) as TValue;
 }
