@@ -13,7 +13,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 ## Read before changing
 
-1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking, Phase 6 usage/quota, Phase 7 rental, Phase 8 planning and Phase 9 financial-modelling design/plan documents under `docs/superpowers/`.
+1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the relevant design/plan documents under `docs/superpowers/`, including Phases 10 and 11 when working on serialization or packaging.
 2. Inspect package exports, dependencies, scripts and lockfile.
 3. Read the actual source and tests for the area being changed.
 4. Keep public docs synchronized with tested behavior.
@@ -44,6 +44,17 @@ Repository guidance for developers and coding agents working on MajikService.
 - Compose service validation with `MajikSKUValidationResult.combine(super.validateSelf(), ...)`.
 - Keep runtime capabilities in `MajikSKUCapabilityRegistry`, outside metadata and JSON.
 - Preserve MajikSKU rollback/timestamp behavior for rejected updates.
+
+## Phase 11 public API and package readiness
+
+- Treat `package.json#exports` as the sole public subpath allowlist: root, `./majik-service` and `./utils`.
+- Keep the root and focused facades equivalent. Keep the utils facade narrow and utility-only.
+- Do not add wildcard exports or expose `src/core/**` or `dist/core/**` implementation paths.
+- Verify exported JavaScript and declaration targets against actual packed tarball contents.
+- Keep strict external TypeScript consumer coverage against the extracted tarball; type tests must not resolve the source checkout as the package.
+- Check package identity, ESM metadata, root fallback fields, dependencies, repository links, discovery keywords and the files allowlist together.
+- Keep npm 11/npm 12 `npm pack --json` compatibility.
+- Do not add CommonJS output, additional public subpaths, dependency changes, CI workflows, version bumps, publication or release tags as part of package readiness.
 
 ## Phase 10 protocol and serialization
 
