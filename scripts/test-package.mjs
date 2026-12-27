@@ -69,8 +69,12 @@ try {
     "dist/core/usage/service-usage-aggregation.d.ts",
     "dist/core/usage/service-usage-quota.js",
     "dist/core/usage/service-usage-quota.d.ts",
+    "dist/core/contracts/service-usage.d.ts",
     "dist/core/constants/service-usage.js",
+    "dist/core/constants/service-usage.d.ts",
     "dist/core/types/service-usage-id.js",
+    "dist/core/types/service-usage-id.d.ts",
+    "dist/core/majik-service.d.ts",
     "dist/core/utils/index.js",
     "dist/core/utils/index.d.ts"
   ];

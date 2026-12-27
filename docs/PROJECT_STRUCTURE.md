@@ -176,7 +176,7 @@ majik-service/
 | Usage policy, event, period, aggregation and quota evaluator | `src/core/usage/` | Phase 6 implementation |
 | Runtime usage tests | `tests/unit/core/usage/` | Phase 6 coverage added |
 | Usage type tests | `tests/types/majik-service-usage.types.ts` | Phase 6 coverage added |
-| Public type tests | `tests/types/` | Phase 1–5 coverage added |
+| Public type tests | `tests/types/` | Phase 1–6 coverage added |
 
 ## Future-domain scaffolding
 
