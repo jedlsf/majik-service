@@ -1,6 +1,6 @@
 # MajikService 2.0 — Protocols
 
-> **Design status:** The standalone ServiceBooking V1 envelope, bounded parser and round-trip behavior are implemented in Phase 5. The MajikService and ServiceRentalAgreement envelopes remain proposals.
+> **Design status:** The standalone ServiceBooking V1 envelope, bounded parser and round-trip behavior are implemented in Phase 5. Phase 6 adds declarative usage configuration and caller-supplied usage event/evaluation contracts, but does not add an independent usage-event wire envelope or ledger protocol. The MajikService and ServiceRentalAgreement envelopes remain proposals.
 
 ## Version ownership
 
@@ -119,6 +119,13 @@ A rental agreement is not a SKU. It has its own protocol version:
 ```
 
 The complete DTO will include return/extension state and applicable charge snapshots. The example is illustrative, not a complete valid record.
+
+
+## Usage configuration and event boundaries
+
+Phase 6 adds `ServiceUsagePolicy` to service-owned declarative metadata. It can describe meter IDs/units, IANA quota periods, allowances, thresholds, rollover caps and MajikMoney overage rates. The policy remains part of service metadata until the MajikService envelope and parser are implemented in the later service-protocol phase; Phase 6 does not claim a separate service-usage schema version.
+
+A `ServiceUsageEvent` is a bounded caller-supplied input record with a stable caller-assigned ID, meter ID, integer quantity and offset-aware occurredAt instant. Applications persist and transport these records. The SDK creates a validated immutable event value and consumes supplied event batches in deterministic aggregation/quota functions, but does not serialize an event log, persist ingestion checkpoints or guarantee exactly-once processing. Cross-request idempotency and authoritative quota state remain application responsibilities.
 
 ## Money representation
 

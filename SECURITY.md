@@ -30,7 +30,7 @@ Temporary holds have explicit caller-supplied expiry timestamps. The SDK does no
 
 The V1 booking parser enforces a maximum JSON text size, validates bounded nested structures, rejects unknown fields and unsupported schema versions, and reconstructs Money DTOs through MajikMoney. This validation does not replace application authorization, tenant isolation or access control.
 
-Usage aggregation is deterministic over supplied events. It does not guarantee exactly-once ingestion, prevent duplicate event submission across processes or persist an authoritative quota ledger. Applications must implement durable event identity, deduplication, authorization and concurrent quota enforcement.
+Usage events are immutable, bounded inputs supplied by the application. Meter aggregation is deterministic over one supplied half-open calendar window. Duplicate IDs reject by default; `ignore-identical` suppresses only identical payloads within that one batch, and conflicting payloads always reject. This is not durable deduplication across requests or processes. Quota evaluation consumes an explicit previous-period carryover snapshot and returns a projection; it does not persist usage, transfer balances, reserve allowance, enforce concurrent requests or collect overage payments. Applications remain responsible for durable event identity, ingestion authorization, global deduplication, authoritative carryover calculation and atomic hard-limit enforcement.
 
 ## Money and financial outputs
 

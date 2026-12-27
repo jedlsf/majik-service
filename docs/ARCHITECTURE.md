@@ -14,10 +14,11 @@ Application
   |     +-- Optional declarative price plan and deterministic quote calculations
   |     +-- Optional service costing and unit-economics calculations
   |     +-- Optional time-zone availability and capacity policies
+  |     +-- Optional usage meters, quota windows, allowances and overage policy
   |
   +-- ServiceBooking (standalone operational record — Phase 5)
   +-- ServiceRentalAgreement (standalone operational record — later phase)
-  +-- ServiceUsageEvent (caller-persisted usage input — later phase)
+  +-- ServiceUsageEvent (caller-persisted usage input — Phase 6)
   |
   +-- MajikSKU: common catalogue model and base envelope
   +-- MajikMoney: currency-aware monetary model and arithmetic
@@ -217,9 +218,16 @@ The service factory accepts optional bookingPolicy configuration. MajikService.s
 
 The booking V1 envelope is independently versioned and implemented through serializeServiceBooking and parseServiceBooking. Every Money value is serialized to a canonical DTO and restored through MajikMoney.
 
-### Usage and rental
 
-Service usage events are caller-persisted inputs. Rental configuration belongs to a service definition; each agreement is a standalone record. Deposits remain separate from earned service revenue.
+### Usage and quotas
+
+Phase 6 adds an optional declarative `ServiceUsagePolicy` to service metadata. A policy owns bounded meter definitions and at most one quota per meter. Quotas define an IANA time-zone calendar period, included units, optional advisory soft threshold, optional hard threshold, a bounded rollover cap and optional MajikMoney overage pricing. Stable branded meter/event IDs are caller-assigned.
+
+Usage events are immutable, validated caller inputs. The SDK aggregates a bounded batch over a half-open period window, rejects duplicate IDs by default, and can ignore identical retries within that same batch. It calculates quota status, remaining allowance, overage and capped rollover from an explicit previous-carryover snapshot. It never stores events, mutates a quota ledger or claims distributed deduplication/concurrency guarantees.
+
+### Rental
+
+Rental configuration belongs to a service definition; each agreement is a standalone record. Deposits remain separate from earned service revenue.
 
 ### Planning and finance
 
