@@ -25,6 +25,16 @@ Application
   +-- MajikMoney: currency-aware monetary model and arithmetic
 ```
 
+## Public package boundary (Phase 11)
+
+The supported package surface is intentionally limited to three entry points:
+
+- `@thezelijah/majik-service` — root curated API.
+- `@thezelijah/majik-service/majik-service` — focused facade with the same named exports as the root.
+- `@thezelijah/majik-service/utils` — narrow utility facade for bounded JSON cloning and ServiceId helpers.
+
+The `package.json` export map is an allowlist with explicit declaration and ESM runtime targets. Compiled `dist/core/**` files are present only because public modules depend on them; they are not supported package subpaths. Consumers must not deep-import internal implementation files. The package tarball test checks this boundary at runtime and during external TypeScript declaration resolution.
+
 ## Dependency ownership
 
 ### MajikSKU
