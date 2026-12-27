@@ -1,9 +1,9 @@
-/**
- * Phase 6 — meters, quotas, usage event contracts, aggregation and overage calculations.
- *
- * This directory is scaffolded in Phase 1 so the v2 source tree is stable.
- * Its implementation and public exports are introduced in the roadmap phase
- * above. Do not add domain behavior to this placeholder or re-export it from
- * the public core facade before that phase is implemented and tested.
- */
-export {};
+export {
+  normalizeServiceUsageMeter,
+  normalizeServiceUsagePeriod,
+  normalizeServiceUsagePolicy
+} from "./service-usage-policy.js";
+export { createServiceUsageEvent } from "./service-usage-event.js";
+export { resolveServiceUsageWindow, normalizeServiceUsageWindow } from "./service-usage-period.js";
+export { aggregateServiceUsageEvents } from "./service-usage-aggregation.js";
+export { evaluateServiceUsageQuota } from "./service-usage-quota.js";
