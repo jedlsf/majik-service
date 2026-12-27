@@ -32,6 +32,16 @@ The V1 booking parser enforces a maximum JSON text size, validates bounded neste
 
 Usage events are immutable, bounded inputs supplied by the application. Meter aggregation is deterministic over one supplied half-open calendar window. Duplicate IDs reject by default; `ignore-identical` suppresses only identical payloads within that one batch, and conflicting payloads always reject. This is not durable deduplication across requests or processes. Quota evaluation consumes an explicit previous-period carryover snapshot and returns a projection; it does not persist usage, transfer balances, reserve allowance, enforce concurrent requests or collect overage payments. Applications remain responsible for durable event identity, ingestion authorization, global deduplication, authoritative carryover calculation and atomic hard-limit enforcement.
 
+## Rental safety boundaries
+
+A ServiceRentalAgreement is a validated standalone domain record, not an inventory reservation, custody transfer, inspection result or payment. Agreement IDs are caller-supplied. Asset references are opaque and bounded; do not place personal or sensitive customer information in them.
+
+Rental lifecycle operations use explicit offset-aware timestamps and captured policy snapshots. The SDK does not read the system clock or run expiry jobs. Checkout and return results do not reserve or release inventory and do not protect concurrent application writes. Applications must persist agreement transitions and asset allocations atomically within their own transaction boundary.
+
+Deposits are separate MajikMoney snapshots with a refundable flag. They are not automatically collected, refunded, forfeited, applied to late fees or recognized as revenue. Late fees are deterministic calculations from the captured rate and returnedAt, with bounded started intervals. Additional charges are explicit positive-Money records added after return; they are not findings of damage, missing equipment, cleaning needs or inspection outcomes. Payment collection, refunds, evidence, approval, tax and accounting treatment remain application-owned.
+
+The rental V1 parser enforces a maximum JSON text size, bounded arrays and fields, strict schema version and field allowlists, validates Money DTOs and verifies lifecycle and extension history. It does not replace tenant authorization, agreement acceptance, legal review or access control.
+
 ## Money and financial outputs
 
 All monetary operations use MajikMoney. Mixed currencies must be rejected unless an explicit conversion has already been performed by the application. Financial projections are estimates and must not be treated as ledger entries, tax advice, payment settlement or actual financial statements.

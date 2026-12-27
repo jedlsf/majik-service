@@ -1,6 +1,6 @@
 # MajikService 2.0 — Project Structure
 
-This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–6 implement pricing, costing, availability/capacity, standalone booking and usage/quota evaluation; rental, planning, finance and service-level serialization remain future domains.
+This document is the canonical overview of the repository layout. Phase 1 created the complete v2 domain tree. Phases 2–7 implement pricing, costing, availability/capacity, standalone booking, usage/quota evaluation and rental agreements; planning, finance and service-level serialization remain future domains.
 
 ## Repository tree
 
@@ -22,6 +22,7 @@ majik-service/
 │       │   ├── 2026-12-27-majik-service-phase-4-availability-capacity.md
 │       │   ├── 2026-12-27-majik-service-phase-5-booking.md
 │       │   ├── 2026-12-27-majik-service-phase-6-usage-quotas.md
+│       │   ├── 2026-12-27-majik-service-phase-7-rental.md
 │       │   └── 2026-12-26-majik-service-v2-phase-0-foundation.md
 │       └── specs/
 │           ├── 2026-12-26-majik-service-phase-2-pricing-design.md
@@ -29,6 +30,7 @@ majik-service/
 │           ├── 2026-12-27-majik-service-phase-4-availability-capacity-design.md
 │           ├── 2026-12-27-majik-service-phase-5-booking-design.md
 │           ├── 2026-12-27-majik-service-phase-6-usage-quotas-design.md
+│           ├── 2026-12-27-majik-service-phase-7-rental-design.md
 │           └── 2026-12-26-majik-service-v2-design.md
 ├── scripts/
 │   ├── check-doc-links.mjs
@@ -52,6 +54,7 @@ majik-service/
 │   │   │   ├── index.ts
 │   │   │   ├── service-booking.ts     # Booking status, schema version and limits
 │   │   │   ├── service-usage.ts       # Meter, event, quota and aggregation limits
+│   │   │   ├── service-rental.ts      # Rental policy, lifecycle and protocol limits
 │   │   │   └── service.ts             # Service, pricing, costing, availability and capacity limits
 │   │   ├── contracts/
 │   │   │   ├── index.ts
@@ -61,7 +64,8 @@ majik-service/
 │   │   │   ├── service-availability.ts
 │   │   │   ├── service-booking.ts
 │   │   │   ├── service-capacity.ts
-│   │   │   └── service-usage.ts
+│   │   │   ├── service-usage.ts
+│   │   │   └── service-rental.ts
 │   │   ├── costing/
 │   │   │   ├── index.ts
 │   │   │   ├── service-costing.ts
@@ -81,7 +85,10 @@ majik-service/
 │   │   ├── protocol/
 │   │   │   └── index.ts              # Phase 10 scaffold
 │   │   ├── rental/
-│   │   │   └── index.ts              # Phase 7 scaffold
+│   │   │   ├── index.ts
+│   │   │   ├── rental-policy.ts
+│   │   │   ├── rental-protocol.ts
+│   │   │   └── service-rental-agreement.ts
 │   │   ├── serialization/
 │   │   │   └── index.ts              # Phase 10 scaffold
 │   │   ├── types/
@@ -89,7 +96,8 @@ majik-service/
 │   │   │   ├── service-attributes.ts
 │   │   │   ├── service-booking-id.ts
 │   │   │   ├── service-id.ts
-│   │   │   └── service-usage-id.ts
+│   │   │   ├── service-usage-id.ts
+│   │   │   └── service-rental-id.ts
 │   │   ├── usage/
 │   │   │   ├── index.ts
 │   │   │   ├── service-usage-policy.ts
@@ -116,6 +124,7 @@ majik-service/
 │   │   ├── majik-service-availability.types.ts
 │   │   ├── majik-service-booking.types.ts
 │   │   ├── majik-service-usage.types.ts
+│   │   ├── majik-service-rental.types.ts
 │   │   └── majik-service.types.ts
 │   └── unit/
 │       └── core/
@@ -133,6 +142,8 @@ majik-service/
 │           │   └── service-capacity.test.ts
 │           ├── usage/
 │           │   └── service-usage.test.ts
+│           ├── rental/
+│           │   └── service-rental.test.ts
 │           ├── service-data.test.ts
 │           └── service-factory.test.ts
 ├── .gitignore
@@ -156,10 +167,10 @@ majik-service/
 | Area | Current files | State |
 | --- | --- | --- |
 | Service model | `src/core/majik-service.ts` | Phase 1 implemented |
-| Service, pricing, costing, availability, capacity, booking and usage contracts | `src/core/contracts/` | Phase 1–6 implemented |
-| Types and IDs | `src/core/types/` | Service, booking, usage meter and event IDs implemented through Phase 6 |
-| Constants and limits | `src/core/constants/` | Phase 1–6 implemented |
-| Factory | `src/core/factory/` | Phase 1–6 implemented |
+| Service, pricing, costing, availability, capacity, booking, usage and rental contracts | `src/core/contracts/` | Phase 1–7 implemented |
+| Types and IDs | `src/core/types/` | Service, booking, usage and rental IDs implemented through Phase 7 |
+| Constants and limits | `src/core/constants/` | Phase 1–7 implemented |
+| Factory | `src/core/factory/` | Phase 1–7 implemented |
 | Pricing normalization | `src/core/pricing/service-pricing.ts` | Phase 2 implemented |
 | Quote calculation | `src/core/pricing/service-pricing-quote.ts` | Phase 2 implemented |
 | Pricing validation | `src/core/validation/service-validation.ts` | Phase 2 implemented |
@@ -176,14 +187,17 @@ majik-service/
 | Usage policy, event, period, aggregation and quota evaluator | `src/core/usage/` | Phase 6 implementation |
 | Runtime usage tests | `tests/unit/core/usage/` | Phase 6 coverage added |
 | Usage type tests | `tests/types/majik-service-usage.types.ts` | Phase 6 coverage added |
-| Public type tests | `tests/types/` | Phase 1–6 coverage added |
+| Rental policy, agreement lifecycle and V1 protocol | `src/core/rental/` | Phase 7 implementation |
+| Runtime rental tests | `tests/unit/core/rental/` | Phase 7 coverage added |
+| Rental type tests | `tests/types/majik-service-rental.types.ts` | Phase 7 coverage added |
+| Public type tests | `tests/types/` | Phase 1–7 coverage added |
 
 ## Future-domain scaffolding
 
 - Every planned domain has a stable directory from Phase 1.
 - The pricing and costing placeholders have been replaced by the Phase 2 and Phase 3 implementation files.
-- Availability and capacity contain the Phase 4 policies, normalizers and evaluators. Booking contains standalone records, policy normalization/evaluation, lifecycle transitions and the independent V1 protocol. Usage contains declarative meters/quotas, event validation, IANA calendar windows, bounded duplicate-aware aggregation and explicit quota/overage evaluation. Rental, planning, finance and service-level serialization remain future phases.
-- The curated `src/core/index.ts` exports the implemented Phase 1–6 APIs.
+- Availability and capacity contain the Phase 4 policies, normalizers and evaluators. Booking contains standalone records, policy normalization/evaluation, lifecycle transitions and the independent V1 protocol. Usage contains declarative meters/quotas, event validation, IANA calendar windows, bounded duplicate-aware aggregation and explicit quota/overage evaluation. Rental contains service-owned policy normalization, standalone agreement lifecycle, deposit and charge snapshots, and the independent bounded V1 protocol. Planning, finance and service-level serialization remain future phases.
+- The curated `src/core/index.ts` exports the implemented Phase 1–7 APIs.
 - The package still exposes only the root, focused `majik-service` and curated `utils` subpaths; internal `src/core/**` paths are not package imports.
 - Runtime tests live in `tests/unit/`; consumer-facing compile-time contracts live in `tests/types/`.
 

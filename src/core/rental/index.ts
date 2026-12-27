@@ -1,9 +1,17 @@
-/**
- * Phase 7 — rental configuration, standalone rental agreements and rental lifecycle.
- *
- * This directory is scaffolded in Phase 1 so the v2 source tree is stable.
- * Its implementation and public exports are introduced in the roadmap phase
- * above. Do not add domain behavior to this placeholder or re-export it from
- * the public core facade before that phase is implemented and tested.
- */
-export {};
+/** Curated public exports for rental policy, standalone agreements and V1 protocol. */
+export {
+  normalizeServiceRentalDeposit,
+  normalizeServiceRentalPolicy,
+  normalizeServiceRentalPolicySnapshot
+} from "./rental-policy.js";
+export {
+  calculateServiceRentalLateCharge,
+  createServiceRentalAgreement,
+  createStandaloneServiceRentalAgreement,
+  ServiceRentalAgreement
+} from "./service-rental-agreement.js";
+export type { ServiceRentalOwner } from "./service-rental-agreement.js";
+export {
+  parseServiceRentalAgreement,
+  serializeServiceRentalAgreement
+} from "./rental-protocol.js";

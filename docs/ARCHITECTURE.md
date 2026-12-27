@@ -15,9 +15,10 @@ Application
   |     +-- Optional service costing and unit-economics calculations
   |     +-- Optional time-zone availability and capacity policies
   |     +-- Optional usage meters, quota windows, allowances and overage policy
+  |     +-- Optional rental policy and captured terms
   |
   +-- ServiceBooking (standalone operational record — Phase 5)
-  +-- ServiceRentalAgreement (standalone operational record — later phase)
+  +-- ServiceRentalAgreement (standalone operational record — Phase 7)
   +-- ServiceUsageEvent (caller-persisted usage input — Phase 6)
   |
   +-- MajikSKU: common catalogue model and base envelope
@@ -42,7 +43,7 @@ MajikMoney is the sole money representation for prices, future costs, deposits, 
 
 Phase 1 establishes the full planned `src/core` domain layout so later phases can add their implementations without moving the service foundation. The scaffold includes `pricing`, `costing`, `availability`, `capacity`, `booking`, `usage`, `rental`, `planning`, `finance`, `serialization` and `protocol`, alongside the active `capabilities`, `constants`, `contracts`, `factory`, `types`, `utils` and `validation` modules.
 
-Each future-domain folder initially contains only a documented `index.ts` placeholder with `export {};`. These placeholders are internal structure markers, not functional domain modules and not public package exports. The curated `src/core/index.ts` exports only implemented Phase 1 APIs. Future phases replace the placeholders with tested domain modules and add explicit exports when their contracts are ready.
+Future-domain folders initially contained documented index placeholders. Phases 2–7 replaced the pricing, costing, availability, capacity, booking, usage and rental placeholders with tested domain modules and added only their supported APIs to the curated `src/core/index.ts`. Planning, finance and service-level serialization remain scaffolded.
 
 The complete repository tree is maintained in [Project Structure](./PROJECT_STRUCTURE.md).
 
@@ -227,7 +228,13 @@ Usage events are immutable, validated caller inputs. The SDK aggregates a bounde
 
 ### Rental
 
-Rental configuration belongs to a service definition; each agreement is a standalone record. Deposits remain separate from earned service revenue.
+Rental policy is optional service metadata, while each rental is a standalone ServiceRentalAgreement with a caller-supplied branded ID. The factory validates rental policy and the service exposes atomic setRentalPolicy replacement plus createRentalAgreement. Creating an agreement captures the current policy and a separate deposit snapshot; future service policy edits do not rewrite existing agreements.
+
+Agreements retain the owning ServiceId, optional booking ID, explicit-offset period, IANA time-zone label, bounded opaque asset references, policy snapshot and lifecycle history. Checkout, extension, return and cancellation use explicit timestamps and reject invalid state or backwards time. Overdue is derived from a caller-supplied instant rather than a persisted clock-driven state.
+
+Late fees use the captured MajikMoney price per started interval with an explicit cap. Additional charges are caller-assessed positive MajikMoney records that may be added only after return. Deposits remain separate from earned revenue. The SDK does not own inventory, custody, inspection, damage adjudication, refunds, payment settlement or accounting recognition.
+
+The standalone rental V1 serializer and parser own their version independently from MajikSKU and ServiceBooking. They project Money to canonical integer-minor-unit DTOs, bound JSON input, reject unknown fields and verify lifecycle/extension consistency.
 
 ### Planning and finance
 
@@ -241,7 +248,7 @@ Input inspection must use own data descriptors and bounded plain-data graph chec
 
 ## Protocol ownership
 
-MajikService currently reuses the MajikSKU base JSON shape. A service-owned schema version and explicit parser remain part of the later protocol phase. ServiceBooking already owns an independent V1 envelope and parser; ServiceRentalAgreement will receive its own versioned protocol in a later phase.
+MajikService currently reuses the MajikSKU base JSON shape. A service-owned schema version and explicit parser remain part of the later protocol phase. ServiceBooking already owns an independent V1 envelope and parser; ServiceRentalAgreement owns an independent V1 envelope and bounded parser implemented in Phase 7.
 
 Booking Money values are projected to canonical MajikMoney JSON DTOs by the Phase 5 serializer and reconstructed through MajikMoney. Runtime capability instances and operational histories are never embedded in the service envelope.
 

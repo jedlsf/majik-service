@@ -18,3 +18,9 @@ export {
   isServiceUsageEventId
 } from "./service-usage-id.js";
 export type { ServiceUsageMeterId, ServiceUsageEventId } from "./service-usage-id.js";
+
+export {
+  assertServiceRentalAgreementId,
+  isServiceRentalAgreementId
+} from "./service-rental-id.js";
+export type { ServiceRentalAgreementId } from "./service-rental-id.js";

@@ -13,7 +13,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 ## Read before changing
 
-1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking and Phase 6 usage/quota design/plan documents under `docs/superpowers/`.
+1. Read `README.md`, `MASTERPLAN.md`, `ROADMAP.md`, `CHECKLIST.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/PROTOCOL.md` and the Phase 5 booking, Phase 6 usage/quota and Phase 7 rental design/plan documents under `docs/superpowers/`.
 2. Inspect package exports, dependencies, scripts and lockfile.
 3. Read the actual source and tests for the area being changed.
 4. Keep public docs synchronized with tested behavior.
@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Phase 6 implements stable usage meters, bounded caller-supplied events, calendar quota windows, allowances, limits, rollover and overage evaluation. Rental, planning, finance and service-level protocol placeholders remain unavailable until their phases are implemented and tested.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Phase 6 implements stable usage meters, bounded caller-supplied events, calendar quota windows, allowances, limits, rollover and overage evaluation. Phase 7 implements service-owned rental policies, standalone agreement lifecycle, deposits, late fees, additional charges and V1 rental serialization. Planning, finance and service-level protocol remain future domains.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
@@ -44,6 +44,16 @@ Repository guidance for developers and coding agents working on MajikService.
 - Compose service validation with `MajikSKUValidationResult.combine(super.validateSelf(), ...)`.
 - Keep runtime capabilities in `MajikSKUCapabilityRegistry`, outside metadata and JSON.
 - Preserve MajikSKU rollback/timestamp behavior for rejected updates.
+
+## Phase 7 rental
+
+- Store optional rentalPolicy on the service; keep each ServiceRentalAgreement standalone with a caller-assigned branded ID.
+- Capture the normalized policy and a separate deposit snapshot when an agreement is created; later service changes must not rewrite extant agreements.
+- Use explicit offset-aware instants and explicit IANA time-zone labels; never read the system clock.
+- Keep asset references opaque and bounded. Do not implement inventory reservations, inspections or damage adjudication in the SDK.
+- Calculate late fees from started intervals with MajikMoney; record additional charges only as explicit post-return Money records.
+- Keep deposits separate from earned revenue, collection, refund and settlement. Do not infer any accounting treatment.
+- Preserve rental V1 version ownership, canonical Money DTOs, bounded parsing, unknown-field rejection and round-trip tests.
 
 ## Phase 2 pricing
 

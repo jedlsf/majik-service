@@ -71,6 +71,10 @@ import type { ServiceBooking } from "./booking/service-booking.js";
 import { normalizeServiceBookingPolicy } from "./booking/booking-policy.js";
 import type { ServiceUsagePolicy } from "./contracts/service-usage.js";
 import { normalizeServiceUsagePolicy } from "./usage/service-usage-policy.js";
+import type { ServiceRentalPolicy, CreateServiceRentalAgreementInput } from "./contracts/service-rental.js";
+import { normalizeServiceRentalPolicy } from "./rental/rental-policy.js";
+import { createServiceRentalAgreement } from "./rental/service-rental-agreement.js";
+import type { ServiceRentalAgreement } from "./rental/service-rental-agreement.js";
 
 const INIT_FIELDS = new Set([
   "id",
@@ -575,6 +579,19 @@ export class MajikService<
     });
   }
 
+  /** Replace the complete rental policy captured by subsequently created agreements. */
+  setRentalPolicy(policy: ServiceRentalPolicy): this {
+    const normalized = normalizeServiceRentalPolicy(policy);
+    return this.update({
+      metadata: { rentalPolicy: normalized } as Partial<ServiceMetadata<TType, TAttributes>>
+    });
+  }
+
+  /** Create a standalone rental agreement tied to this service and its current policy. */
+  createRentalAgreement(input: CreateServiceRentalAgreementInput): ServiceRentalAgreement {
+    return createServiceRentalAgreement(this, input);
+  }
+
   /**
    * Create a standalone booking tied to this service. When availability or
    * capacity is configured, an explicit occupancy/resource snapshot is mandatory.
@@ -686,17 +703,43 @@ export class MajikService<
     return booking;
   }
 
-  /** Validate the complete service before returning the inherited base JSON shape. */
+  /** Validate base SKU fields against a plain-data projection of service Money values. */
+  override validateBase(): MajikSKUValidationResult {
+    const actualMetadata = this.metadata;
+    try {
+      this.metadata = createServiceMoneyProjection(
+        actualMetadata,
+        "MajikSKU service metadata"
+      ) as ServiceMetadata<TType, TAttributes>;
+      return super.validateBase();
+    } catch {
+      this.metadata = actualMetadata;
+      return super.validateBase();
+    } finally {
+      this.metadata = actualMetadata;
+    }
+  }
+
+  /** Return the base JSON fields with MajikMoney values projected to canonical DTOs. */
   override toBaseJSON(): MajikSKUBaseJSON<
     ServiceMetadata<TType, TAttributes>,
     ServiceSettings,
     TId
   > {
     this.assertValid();
-    return super.toBaseJSON();
+    const actualMetadata = this.metadata;
+    this.metadata = createServiceMoneyProjection(
+      actualMetadata,
+      "MajikSKU service metadata"
+    ) as ServiceMetadata<TType, TAttributes>;
+    try {
+      return super.toBaseJSON();
+    } finally {
+      this.metadata = actualMetadata;
+    }
   }
 
-  /** Validate the complete service before returning its base SKU JSON projection. */
+  /** Validate the complete service before returning the inherited base SKU JSON projection. */
   override toJSON(): MajikSKUBaseJSON<
     ServiceMetadata<TType, TAttributes>,
     ServiceSettings,

@@ -1,6 +1,6 @@
 # MajikService 2.0 — API Reference
 
-> **Implementation status:** Phases 0–5 are merged. Phase 6 usage and quota APIs are implemented on the consolidated review branch; run the full package check before treating that branch as verified. Rental, planning and service-level protocol remain roadmap targets.
+> **Implementation status:** Phases 0–6 are merged. Phase 7 rental APIs and focused tests are on the consolidated review branch; run the full package check before treating that branch as verified. Planning and service-level protocol remain roadmap targets.
 
 ## Package imports
 
@@ -349,12 +349,46 @@ Overage rounds billable units to the configured increment using `ceil`, `floor` 
 
 Usage event persistence, authorization, cross-request deduplication, carryover ledger writes, concurrent hard-limit enforcement and payment collection remain application-owned.
 
-## Later APIs — roadmap targets after Phase 6
+## Phase 7 — rental policies and agreements
 
-The following areas are not implemented by Phase 6:
+### Service rental policy
 
-- **Rental lifecycle:** standalone `ServiceRentalAgreement` records, checkout/return and extension transitions.
+ServiceMetadata.rentalPolicy and createService({ rentalPolicy }) accept an optional ServiceRentalPolicy. normalizeServiceRentalPolicy(value) validates the minimum/maximum duration, extension toggle/count, cancellation permission, optional deposit and optional late-fee policy. Durations are elapsed minutes; the defaults are a one-minute minimum and one-year maximum. Extensions default to disabled. When enabled, the default maximum count is one.
+
+A deposit contains a MajikMoney amount and a refundable flag. The late-fee policy contains intervalMinutes, unitPrice and an optional maximumIntervals cap. Deposit and late-fee amounts must use the same currency. The deposit is stored as a separate snapshot and is not revenue, a payment or a refund instruction. Use MAJIK_SERVICE_RENTAL_LIMITS for the public bounds and MAJIK_SERVICE_RENTAL_SCHEMA_VERSION for the standalone protocol version.
+
+### Standalone agreements and lifecycle
+
+Use assertServiceRentalAgreementId(value) / isServiceRentalAgreementId(value) for caller-assigned branded agreement identity. createServiceRentalAgreement(service, input) creates a standalone agreement from a service with a rental policy; createStandaloneServiceRentalAgreement(init) supports explicit construction/import. A service also exposes setRentalPolicy(policy) for atomic complete-policy replacement and createRentalAgreement(input) to bind its own service ID and capture current terms.
+
+An agreement captures the service ID, optional booking ID, offset-aware period, validated IANA time-zone label, bounded opaque asset references, policy snapshot and separate deposit snapshot. It is not embedded in service metadata. The time-zone label gives locality context; elapsed duration is calculated from explicit instants.
+
+Supported lifecycle methods are checkout(asOf), extend({ expectedReturnAt, asOf }), returnRental(asOf), and cancel({ asOf, reason? }). isOverdue(asOf) derives the overdue result without reading a system clock. Checkout is available only for reserved agreements at/after start and before expected return. Extensions are available only when enabled, before the current deadline and within captured count/duration caps. Return requires checked-out status and cannot precede checkout. Cancellation is available only for reserved agreements before their planned start when the captured policy permits it. All transitions reject time moving backwards.
+
+### Late fees and additional charges
+
+calculateServiceRentalLateCharge(policySnapshot, expectedReturnAt, returnedAt) calculates a charge for each started late interval, rounds up, applies the explicit/global interval cap and multiplies through MajikMoney. The agreement records this result on return when late-fee policy exists. It does not charge a payment method or consume a deposit.
+
+addAdditionalCharge({ id, description, amount, asOf }) records an explicit positive MajikMoney charge only after the agreement is returned. IDs and descriptions are bounded and unique within the agreement. Additional charges are not inferred from damage, missing assets, cleaning or inspection outcomes. Applications own evidence, approval, taxes, invoicing, collection and accounting.
+
+### Rental protocol
+
+serializeServiceRentalAgreement(agreement) returns the detached V1 ServiceRentalAgreement envelope. parseServiceRentalAgreement(value) accepts JSON text or a plain data object up to the configured protocol limit, rejects unsupported versions/unknown fields/invalid history and reconstructs each Money DTO as MajikMoney. The envelope includes period, assets, policy/deposit snapshot, extension history, lifecycle timestamps, late-charge snapshot and explicit additional charges.
+
+### Public rental functions
+
+- normalizeServiceRentalPolicy(value?), normalizeServiceRentalDeposit(value), normalizeServiceRentalPolicySnapshot(value?)
+- createServiceRentalAgreement(service, input), createStandaloneServiceRentalAgreement(init)
+- calculateServiceRentalLateCharge(policySnapshot, expectedReturnAt, returnedAt)
+- serializeServiceRentalAgreement(agreement), parseServiceRentalAgreement(value)
+
+Inventory, custody, physical inspections, damage adjudication, deposit collection/refunds/forfeiture, payment settlement and accounting recognition remain application-owned.
+
+## Later APIs — roadmap targets after Phase 7
+
+The following areas are not implemented by Phase 7:
+
 - **Planning/finance:** demand forecasts, supply plans and financial projections.
-- **Protocol:** service, booking and rental schema versions, parsing and serialization.
+- **Service protocol:** the MajikService envelope and parser, independent of the already implemented booking V1 and rental V1 standalone protocols.
 
 The application owns persistence, transactions, access control, payment collection, notifications, distributed locking, exactly-once event deduplication, audit storage and external directories. MajikService does not claim to provide these systems.

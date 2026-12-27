@@ -10,18 +10,18 @@ This roadmap describes the intended delivery order for the breaking MajikService
 | 3 | Costing | Service cost components, cost drivers, labor/resource costs, unit economics, margins and break-even calculations | Merged |
 | 4 | Availability and capacity | Time-zone-aware schedules, operating windows, blackout periods, durations, resource requirements, capacity plans and availability evaluation | Merged |
 | 5 | Booking | Standalone ServiceBooking model, policy checks, participant/resource references, holds, lifecycle transitions, quote snapshots and booking protocol | Merged |
-| 6 | Usage and quotas | Meter definitions, usage event contracts, quota windows, included allowances, limits, rollover and overage calculations | Consolidated implementation branch; verification pending |
-| 7 | Rental | Rental configuration, standalone agreements, deposits, checkout/return, extensions, late charges and rental protocol | Not started |
+| 6 | Usage and quotas | Meter definitions, usage event contracts, quota windows, included allowances, limits, rollover and overage calculations | Merged |
+| 7 | Rental | Rental configuration, standalone agreements, deposits, checkout/return, extensions, late fees, explicit additional charges and V1 rental protocol | Consolidated implementation branch; verification pending |
 | 8 | Planning | Demand forecasts and supply/capacity plans for bookings, billable time, participants, usage and rental periods | Not started |
 | 9 | Financial modelling | Period projections, service revenue, direct costs, gross profit, contribution, utilization, break-even and scenario adjustments | Not started |
-| 10 | Protocol and serialization | Complete service/rental serialization and remaining cross-domain protocol guarantees; booking V1 is implemented in Phase 5 | Partially implemented; service and rental envelopes pending |
+| 10 | Protocol and serialization | Complete service serialization and remaining cross-domain protocol guarantees; booking V1 and rental agreement V1 are implemented | Partially implemented; service envelope pending |
 | 11 | Public API and package readiness | Root/focused/utils facades, package exports, declaration checks, tarball consumer tests and package metadata | Facades and smoke-test coverage in place; final package verification pending |
 | 12 | Security hardening | Adversarial input, size/depth limits, mutation rollback, accessor/proxy and protocol-boundary testing | Not started |
-| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 6; verification and release review pending |
+| 13 | Documentation and release readiness | API/architecture/protocol/security docs, examples, full verification, independent review and 2.0.0 release decision | Documentation maintained through Phase 7; verification and release review pending |
 
 ## Current implementation progress
 
-Phases 0–5 are merged to main. Phase 6 has a consolidated implementation branch covering stable meters, bounded events, IANA calendar quota windows, explicit allowances and limits, caller-supplied rollover, duplicate-aware aggregation and MajikMoney overage calculations. Runtime and type tests are authored; full local verification remains outstanding and the 2.0.0 release gate is still closed.
+Phases 0–6 are merged to main. Phase 7 has a consolidated implementation branch covering service-owned rental policy, standalone agreements, captured policy/deposit snapshots, checkout, return, extensions, overdue evaluation, deterministic MajikMoney late fees, explicit post-return additional charges and a bounded V1 rental protocol. Runtime and type tests are authored; full local verification remains outstanding and the 2.0.0 release gate is still closed.
 
 ## Cross-phase rules
 

@@ -83,7 +83,7 @@ A service may define meters, quota periods, included allowances, soft or hard li
 
 ## Rental boundaries
 
-Rental configuration belongs to a service definition; each actual rental is represented by a separate ServiceRentalAgreement. The model covers scheduled rental periods, checkout/return state, extensions, deposits, and explicit additional charges. Refundable deposits are distinguished from earned service revenue in quote and projection outputs.
+Rental configuration belongs to a service definition; each actual rental is represented by a separate ServiceRentalAgreement. The agreement captures a bounded period, optional booking link, opaque asset references, policy snapshot, deposit snapshot, checkout/return state, extensions, late-charge result and explicit post-return additional charges. Deposits are kept separate from earned service revenue; settlement and accounting recognition are application-owned.
 
 Physical asset inventory, inspection evidence, damage adjudication, payment refunds, and legal rental terms remain application-owned integrations or records.
 
@@ -139,7 +139,7 @@ MajikService is not:
 
 ## Implementation progress
 
-As of 27 December 2026, Phases 0–5 have been merged. Phase 6 usage and quota implementation is being delivered as one consolidated review branch. It adds declarative service-owned meter/quota policy and deterministic evaluation over caller-supplied usage-event snapshots; persistence, ingestion and concurrency enforcement remain application-owned. Runtime and type tests are authored, but the branch remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
+As of 27 December 2026, Phases 0–6 have been merged. Phase 7 rental implementation is being delivered as one consolidated review branch. It adds service-owned rental policy, standalone caller-identified agreements, policy/deposit snapshots, bounded assets and extension history, explicit lifecycle transitions, deterministic late-fee calculations, explicit post-return additional charges and a standalone V1 protocol. Inventory, inspection, payment, refunds, settlement and accounting remain application-owned. Runtime and type tests are authored, but the branch remains unverified until the full repository check and review pass. This progress note does not alter the architecture or release acceptance criteria above.
 
 ## Relationship to implementation planning
 

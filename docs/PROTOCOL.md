@@ -1,6 +1,6 @@
 # MajikService 2.0 — Protocols
 
-> **Design status:** The standalone ServiceBooking V1 envelope, bounded parser and round-trip behavior are implemented in Phase 5. Phase 6 adds declarative usage configuration and caller-supplied usage event/evaluation contracts, but does not add an independent usage-event wire envelope or ledger protocol. The MajikService and ServiceRentalAgreement envelopes remain proposals.
+> **Implementation status:** The standalone ServiceBooking V1 envelope is implemented in Phase 5 and the standalone ServiceRentalAgreement V1 envelope is implemented in Phase 7. Phase 6 usage events remain caller-supplied values without a separate SDK ledger/wire protocol. The MajikService envelope remains future work.
 
 ## Version ownership
 
@@ -15,9 +15,9 @@ The version ownership is:
 
 - `MAJIK_SERVICE_SCHEMA_VERSION` — proposed for the later service-envelope phase.
 - `MAJIK_SERVICE_BOOKING_SCHEMA_VERSION` — implemented as V1 in Phase 5.
-- `MAJIK_SERVICE_RENTAL_SCHEMA_VERSION` — proposed for the rental phase.
+- `MAJIK_SERVICE_RENTAL_SCHEMA_VERSION` — implemented as V1 in Phase 7.
 
-The booking parser rejects any schema version other than V1. Service and rental versions will be fixed with their implementations and round-trip tests.
+The booking and rental parsers reject any schema version other than V1. Service-envelope versioning remains part of the later service protocol phase.
 
 ## Service envelope
 
@@ -98,28 +98,56 @@ The serializer emits this field set. The parser rejects unknown fields and unsup
 
 ## Standalone rental envelope
 
-A rental agreement is not a SKU. It has its own protocol version:
+A rental agreement is not a SKU. Its standalone V1 envelope has an independent schema version and includes the full supported lifecycle, captured terms and charge state:
 
-```json
+~~~json
 {
   "schemaVersion": 1,
   "__type": "ServiceRentalAgreement",
   "__object": "json",
-  "id": "rental-2026-0001",
-  "serviceId": "studio-hourly",
-  "bookingId": "booking-2026-0001",
+  "id": "rental-2027-0001",
+  "serviceId": "camera-rental",
+  "bookingId": null,
   "status": "reserved",
   "period": {
-    "start": "2026-12-27T02:00:00.000Z",
-    "expectedReturn": "2026-12-28T02:00:00.000Z",
+    "startAt": "2027-01-05T02:00:00.000Z",
+    "expectedReturnAt": "2027-01-05T06:00:00.000Z",
     "timeZone": "Asia/Manila"
   },
-  "depositSnapshot": null
+  "assets": [
+    { "reference": "camera-body-001", "quantity": 1 }
+  ],
+  "policySnapshot": {
+    "minimumDurationMinutes": 60,
+    "maximumDurationMinutes": 720,
+    "allowExtensions": true,
+    "maximumExtensions": 2,
+    "allowCancellation": true,
+    "lateFee": {
+      "intervalMinutes": 60,
+      "unitPrice": { "__type": "MajikMoney", "amount": "5000", "currency": "PHP" },
+      "maximumIntervals": 6
+    }
+  },
+  "depositSnapshot": {
+    "amount": { "__type": "MajikMoney", "amount": "50000", "currency": "PHP" },
+    "refundable": true
+  },
+  "extensions": [],
+  "createdAt": "2027-01-04T00:00:00.000Z",
+  "updatedAt": "2027-01-04T00:00:00.000Z",
+  "checkedOutAt": null,
+  "returnedAt": null,
+  "cancelledAt": null,
+  "cancellationReason": null,
+  "lateCharge": null,
+  "additionalCharges": []
 }
-```
+~~~
 
-The complete DTO will include return/extension state and applicable charge snapshots. The example is illustrative, not a complete valid record.
+The rental parser accepts a bounded plain data object or JSON text, rejects unknown fields and unsupported versions, validates all nested records and Money DTOs, and verifies extension history against the final expected-return boundary. Its text limit is 1 MiB. Optional booking identity is serialized as a string or null; optional lifecycle timestamps, cancellation reason, late charge and deposit snapshot use explicit nulls. Extension and additional-charge collections are always arrays.
 
+The period uses offset-aware instants; the time-zone value records locality context and is validated as an IANA identifier. It does not resolve wall-clock values. Deposits are a separate snapshot and are not settlement instructions. Late fees are captured calculations. Additional charges are explicit caller-supplied post-return records, not damage findings or proof of payment.
 
 ## Usage configuration and event boundaries
 
