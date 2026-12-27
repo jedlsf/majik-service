@@ -547,7 +547,7 @@ describe("Phase 9 financial projections", () => {
       scenarios: [{
         id: "too-many",
         name: "Too many adjustments",
-        adjustments: Array.from({ length: 1_001 }, (_, index) => ({
+        adjustments: Array.from({ length: 501 }, (_, index) => ({
           id: "adjustment-" + String(index),
           name: "Adjustment " + String(index),
           periodId: forecast.periods[0]!.period.id,
@@ -555,7 +555,7 @@ describe("Phase 9 financial projections", () => {
           amount: money(1)
         }))
       }]
-    })).toThrow(/maximum of 1000/i);
+    })).toThrow(/maximum of 500/i);
 
     expect(() => service.projectFinancials({
       ...base,
@@ -601,8 +601,8 @@ describe("Phase 9 financial projections", () => {
       name: "Other Service",
       category: "Financial Tests",
       type: "event",
-      pricing: service.metadata.pricing,
-      costing: service.metadata.costing
+      pricing: service.metadata.pricing!,
+      costing: service.metadata.costing!
     });
     expect(() => otherService.projectFinancials({
       demandForecast: forecast,

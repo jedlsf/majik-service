@@ -2,7 +2,7 @@
 export const MAJIK_SERVICE_FINANCIAL_LIMITS = Object.freeze({
   periods: 1_000,
   scenarios: 50,
-  adjustmentsPerScenario: 1_000,
+  adjustmentsPerScenario: 500,
   idLength: 128,
   nameLength: 200,
   maximumAggregateQuantity: 500_000_000_000,
