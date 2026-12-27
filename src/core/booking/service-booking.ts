@@ -537,6 +537,10 @@ function validateHistory(
  * Standalone booking record with caller-owned identity and deterministic
  * lifecycle transitions. It intentionally contains no persistence or locking.
  */
+/**
+ * Standalone, caller-identified booking record with a validated schedule,
+ * participant and resource references, captured policy and guarded lifecycle.
+ */
 export class ServiceBooking {
   readonly id: ReturnType<typeof assertServiceBookingId>;
   readonly serviceId: ReturnType<typeof assertServiceId>;
@@ -547,7 +551,13 @@ export class ServiceBooking {
   #capturedPricingSnapshot: ServiceBookingPriceSnapshot | undefined;
   readonly createdAt: string;
   #state: BookingState;
-
+  /**
+   * Create a booking from caller-supplied identity, schedule and initial state.
+   *
+   * @param init - Complete booking data, including the owning service ID and explicit timestamps.
+   * @throws {TypeError} If required fields or supplied records have an unsupported shape.
+   * @throws {RangeError} If the schedule, policy snapshot or lifecycle state is inconsistent.
+   */
   constructor(init: ServiceBookingInit) {
     const snapshot = cloneServiceMoneyData(init, "booking init");
     const record = readRecord(
@@ -644,18 +654,23 @@ export class ServiceBooking {
   }
 
   /** Current lifecycle status. */
+  /** Current lifecycle status of this booking. */
   get status(): BookingStatus { return this.#state.status; }
 
+  /** Detached participant references and bounded optional details. */
   /** Detached participant references and bounded optional details. */
   get participants(): readonly ServiceBookingParticipant[] { return cloneServiceData(this.#participantRecords); }
 
   /** Detached opaque resource allocations. */
+  /** Detached opaque resource allocations. */
   get resources(): readonly ServiceBookingResource[] { return cloneServiceData(this.#resourceRecords); }
 
   /** Detached policy snapshot captured at creation. */
+  /** Detached policy snapshot captured when the booking was created. */
   get policySnapshot(): NormalizedServiceBookingPolicy { return cloneServiceData(this.#capturedPolicySnapshot); }
 
   /** Detached quote snapshot; MajikMoney instances remain intact. */
+  /** Detached quote snapshot captured when the booking was created. */
   get pricingSnapshot(): ServiceBookingPriceSnapshot | undefined {
     return this.#capturedPricingSnapshot === undefined
       ? undefined
@@ -663,19 +678,27 @@ export class ServiceBooking {
   }
 
   /** Detached current schedule. */
+  /** Detached current booking schedule. */
   get schedule(): ServiceBookingSchedule { return cloneServiceData(this.#state.schedule); }
 
+  /** Last explicit lifecycle or schedule update time. */
   /** Last explicit lifecycle or schedule update time. */
   get updatedAt(): string { return this.#state.updatedAt; }
 
   /** Hold deadline, when this booking was created as a temporary hold. */
+  /** Hold deadline, when this booking was created as a temporary hold. */
   get holdExpiresAt(): string | undefined { return this.#state.holdExpiresAt; }
 
   /** Lifecycle timestamps are absent until their transition occurs. */
+  /** Time at which this booking was confirmed, if confirmation has occurred. */
   get confirmedAt(): string | undefined { return this.#state.confirmedAt; }
+  /** Time at which the booking was cancelled, if cancellation has occurred. */
   get cancelledAt(): string | undefined { return this.#state.cancelledAt; }
+  /** Time at which the booking was completed, if completion has occurred. */
   get completedAt(): string | undefined { return this.#state.completedAt; }
+  /** Time at which a temporary booking hold expired, if expiry has occurred. */
   get expiredAt(): string | undefined { return this.#state.expiredAt; }
+  /** Optional reason captured when the booking was cancelled. */
   get cancellationReason(): string | undefined { return this.#state.cancellationReason; }
 
   /** Transition a pending booking or unexpired hold to confirmed. */
@@ -817,6 +840,7 @@ export class ServiceBooking {
     };
   }
 
+  /** Validate a lifecycle timestamp against creation time and the previous update. */
   private assertTransitionTime(asOf: string, instant: number): void {
     if (instant < parseServiceInstant(this.#state.updatedAt, "booking.updatedAt")) {
       throw new RangeError("A booking transition cannot move time backwards.");
@@ -834,11 +858,13 @@ Object.freeze(ServiceBooking.prototype);
 Object.freeze(ServiceBooking);
 
 /** Create a standalone booking. The identifier and all timestamps are caller-supplied. */
+/** Create a validated standalone booking from complete caller-supplied data. */
 export function createServiceBooking(init: ServiceBookingInit): ServiceBooking {
   return new ServiceBooking(init);
 }
 
 /** Validate and detach a complete live MajikMoney quote snapshot for booking use. */
+/** Validate and detach a booking quote snapshot while preserving live MajikMoney values. */
 export function normalizeServiceBookingPriceSnapshot(value: unknown): ServiceBookingPriceSnapshot {
   const normalized = normalizePriceSnapshot(value);
   if (normalized === undefined) throw new TypeError("pricingSnapshot is required.");

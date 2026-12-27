@@ -28,6 +28,7 @@ function readOptions(value: unknown): ServiceUsageDuplicatePolicy {
 }
 
 /** Aggregate a caller-supplied event batch for one meter and one half-open window. */
+/** Aggregate bounded usage events for one meter and half-open window using the configured duplicate-ID policy. */
 export function aggregateServiceUsageEvents(
   meterValue: ServiceUsageMeter,
   windowValue: ServiceUsageWindow,

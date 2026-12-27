@@ -142,6 +142,7 @@ function readMoney(value: unknown, field: string): ValidatedMoney {
 }
 
 /** Validate and detach a security-deposit snapshot. */
+/** Validate and detach one refundable or non-refundable rental deposit definition. */
 export function normalizeServiceRentalDeposit(value: unknown): ServiceRentalDeposit {
   const snapshot = cloneServiceMoneyData(value, "rentalPolicy.deposit");
   const record = readRecord(
@@ -194,6 +195,7 @@ function normalizeLateFee(value: unknown): {
 }
 
 /** Normalize a complete rental policy and resolve conservative defaults. */
+/** Validate and return the complete service rental policy with supported defaults resolved. */
 export function normalizeServiceRentalPolicy(
   value: unknown = {}
 ): NormalizedServiceRentalPolicy {
@@ -272,6 +274,7 @@ export function normalizeServiceRentalPolicy(
 }
 
 /** Normalize the policy rules captured by an agreement (excluding its separate deposit snapshot). */
+/** Validate a captured rental policy snapshot without changing the terms of an existing agreement. */
 export function normalizeServiceRentalPolicySnapshot(
   value: unknown = {}
 ): ServiceRentalPolicySnapshot {

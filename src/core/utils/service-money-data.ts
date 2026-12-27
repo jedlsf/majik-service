@@ -220,6 +220,7 @@ function cloneNode(
 }
 
 /** Clone bounded service data while preserving validated immutable MajikMoney instances. */
+/** Clone bounded service data while preserving and validating schema-owned MajikMoney instances. */
 export function cloneServiceMoneyData<TValue>(
   value: TValue,
   fieldName = "service data"
@@ -244,6 +245,7 @@ export function cloneServiceMoneyData<TValue>(
 }
 
 /** Create a bounded plain-data view for MajikSKU validation, projecting MajikMoney to DTO records. */
+/** Build a detached plain-data projection of service metadata with known MajikMoney fields converted to canonical DTOs. */
 export function createServiceMoneyProjection(
   value: unknown,
   fieldName = "service data"

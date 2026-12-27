@@ -20,6 +20,7 @@ function utf8ByteLength(value: string, maximumBytes: number): number {
 }
 
 /** Reject duplicate decoded object keys before JSON.parse applies last-key-wins semantics. */
+/** Parse bounded JSON text after rejecting duplicate decoded object keys and structural inputs outside the configured limits. */
 export function parseStrictJson(source: string, maximumBytes: number, fieldName: string): unknown {
   if (utf8ByteLength(source, maximumBytes) > maximumBytes) {
     throw new RangeError(fieldName + " JSON exceeds the configured protocol byte limit of " + maximumBytes + ".");

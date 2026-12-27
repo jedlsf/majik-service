@@ -20,6 +20,9 @@ import type {
 } from "../types/service-planning-id.js";
 
 /** Explicit non-operating adjustment applied after the base service estimate. */
+/**
+ * Whether a named financial scenario adjustment adds other income or other expense.
+ */
 export type ServiceFinancialAdjustmentKind = "other-income" | "other-expense";
 
 /**
@@ -37,6 +40,9 @@ export interface ServiceFinancialPeriodInput {
 }
 
 /** A bounded caller-supplied income or expense adjustment for one period. */
+/**
+ * One explicit amount and category applied to a financial scenario.
+ */
 export interface ServiceFinancialScenarioAdjustmentInput {
   readonly id: string;
   readonly name: string;
@@ -47,6 +53,9 @@ export interface ServiceFinancialScenarioAdjustmentInput {
 }
 
 /** A named, non-persistent alternative estimate layered over the base projection. */
+/**
+ * Named collection of caller-supplied adjustments for a financial projection.
+ */
 export interface ServiceFinancialScenarioInput {
   readonly id: string;
   readonly name: string;
@@ -54,6 +63,9 @@ export interface ServiceFinancialScenarioInput {
 }
 
 /** Inputs required to build a projection for matching demand and supply periods. */
+/**
+ * Matched forecast, supply plan and explicit period pricing/costing inputs for projection.
+ */
 export interface ServiceFinancialProjectionInput {
   readonly demandForecast: ServiceDemandForecast;
   readonly supplyPlan: ServiceSupplyPlan;
@@ -62,6 +74,9 @@ export interface ServiceFinancialProjectionInput {
 }
 
 /** Derived financial and capacity result for one planning interval. */
+/**
+ * Calculated revenue, tax, deposit, cost and profitability figures for one period.
+ */
 export interface ServiceFinancialPeriodProjection {
   readonly period: ServicePlanningPeriod;
   readonly minimumDemand: number;
@@ -93,6 +108,9 @@ export interface ServiceFinancialPeriodProjection {
 }
 
 /** One scenario's interval-level adjustment result. */
+/**
+ * Period-level result after applying one named scenario's adjustments.
+ */
 export interface ServiceFinancialScenarioPeriodProjection {
   readonly period: ServicePlanningPeriod;
   readonly otherIncome: MajikMoney;
@@ -101,6 +119,9 @@ export interface ServiceFinancialScenarioPeriodProjection {
 }
 
 /** Consolidated result for one named alternative scenario. */
+/**
+ * Aggregate period results and totals for one named financial scenario.
+ */
 export interface ServiceFinancialScenarioProjection {
   readonly id: string;
   readonly name: string;
@@ -158,7 +179,13 @@ export interface ServiceFinancialProjection {
 }
 
 /** Optional pricing extension registry used by configured extension components. */
+/**
+ * Runtime extension callbacks supplied to financial projection quote calculations.
+ */
 export type ServiceFinancialPricingExtensions = ServicePricingExtensionRegistry;
 
 /** Cost estimate type retained for consumers composing their own financial summaries. */
+/**
+ * Cost estimate value used as an input to a service financial projection.
+ */
 export type ServiceFinancialCostEstimate = ServiceCostEstimate;

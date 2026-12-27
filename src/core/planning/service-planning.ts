@@ -322,6 +322,7 @@ function normalizeForecast(value: unknown, usagePolicy?: ServiceUsagePolicy): Se
 }
 
 /** Normalize a bounded demand forecast. Usage measures are checked against usagePolicy when provided. */
+/** Validate and return a detached canonical demand forecast with normalized planning periods. */
 export function normalizeServiceDemandForecast(
   value: unknown,
   usagePolicy?: ServiceUsagePolicy
@@ -330,6 +331,7 @@ export function normalizeServiceDemandForecast(
 }
 
 /** Create a detached caller-owned demand forecast; the SDK does not persist it. */
+/** Create a standalone demand forecast after binding and validating its owning service ID. */
 export function createStandaloneServiceDemandForecast(
   input: ServiceDemandForecastInput,
   usagePolicy?: ServiceUsagePolicy
@@ -364,6 +366,7 @@ function normalizeSupplyPlan(value: unknown, usagePolicy?: ServiceUsagePolicy): 
 }
 
 /** Normalize a bounded supply/capacity plan. Usage measures are checked against usagePolicy when provided. */
+/** Validate and return a detached canonical supply plan with normalized planning periods. */
 export function normalizeServiceSupplyPlan(
   value: unknown,
   usagePolicy?: ServiceUsagePolicy
@@ -372,6 +375,7 @@ export function normalizeServiceSupplyPlan(
 }
 
 /** Create a detached caller-owned supply plan; the SDK does not persist it. */
+/** Create a standalone supply plan after binding and validating its owning service ID. */
 export function createStandaloneServiceSupplyPlan(
   input: ServiceSupplyPlanInput,
   usagePolicy?: ServiceUsagePolicy
@@ -476,6 +480,7 @@ export function evaluateServicePlanning(
 }
 
 /** Read-only type guard for a canonical planning period value. */
+/** Check whether an unknown value is a canonical service planning period. */
 export function isServicePlanningPeriod(value: unknown): value is ServicePlanningPeriod {
   try {
     const record = readRecord(

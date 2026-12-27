@@ -1,6 +1,12 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
 
+/**
+ * Whether a service cost is direct or indirect.
+ */
 export type ServiceCostClassification = "direct" | "indirect";
+/**
+ * Quantity driver used to calculate a variable, labour or resource cost.
+ */
 export type ServiceCostDriver =
   | "quantity"
   | "time"
@@ -9,9 +15,18 @@ export type ServiceCostDriver =
   | "resource"
   | "usage"
   | "period";
+/**
+ * Time units accepted by labour cost components.
+ */
 export type ServiceCostTimeUnit = "minute" | "hour" | "day";
+/**
+ * Rounding rules for converting labour time into billable increments.
+ */
 export type ServiceCostTimeRounding = "ceil" | "floor" | "nearest";
 
+/**
+ * Fields shared by all service cost components.
+ */
 export interface ServiceCostComponentBase {
   readonly id: string;
   readonly name: string;
@@ -19,12 +34,18 @@ export interface ServiceCostComponentBase {
   readonly category?: string;
 }
 
+/**
+ * A fixed MajikMoney cost allocated once across the estimate scope.
+ */
 export interface ServiceFixedCostComponent extends ServiceCostComponentBase {
   readonly kind: "fixed";
   /** Fixed amount allocated once across the complete estimate scope. */
   readonly amount: MajikMoney;
 }
 
+/**
+ * A unit cost multiplied by an explicit quantity from a configured driver.
+ */
 export interface ServiceVariableCostComponent extends ServiceCostComponentBase {
   readonly kind: "variable";
   readonly driver: ServiceCostDriver;
@@ -32,6 +53,9 @@ export interface ServiceVariableCostComponent extends ServiceCostComponentBase {
   readonly unitCost: MajikMoney;
 }
 
+/**
+ * A time-based labour cost with an explicit unit, increment and rounding rule.
+ */
 export interface ServiceLaborCostComponent extends ServiceCostComponentBase {
   readonly kind: "labor";
   readonly unit: ServiceCostTimeUnit;
@@ -42,6 +66,9 @@ export interface ServiceLaborCostComponent extends ServiceCostComponentBase {
   readonly maximumBillableUnits?: number;
 }
 
+/**
+ * A resource cost multiplied by an explicit resource, time or usage quantity.
+ */
 export interface ServiceResourceCostComponent extends ServiceCostComponentBase {
   readonly kind: "resource";
   readonly driver: Exclude<ServiceCostDriver, "quantity">;
@@ -49,23 +76,35 @@ export interface ServiceResourceCostComponent extends ServiceCostComponentBase {
   readonly unitCost: MajikMoney;
 }
 
+/**
+ * Discriminated union of the supported fixed, variable, labour and resource cost components.
+ */
 export type ServiceCostComponent =
   | ServiceFixedCostComponent
   | ServiceVariableCostComponent
   | ServiceLaborCostComponent
   | ServiceResourceCostComponent;
 
+/**
+ * Complete declarative service cost plan with one currency and a bounded component collection.
+ */
 export interface ServiceCosting {
   /** Currency used by every amount in this plan. */
   readonly currency: string;
   readonly components: readonly ServiceCostComponent[];
 }
 
+/**
+ * Explicit quantities used to calculate an aggregate service cost estimate.
+ */
 export interface ServiceCostEstimateInput {
   /** Aggregate driver quantities for the complete estimate scope, keyed by component ID. */
   readonly quantities?: Readonly<Record<string, number>>;
 }
 
+/**
+ * Calculated cost detail for one configured service cost component.
+ */
 export interface ServiceCostEstimateLine {
   readonly id: string;
   readonly name: string;
@@ -80,6 +119,9 @@ export interface ServiceCostEstimateLine {
   readonly amount: MajikMoney;
 }
 
+/**
+ * Aggregate service cost estimate with reconciled fixed, variable, direct, indirect and total costs.
+ */
 export interface ServiceCostEstimate {
   readonly currency: string;
   readonly lines: readonly ServiceCostEstimateLine[];
@@ -90,6 +132,9 @@ export interface ServiceCostEstimate {
   readonly totalCost: MajikMoney;
 }
 
+/**
+ * Revenue, unit count and cost inputs used to calculate service unit economics.
+ */
 export interface ServiceUnitEconomicsInput {
   /** Aggregate earned service revenue for the same scope as costInput. */
   readonly revenue: MajikMoney;
@@ -98,6 +143,9 @@ export interface ServiceUnitEconomicsInput {
   readonly costInput: ServiceCostEstimateInput;
 }
 
+/**
+ * Derived profitability, contribution, margin, markup, per-unit and break-even measures.
+ */
 export interface ServiceUnitEconomics {
   readonly currency: string;
   readonly units: number;

@@ -121,6 +121,7 @@ function quoteFromDTO(value: unknown): ServicePriceQuote {
 }
 
 /** Return a validated, detached booking JSON envelope. */
+/** Validate and project a standalone booking into its versioned JSON envelope with canonical Money DTOs. */
 export function serializeServiceBooking(booking: ServiceBooking): ServiceBookingJSON {
   if (
     !(booking instanceof ServiceBooking) ||

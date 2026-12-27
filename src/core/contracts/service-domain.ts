@@ -23,6 +23,9 @@ import type { ServiceAttributes } from "../types/service-attributes.js";
 import type { ServiceId } from "../types/service-id.js";
 
 /** Service-specific metadata layered on MajikSKU's common catalogue metadata. */
+/**
+ * Service-owned metadata, including typed attributes and optional pricing, costing, availability and operating policies.
+ */
 export interface ServiceMetadata<
   TType extends string = ServiceType,
   TAttributes extends ServiceAttributes = ServiceAttributes
@@ -46,12 +49,18 @@ export interface ServiceMetadata<
 }
 
 /** Service settings retain MajikSKU lifecycle and visibility contracts. */
+/**
+ * Lifecycle, visibility and shared SKU settings for a service.
+ */
 export type ServiceSettings = MajikSKUSettings<
   ServiceStatus,
   ServiceVisibility
 >;
 
 /** Initialization contract for a concrete MajikService instance. */
+/**
+ * Complete constructor input for creating a validated MajikService instance.
+ */
 export interface MajikServiceInit<
   TType extends string = ServiceType,
   TId extends ServiceId = ServiceId,
@@ -67,6 +76,9 @@ export interface MajikServiceInit<
 }
 
 /** Shallow update contract following MajikSKU update semantics. */
+/**
+ * Supported partial update fields for an existing MajikService instance.
+ */
 export interface MajikServiceUpdate<
   TType extends string = ServiceType,
   TAttributes extends ServiceAttributes = ServiceAttributes
@@ -76,6 +88,9 @@ export interface MajikServiceUpdate<
   > {}
 
 /** Compact input accepted by the service factory. IDs remain caller-owned. */
+/**
+ * Convenience input accepted by the MajikService factory; shared fields receive documented defaults.
+ */
 export interface CreateMajikServiceInput<
   TType extends string = string,
   TId extends ServiceId = ServiceId,

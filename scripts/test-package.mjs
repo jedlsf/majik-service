@@ -41,7 +41,7 @@ assert.equal(manifest.repository.url, "git+https://github.com/jedlsf/majik-servi
 assert.ok(manifest.description.length > 0);
 assert.ok(manifest.keywords.length > 0);
 assert.equal(new Set(manifest.keywords).size, manifest.keywords.length);
-for (const requiredFile of ["dist", "README.md", "LICENSE", "SECURITY.md", "docs"]) {
+for (const requiredFile of ["dist", "README.md", "INSTALLATION_GUIDE.md", "API_REFERENCE.md", "CLI_README.md", "CONTRIBUTING.md", "LICENSE", "SECURITY.md", "docs/ARCHITECTURE.md"]) {
   assert.ok(manifest.files.includes(requiredFile), "Package files allowlist is missing " + requiredFile + ".");
 }
 const isWindows = process.platform === "win32";
@@ -177,41 +177,13 @@ try {
   const expectedFiles = [
     "package.json",
     "README.md",
-    "MASTERPLAN.md",
-    "ROADMAP.md",
-    "CHECKLIST.md",
+    "INSTALLATION_GUIDE.md",
+    "API_REFERENCE.md",
+    "CLI_README.md",
+    "CONTRIBUTING.md",
     "LICENSE",
     "SECURITY.md",
-    "docs/README.md",
     "docs/ARCHITECTURE.md",
-    "docs/PROJECT_STRUCTURE.md",
-    "docs/API_REFERENCE.md",
-    "docs/PROTOCOL.md",
-    "docs/superpowers/specs/2026-12-26-majik-service-v2-design.md",
-    "docs/superpowers/plans/2026-12-26-majik-service-v2-phase-0-foundation.md",
-    "docs/superpowers/plans/2026-12-26-majik-service-phase-1-service-foundation.md",
-    "docs/superpowers/specs/2026-12-26-majik-service-phase-2-pricing-design.md",
-    "docs/superpowers/plans/2026-12-26-majik-service-phase-2-pricing.md",
-    "docs/superpowers/specs/2026-12-26-majik-service-phase-3-costing-design.md",
-    "docs/superpowers/plans/2026-12-26-majik-service-phase-3-costing.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-4-availability-capacity-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-4-availability-capacity.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-5-booking-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-5-booking.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-6-usage-quotas-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-6-usage-quotas.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-7-rental-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-7-rental.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-8-planning-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-8-planning.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-9-financial-modelling-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-9-financial-modelling.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-10-protocol-serialization-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-10-protocol-serialization.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-11-public-api-package-readiness-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-11-public-api-package-readiness.md",
-    "docs/superpowers/specs/2026-12-27-majik-service-phase-12-security-hardening-design.md",
-    "docs/superpowers/plans/2026-12-27-majik-service-phase-12-security-hardening.md",
     ...requiredBuildFiles
   ];
 
@@ -225,8 +197,16 @@ try {
   const forbiddenFiles = [...packedFiles].filter(
     (file) =>
       /^(src|tests|scripts|\.github)\//.test(file) ||
+      file.startsWith("docs/superpowers/") ||
       [
         "AGENTS.md",
+        "MASTERPLAN.md",
+        "ROADMAP.md",
+        "CHECKLIST.md",
+        "docs/API_REFERENCE.md",
+        "docs/PROTOCOL.md",
+        "docs/PROJECT_STRUCTURE.md",
+        "docs/README.md",
         "package-lock.json",
         "tsconfig.json",
         "tsconfig.build.json",

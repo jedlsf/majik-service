@@ -20,6 +20,7 @@ function nextPeriodStart(date: string, unit: ServiceUsagePeriodUnit): string {
   return date.slice(0, 4) + "-" + String(month + 1).padStart(2, "0") + "-01";
 }
 
+/** Resolve the calendar quota window containing an explicit instant in the policy's IANA time zone. */
 export function resolveServiceUsageWindow(periodValue: ServiceUsageQuotaPeriod, at: string): ServiceUsageWindow {
   const period = normalizeServiceUsagePeriod(periodValue);
   const atMilliseconds = parseServiceInstant(at, "usage window at");
@@ -54,6 +55,7 @@ export function resolveServiceUsageWindow(periodValue: ServiceUsageQuotaPeriod, 
   };
 }
 
+/** Validate and return a detached canonical usage aggregation window. */
 export function normalizeServiceUsageWindow(value: unknown): ServiceUsageWindow {
   const snapshot = cloneServiceData(value, "usage window");
   let plain = false;

@@ -126,6 +126,7 @@ function depositFromDTO(value: unknown): ServiceRentalDeposit | undefined {
 }
 
 /** Serialize a standalone rental agreement to its canonical V1 envelope. */
+/** Validate and serialize a standalone rental agreement to its versioned JSON envelope. */
 export function serializeServiceRentalAgreement(
   agreement: ServiceRentalAgreement
 ): ServiceRentalAgreementJSON {
@@ -139,6 +140,7 @@ export function serializeServiceRentalAgreement(
 }
 
 /** Parse a bounded V1 rental envelope; unknown fields and versions are rejected. */
+/** Parse and validate a standalone rental agreement from bounded JSON text or a plain data object. */
 export function parseServiceRentalAgreement(value: unknown): ServiceRentalAgreement {
   const parsed = typeof value === "string"
     ? parseStrictJson(value, MAJIK_SERVICE_RENTAL_LIMITS.protocolBytes, "rental agreement")

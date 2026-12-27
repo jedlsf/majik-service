@@ -1,4 +1,7 @@
 /** A resource class required by one booking unit, not a resource directory record. */
+/**
+ * Abstract resource class and number of units required by one booking.
+ */
 export interface ServiceResourceRequirement {
   /** Caller-defined stable resource-class key, such as "room" or "technician". */
   readonly key: string;
@@ -7,6 +10,9 @@ export interface ServiceResourceRequirement {
 }
 
 /** Optional service-wide and resource-class concurrency limits. */
+/**
+ * Limits for concurrent bookings, service units and abstract resource usage.
+ */
 export interface ServiceCapacityPlan {
   readonly minimumUnitsPerBooking?: number;
   readonly maximumUnitsPerBooking?: number;
@@ -16,6 +22,9 @@ export interface ServiceCapacityPlan {
 }
 
 /** Resource usage attached to one externally supplied occupancy record. */
+/**
+ * Resource-class quantity consumed by one existing occupancy record.
+ */
 export interface ServiceResourceUsage {
   readonly key: string;
   readonly units: number;
@@ -35,11 +44,17 @@ export interface ServiceCapacityOccupancy {
 }
 
 /** Available capacity for a resource class during the evaluated interval. */
+/**
+ * Available capacity snapshot for one abstract resource class.
+ */
 export interface ServiceResourceCapacity {
   readonly key: string;
   readonly capacity: number;
 }
 
+/**
+ * Stable code identifying a service capacity evaluation issue.
+ */
 export type ServiceCapacityIssueCode =
   | "minimum-units-per-booking"
   | "maximum-units-per-booking"
@@ -47,6 +62,9 @@ export type ServiceCapacityIssueCode =
   | "maximum-concurrent-units"
   | "resource-capacity-exceeded";
 
+/**
+ * One reason a proposed booking exceeds or cannot be checked against capacity.
+ */
 export interface ServiceCapacityIssue {
   readonly code: ServiceCapacityIssueCode;
   readonly message: string;
@@ -54,6 +72,9 @@ export interface ServiceCapacityIssue {
 }
 
 /** Per-resource demand and residual capacity for the requested interval. */
+/**
+ * Calculated demand, occupancy and remaining capacity for one resource class.
+ */
 export interface ServiceResourceCapacityResult {
   readonly key: string;
   readonly capacity: number;
@@ -63,6 +84,9 @@ export interface ServiceResourceCapacityResult {
 }
 
 /** Deterministic capacity evaluation for one candidate service interval. */
+/**
+ * Capacity decision, issues and remaining limits for a proposed service interval.
+ */
 export interface ServiceCapacityEvaluation {
   readonly available: boolean;
   readonly requestedUnits: number;
@@ -75,6 +99,9 @@ export interface ServiceCapacityEvaluation {
 }
 
 /** Explicit caller-supplied snapshot used by the pure capacity evaluator. */
+/**
+ * Proposed interval and caller-supplied occupancy/resource capacity snapshots.
+ */
 export interface ServiceCapacityEvaluationInput {
   readonly startAt: string;
   readonly endAt: string;

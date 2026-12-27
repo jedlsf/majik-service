@@ -26,6 +26,7 @@ function readRecord(value: unknown): Record<string, unknown> {
   return record;
 }
 
+/** Validate and create an immutable usage event from caller-supplied identity, meter, quantity and occurrence time. */
 export function createServiceUsageEvent(value: ServiceUsageEventInput): ServiceUsageEvent {
   const snapshot = cloneServiceData(value, "usage event");
   const record = readRecord(snapshot);

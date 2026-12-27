@@ -470,6 +470,7 @@ function normalizeAdjustments(
 }
 
 /** Validate and return a detached, canonical price plan with sorted tier collections. */
+/** Validate and return a detached canonical service pricing plan with normalized component and tier ordering. */
 export function normalizeServicePricing(value: unknown): ServicePricing {
   const snapshot = cloneServiceMoneyData(value, "pricing");
   const record = readRecord(

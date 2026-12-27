@@ -205,4 +205,5 @@ export function createMajikService<
 }
 
 /** Concise factory alias for MajikService. */
+/** Create a validated MajikService using the same defaults and inference as createMajikService. */
 export const createService = createMajikService;

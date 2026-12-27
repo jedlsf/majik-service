@@ -7,6 +7,9 @@ import type { ServiceId } from "../types/service-id.js";
 import type { ServiceMetadata, ServiceSettings } from "./service-domain.js";
 
 /** Canonical JSON representation of one MajikMoney value. */
+/**
+ * Canonical wire representation of a MajikMoney amount in minor currency units.
+ */
 export interface ServiceMoneyDTO {
   readonly __type: "MajikMoney";
   /** Canonical integer string in minor currency units. */
@@ -15,6 +18,9 @@ export interface ServiceMoneyDTO {
 }
 
 /** Recursively projects live MajikMoney instances to their canonical DTO shape. */
+/**
+ * JSON-compatible protocol value accepted by the service serialization boundary.
+ */
 export type ServiceProtocolValue<TValue> =
   TValue extends MajikMoney
     ? ServiceMoneyDTO

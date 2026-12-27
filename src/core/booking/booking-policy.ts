@@ -23,6 +23,7 @@ const POLICY_FIELDS = [
 ] as const;
 
 /** Default policy: cancellation and rescheduling are allowed, holds are opt-in. */
+/** Frozen default booking policy used when a service does not supply its own booking rules. */
 export const DEFAULT_SERVICE_BOOKING_POLICY: NormalizedServiceBookingPolicy =
   Object.freeze({
     allowHolds: false,
@@ -90,6 +91,7 @@ function integerValue(
 }
 
 /** Validate and detach a booking policy, resolving all documented defaults. */
+/** Validate a booking policy and return a detached normalized snapshot with defaults resolved. */
 export function normalizeServiceBookingPolicy(
   value: unknown = {}
 ): NormalizedServiceBookingPolicy {
@@ -142,6 +144,7 @@ export function normalizeServiceBookingPolicy(
 }
 
 /** Evaluate a cancellation or reschedule request against an explicit policy and time. */
+/** Evaluate a cancellation or rescheduling request against a captured booking policy and explicit timestamps. */
 export function evaluateServiceBookingPolicy(
   policyValue: ServiceBookingPolicy | NormalizedServiceBookingPolicy,
   inputValue: ServiceBookingPolicyEvaluationInput

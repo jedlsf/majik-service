@@ -1,7 +1,13 @@
 /** Stable protocol version for standalone ServiceRentalAgreement envelopes. */
+/**
+ * Current schema version for the standalone ServiceRentalAgreement JSON envelope.
+ */
 export const MAJIK_SERVICE_RENTAL_SCHEMA_VERSION = 1 as const;
 
 /** Rental agreement lifecycle values. Overdue is derived from an explicit asOf instant. */
+/**
+ * Frozen set of lifecycle states for standalone service rental agreements.
+ */
 export const ServiceRentalStatus = Object.freeze({
   RESERVED: "reserved",
   CHECKED_OUT: "checked-out",
@@ -10,6 +16,9 @@ export const ServiceRentalStatus = Object.freeze({
 } as const);
 
 /** Bounds applied to rental policies, agreements, asset references and wire payloads. */
+/**
+ * Bounds for standalone rental agreements, captured policy and charge histories.
+ */
 export const MAJIK_SERVICE_RENTAL_LIMITS = Object.freeze({
   assetReferences: 100,
   assetReferenceLength: 128,
@@ -27,5 +36,8 @@ export const MAJIK_SERVICE_RENTAL_LIMITS = Object.freeze({
   protocolBytes: 1_048_576
 } as const);
 
+/**
+ * Frozen set of lifecycle states for standalone service rental agreements.
+ */
 export type ServiceRentalStatus =
   (typeof ServiceRentalStatus)[keyof typeof ServiceRentalStatus];

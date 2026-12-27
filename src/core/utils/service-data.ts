@@ -5,12 +5,15 @@ import {
 } from "@thezelijah/majik-sku";
 import { MAJIK_SERVICE_DATA_SECURITY_LIMITS } from "../constants/service.js";
 
+/** Mutable per-operation counters used to enforce aggregate service-data graph and string limits. */
 export interface ServiceDataBudget { nodes: number; stringCharacters: number; }
 
+/** Create a fresh aggregate budget for one service-data clone or parse operation. */
 export function createServiceDataBudget(): ServiceDataBudget {
   return { nodes: 0, stringCharacters: 0 };
 }
 
+/** Add one visited value to the aggregate node budget and reject the operation when its limit is exceeded. */
 export function accountServiceDataNode(budget: ServiceDataBudget, value: unknown, fieldName: string): void {
   budget.nodes += 1;
   if (budget.nodes > MAJIK_SERVICE_DATA_SECURITY_LIMITS.totalNodes) {
@@ -24,6 +27,7 @@ export function accountServiceDataNode(budget: ServiceDataBudget, value: unknown
   }
 }
 
+/** Add an object key's characters to the aggregate string budget and reject an over-budget operation. */
 export function accountServiceDataKey(budget: ServiceDataBudget, key: string, fieldName: string): void {
   budget.stringCharacters += key.length;
   if (budget.stringCharacters > MAJIK_SERVICE_DATA_SECURITY_LIMITS.totalStringCharacters) {
