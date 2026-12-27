@@ -321,7 +321,7 @@ A booking may retain a ServicePriceQuote as its pricing snapshot. The snapshot u
 
 ### Service usage policy
 
-`ServiceMetadata.usagePolicy` and `createService({ usagePolicy })` accept an optional declarative `ServiceUsagePolicy`. A policy defines bounded meters and quotas. Meter IDs are stable branded caller-assigned identifiers, each with a name and unit. Quotas reference one configured meter and define one day/week/month/year calendar period in an IANA time zone, included units, optional soft/hard thresholds, optional rollover cap and optional overage pricing. Only one quota may be defined per meter in a policy.
+`ServiceMetadata.usagePolicy` and `createService({ usagePolicy })` accept an optional declarative `ServiceUsagePolicy`. A policy defines bounded meters and quotas. Meter IDs are stable branded caller-assigned identifiers, each with a name and unit. Quotas reference one configured meter and define one day/week/month/year calendar period in an IANA time zone, included units, optional soft/hard thresholds, optional rollover cap and optional overage pricing. Thresholds are independent of the included allowance; when both thresholds are set, the hard threshold cannot be lower than the soft threshold. Only one quota may be defined per meter in a policy.
 
 Use `assertServiceUsageMeterId(value)` / `isServiceUsageMeterId(value)` and `assertServiceUsageEventId(value)` / `isServiceUsageEventId(value)` for stable identity. `normalizeServiceUsagePolicy(value)` validates and detaches a complete policy. `MAJIK_SERVICE_USAGE_LIMITS` exposes the documented bounds.
 
@@ -339,12 +339,12 @@ Use `assertServiceUsageMeterId(value)` / `isServiceUsageMeterId(value)` and `ass
 
 `evaluateServiceUsageQuota(policy, quotaId, input)` checks that the supplied window matches the configured calendar reset boundaries, aggregates the supplied events, applies a caller-supplied previous carryover balance, and returns the effective allowance, used/remaining/overage units, optional billable overage and optional `MajikMoney` charge, soft/hard status, allowed decision and next-period rollover amount.
 
-Overage rounds billable units to the configured increment using `ceil`, `floor` or `nearest`, then multiplies the canonical MajikMoney unit price. Soft limits are advisory. Exceeding a hard limit returns `allowed: false`; this result is a calculation, not a transactional reservation or globally authoritative enforcement decision. A carryover balance must be supplied explicitly and is accepted only when rollover is configured and it is within the cap.
+Overage rounds billable units to the configured increment using `ceil`, `floor` or `nearest`, then multiplies the canonical MajikMoney unit price. Soft limits are advisory and may be below the included allowance. Hard limits are independent of the included allowance; when both thresholds are configured, the hard limit must be at least the soft limit. Exceeding a hard limit returns `allowed: false`; this result is a calculation, not a transactional reservation or globally authoritative enforcement decision. A carryover balance must be supplied explicitly and is accepted only when rollover is configured and it is within the cap.
 
 ### MajikService integration
 
 - `setUsagePolicy(policy)` normalizes and atomically replaces the complete usage policy.
-- `metadata.usagePolicy` exposes the current detached declarative policy.
+- `metadata.usagePolicy` exposes the current declarative policy.
 - Public standalone helpers are `normalizeServiceUsageMeter`, `normalizeServiceUsagePeriod`, `normalizeServiceUsagePolicy`, `createServiceUsageEvent`, `resolveServiceUsageWindow`, `normalizeServiceUsageWindow`, `aggregateServiceUsageEvents` and `evaluateServiceUsageQuota`.
 
 Usage event persistence, authorization, cross-request deduplication, carryover ledger writes, concurrent hard-limit enforcement and payment collection remain application-owned.

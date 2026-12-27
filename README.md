@@ -292,7 +292,7 @@ const decision = evaluateServiceUsageQuota(
   { window, events }
 );
 
-console.log(decision.usedUnits, decision.overageAmount?.format(), decision.allowed);
+console.log(decision.usedUnits, decision.overageAmount?.toMinorString(), decision.allowed);
 ```
 
 Events are validated immutable inputs supplied by the application. Aggregation uses a half-open window and rejects duplicate IDs by default; `ignore-identical` may be selected for identical retries within the supplied batch, while conflicting payloads always fail. Quota evaluation is deterministic over the caller's event and previous-carryover snapshots. It is not a persistent ledger, exactly-once ingest service, concurrent reservation or payment collection system.

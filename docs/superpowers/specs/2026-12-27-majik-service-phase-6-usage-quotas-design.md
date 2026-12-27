@@ -28,7 +28,7 @@ A quota references one configured meter and declares:
 - a calendar reset period: day, week, month, or year;
 - an IANA time zone that determines local calendar boundaries;
 - an included unit allowance;
-- optional soft and hard thresholds;
+- optional soft and hard thresholds independent of the included allowance (when both are configured, the hard threshold cannot be below the soft threshold);
 - optional bounded rollover policy;
 - optional overage pricing with a MajikMoney unit price, billable increment and rounding rule.
 
