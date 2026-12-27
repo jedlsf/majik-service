@@ -253,7 +253,7 @@ describe("MajikService Phase 6 usage metering and quotas", () => {
     expect(() => evaluateServiceUsageQuota(policy(), "monthly-api", {
       window: wrongWindow,
       events: []
-    })).toThrow(/does not match the configured quota period boundaries/i);
+    })).toThrow(/does not match its canonical calendar boundaries/i);
   });
 
   it("enforces policy configuration on MajikService factory and atomic setter", () => {
@@ -286,7 +286,7 @@ describe("MajikService Phase 6 usage metering and quotas", () => {
     expect(() => aggregateServiceUsageEvents(
       policy().meters[0]!,
       window,
-      Array.from({ length: 10_001 }, () => ({})) as ServiceUsageEvent[]
+      Array.from({ length: 10_001 }, () => ({})) as unknown as ServiceUsageEvent[]
     )).toThrow(/maximum event batch size/i);
   });
 });

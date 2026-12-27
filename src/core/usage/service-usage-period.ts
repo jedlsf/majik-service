@@ -36,7 +36,7 @@ export function resolveServiceUsageWindow(periodValue: ServiceUsageQuotaPeriod, 
     startDate = localDate.slice(0, 4) + "-01-01";
   }
   const endDate = nextPeriodStart(startDate, period.unit);
-  if (Number(endDate.slice(0, 4)) > 9999) {
+  if (Number(endDate.slice(0, endDate.indexOf("-"))) > 9999) {
     throw new RangeError("usage quota period exceeds the supported calendar year range.");
   }
   const startMilliseconds = serviceLocalDateTimeToInstant(startDate, "00:00", period.timeZone, "start");

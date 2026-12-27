@@ -113,6 +113,7 @@ majik-service/
 │   │   ├── majik-service-costing.types.ts
 │   │   ├── majik-service-availability.types.ts
 │   │   ├── majik-service-booking.types.ts
+│   │   ├── majik-service-usage.types.ts
 │   │   └── majik-service.types.ts
 │   └── unit/
 │       └── core/
