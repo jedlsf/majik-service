@@ -300,12 +300,12 @@ describe("MajikService V1 protocol", () => {
     }
 
     class HijackedMajikService extends MajikService {}
-    expect(() => new HijackedMajikService({
+    const subclassInit = {
       id: assertServiceId("service-protocol-subclass"),
-      name: "Subclass",
-      category: "Tests",
-      type: ServiceType.PROJECT
-    })).toThrow(/does not support subclassing/i);
+      name: "Subclass"
+    } as unknown as ConstructorParameters<typeof MajikService>[0];
+    expect(() => new HijackedMajikService(subclassInit))
+      .toThrow(/does not support subclassing/i);
   });
 
   it("keeps the service and MajikSKU base versions independent", () => {
