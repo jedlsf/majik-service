@@ -151,10 +151,13 @@ function depositFromDTO(value: unknown): ServiceRentalDeposit | undefined {
 export function serializeServiceRentalAgreement(
   agreement: ServiceRentalAgreement
 ): ServiceRentalAgreementJSON {
-  if (!(agreement instanceof ServiceRentalAgreement)) {
-    throw new TypeError("agreement must be a ServiceRentalAgreement instance.");
+  if (
+    !(agreement instanceof ServiceRentalAgreement) ||
+    Object.getPrototypeOf(agreement) !== ServiceRentalAgreement.prototype
+  ) {
+    throw new TypeError("agreement must be a direct ServiceRentalAgreement instance.");
   }
-  return agreement.toJSON();
+  return ServiceRentalAgreement.prototype.toJSON.call(agreement);
 }
 
 /** Parse a bounded V1 rental envelope; unknown fields and versions are rejected. */

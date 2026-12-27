@@ -506,6 +506,7 @@ export class ServiceRentalAgreement {
         });
       }
     }
+    Object.preventExtensions(this);
   }
 
   get status(): AgreementStatus { return this.#state.status; }
