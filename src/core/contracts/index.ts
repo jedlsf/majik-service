@@ -19,3 +19,4 @@ export type * from "./service-rental.js";
 export type * from "./service-planning.js";
 
 export type * from "./service-financial.js";
+export type { MajikServiceJSON, ServiceMoneyDTO, ServiceProtocolValue } from "./service-protocol.js";

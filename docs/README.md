@@ -1,11 +1,11 @@
 # MajikService Documentation
 
-This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–8 are merged; Phase 9 financial modelling implementation is on the consolidated draft PR branch, with full local verification pending.
+This documentation describes the approved MajikService 2.0 architecture and implementation progress. The v2 implementation is under active development; the current published package remains the existing 1.x release until the 2.0 implementation is complete and separately released. Phases 0–9 are merged; Phase 10 service protocol implementation is on the consolidated draft PR branch, with full local verification pending.
 
-- [Project Structure](./PROJECT_STRUCTURE.md) — complete repository tree and implemented Phase 1–9 domain modules.
-- [Architecture](./ARCHITECTURE.md) — domain boundaries, dependency ownership and implemented Phase 1–9 domains.
-- [API Reference](./API_REFERENCE.md) — implemented service, pricing, costing, availability, capacity, booking, usage/quota, rental, planning and Phase 9 financial projection APIs.
-- [Protocol](./PROTOCOL.md) — implemented standalone booking V1 and rental V1 protocols, plus planning and financial projection persistence boundaries.
+- [Project Structure](./PROJECT_STRUCTURE.md) — complete repository tree and implemented Phase 1–10 domain modules.
+- [Architecture](./ARCHITECTURE.md) — domain boundaries, dependency ownership and implemented Phase 1–10 domains.
+- [API Reference](./API_REFERENCE.md) — implemented service, pricing, costing, availability, capacity, booking, usage/quota, rental, planning, financial projection and Phase 10 protocol APIs.
+- [Protocol](./PROTOCOL.md) — implemented MajikService V1, standalone booking V1 and rental V1 protocols, plus planning and financial projection persistence boundaries.
 - [Superpowers design specification](./superpowers/specs/2026-12-26-majik-service-v2-design.md) — approved architecture and domain boundaries.
 - [Phase 0 implementation plan](./superpowers/plans/2026-12-26-majik-service-v2-phase-0-foundation.md) — package foundation and legacy retirement.
 - [Phase 1 implementation plan](./superpowers/plans/2026-12-26-majik-service-phase-1-service-foundation.md) — MajikSKU-backed service model, factory, validation and capabilities.
@@ -21,6 +21,8 @@ This documentation describes the approved MajikService 2.0 architecture and impl
 - [Phase 8 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-8-planning.md) — consolidated planning implementation, tests, package coverage and verification criteria.
 - [Phase 9 design specification](./superpowers/specs/2026-12-27-majik-service-phase-9-financial-modelling-design.md) — explicit period-level financial projections, revenue/cost semantics, scenario overlays and non-ledger boundaries.
 - [Phase 9 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-9-financial-modelling.md) — consolidated financial engine, public API, tests, package coverage and verification criteria.
+- [Phase 10 design specification](./superpowers/specs/2026-12-27-majik-service-phase-10-protocol-serialization-design.md) — service envelope, independent schema versioning, schema-directed Money DTOs and strict parser invariants.
+- [Phase 10 implementation plan](./superpowers/plans/2026-12-27-majik-service-phase-10-protocol-serialization.md) — consolidated protocol implementation, exports, tests, packed-package coverage and verification criteria.
 - [Masterplan](../MASTERPLAN.md) — mission, scope and acceptance criteria.
 - [Roadmap](../ROADMAP.md) — phased delivery outline and current status.
 - [Checklist](../CHECKLIST.md) — implementation and release checklist.

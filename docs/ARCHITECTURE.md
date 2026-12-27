@@ -262,8 +262,10 @@ Input inspection must use own data descriptors and bounded plain-data graph chec
 
 ## Protocol ownership
 
-MajikService currently reuses the MajikSKU base JSON shape. A service-owned schema version and explicit parser remain part of the later protocol phase. ServiceBooking already owns an independent V1 envelope and parser; ServiceRentalAgreement owns an independent V1 envelope and bounded parser implemented in Phase 7.
+Phase 10 implements the MajikService V1 envelope with two independent version owners: `schemaVersion` is MajikService-owned, while `baseSchemaVersion` is read from the MajikSKU public contract. The serializer emits the complete MajikSKU projection plus service metadata/settings and a `MajikService` JSON marker. Parsing accepts JSON text or a bounded plain data object, rejects unknown fields and version/marker mismatches, verifies duplicated root category/type/status values, reconstructs the schema-defined Money leaves and runs full service validation before returning.
 
-Booking Money values are projected to canonical MajikMoney JSON DTOs by the Phase 5 serializer and reconstructed through MajikMoney. Runtime capability instances and operational histories are never embedded in the service envelope.
+`MajikService.toJSON()` adds the service schema version to the inherited base projection; inherited `serialize()` therefore emits the same service envelope. The explicit `serializeMajikService` / `parseMajikService` functions provide the typed wire API. `MajikServiceJSON` projects live `MajikMoney` values to canonical `ServiceMoneyDTO` values; parsing uses `MajikMoney.fromMinor` and never floating-point conversion. Money restoration is schema-aware: it targets pricing, costing, usage-overage and rental-policy Money fields only, so an arbitrary JSON object with a MajikMoney type marker inside attributes or extension configuration remains ordinary data.
+
+The service envelope excludes runtime capabilities, callbacks, demand/supply planning snapshots, financial projections, calculated quotes/cost caches and unbounded operational histories. The parser applies a 2 MiB protocol bound and a 128-digit Money amount bound, while nested policy validation delegates to each existing domain normalizer. ServiceBooking V1 and ServiceRentalAgreement V1 remain independent standalone protocols with their own versions and DTO reconstruction.
 
 See [Protocol](./PROTOCOL.md).

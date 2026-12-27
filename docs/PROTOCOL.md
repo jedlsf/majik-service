@@ -1,6 +1,6 @@
 # MajikService 2.0 — Protocols
 
-> **Implementation status:** The standalone ServiceBooking V1 envelope is implemented in Phase 5 and the standalone ServiceRentalAgreement V1 envelope is implemented in Phase 7. Phase 6 usage events remain caller-supplied values without a separate SDK ledger/wire protocol. The MajikService envelope remains future work.
+> **Implementation status:** MajikService V1, standalone ServiceBooking V1 and standalone ServiceRentalAgreement V1 envelopes are implemented in Phases 10, 5 and 7 respectively. Usage events, demand/supply plans and financial projections remain caller-owned values without separate SDK ledger/wire protocols.
 
 ## Version ownership
 
@@ -13,11 +13,11 @@ They must be validated independently. A MajikService record is built on MajikSKU
 
 The version ownership is:
 
-- `MAJIK_SERVICE_SCHEMA_VERSION` — proposed for the later service-envelope phase.
+- `MAJIK_SERVICE_SCHEMA_VERSION` — implemented as V1 in Phase 10.
 - `MAJIK_SERVICE_BOOKING_SCHEMA_VERSION` — implemented as V1 in Phase 5.
 - `MAJIK_SERVICE_RENTAL_SCHEMA_VERSION` — implemented as V1 in Phase 7.
 
-The booking and rental parsers reject any schema version other than V1. Service-envelope versioning remains part of the later service protocol phase.
+The service, booking and rental parsers reject any schema version other than their current V1. MajikService additionally checks `baseSchemaVersion` against the independently maintained `MAJIK_SKU_BASE_SCHEMA_VERSION`.
 
 ## Service envelope
 
@@ -37,7 +37,12 @@ The service protocol extends the MajikSKU base projection and adds service-owned
   "status": "draft",
   "timestamp": "2026-12-26T00:00:00.000Z",
   "last_update": "2026-12-26T00:00:00.000Z",
-  "metadata": {},
+  "metadata": {
+    "category": "Facilities",
+    "type": "rental",
+    "description": { "text": "Studio Rental" },
+    "attributes": {}
+  },
   "settings": {
     "status": "draft",
     "visibility": "private"
@@ -45,7 +50,11 @@ The service protocol extends the MajikSKU base projection and adds service-owned
 }
 ```
 
-The empty metadata object is illustrative only; it is not a valid complete service payload. The root category, type and status values must match their corresponding metadata/settings values.
+The root category, type and status values must match their corresponding metadata/settings values.
+
+`serializeMajikService(service)` returns a detached `MajikServiceJSON` envelope. `parseMajikService(value)` accepts bounded JSON text or a plain data object, checks both versions, rebuilds schema-defined Money DTOs with `MajikMoney.fromMinor`, constructs the service and runs full validation before returning it. The inherited `service.serialize()` method also emits the same MajikService envelope as JSON text. The public `MajikServiceJSON` type projects live `MajikMoney` values to `ServiceMoneyDTO` at the wire boundary.
+
+The service parser rejects unknown root, metadata, settings and description fields; unknown fields within each policy are rejected by that domain's normalizer. It also rejects malformed type/object markers, root/metadata mismatches, accessors, symbol keys, cycles, sparse arrays, non-plain objects and unsupported values. The entire payload is bounded by `MAJIK_SERVICE_PROTOCOL_LIMITS.protocolBytes` (2 MiB), and canonical Money amount strings are bounded to 128 digits. The independent `MAJIK_SKU_BASE_SCHEMA_VERSION` is not inferred from or substituted for the service schema version.
 
 ## Standalone booking envelope
 
@@ -151,7 +160,7 @@ The period uses offset-aware instants; the time-zone value records locality cont
 
 ## Usage configuration and event boundaries
 
-Phase 6 adds `ServiceUsagePolicy` to service-owned declarative metadata. It can describe meter IDs/units, IANA quota periods, allowances, thresholds, rollover caps and MajikMoney overage rates. The policy remains part of service metadata until the MajikService envelope and parser are implemented in the later service-protocol phase; Phase 6 does not claim a separate service-usage schema version.
+Phase 6 adds `ServiceUsagePolicy` to service-owned declarative metadata. It can describe meter IDs/units, IANA quota periods, allowances, thresholds, rollover caps and MajikMoney overage rates. The policy is carried in the Phase 10 MajikService V1 envelope; Phase 6 does not claim a separate service-usage schema version.
 
 A `ServiceUsageEvent` is a bounded caller-supplied input record with a stable caller-assigned ID, meter ID, integer quantity and offset-aware occurredAt instant. Applications persist and transport these records. The SDK creates a validated immutable event value and consumes supplied event batches in deterministic aggregation/quota functions, but does not serialize an event log, persist ingestion checkpoints or guarantee exactly-once processing. Cross-request idempotency and authoritative quota state remain application responsibilities.
 
@@ -184,7 +193,7 @@ Currency must remain consistent within each quote, cost calculation, deposit and
 
 ## Serialized and runtime-only data
 
-The implemented standalone protocols are booking V1 and rental agreement V1. Service configuration and its nested policies still await the Phase 10 MajikService envelope; Phase 8 demand forecasts and supply plans are also not yet part of a versioned wire envelope.
+The implemented protocols are MajikService V1, standalone booking V1 and standalone rental agreement V1. Phase 8 demand forecasts and supply plans are not part of a versioned wire envelope.
 
 The protocol must not serialize:
 - live runtime capability or extension instances;

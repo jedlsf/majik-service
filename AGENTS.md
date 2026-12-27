@@ -22,7 +22,7 @@ Repository guidance for developers and coding agents working on MajikService.
 
 - `src/index.ts` is the package-root facade.
 - `src/majik-service.ts` is the focused public facade.
-- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Phase 6 implements stable usage meters, bounded caller-supplied events, calendar quota windows, allowances, limits, rollover and overage evaluation. Phase 7 implements service-owned rental policies, standalone agreement lifecycle, deposits, late fees, additional charges and V1 rental serialization. Phase 8 implements standalone demand forecasts, separate supply/capacity plans and deterministic period evaluation. Phase 9 implements on-demand service-level financial projections and scenarios. The service-level protocol remains future work.
+- `src/core/` contains internal domain modules. Phase 1 implements the service foundation, Phase 2 implements pricing, Phase 3 implements costing, and Phase 4 implements availability and capacity. Phase 5 implements standalone booking policy, lifecycle and V1 booking serialization. Phase 6 implements stable usage meters, bounded caller-supplied events, calendar quota windows, allowances, limits, rollover and overage evaluation. Phase 7 implements service-owned rental policies, standalone agreement lifecycle, deposits, late fees, additional charges and V1 rental serialization. Phase 8 implements standalone demand forecasts, separate supply/capacity plans and deterministic period evaluation. Phase 9 implements on-demand service-level financial projections and scenarios. Phase 10 implements the independent versioned service envelope, canonical Money DTOs and bounded service parser.
 - `tests/unit/` contains runtime tests; `tests/types/` contains compile-time public API tests.
 - Extend MajikSKU directly for service catalogue identity, metadata, lifecycle, validation, common safe update and base serialization.
 - Do not duplicate MajikSKU functionality or import unsupported internal dependency paths.
@@ -44,6 +44,15 @@ Repository guidance for developers and coding agents working on MajikService.
 - Compose service validation with `MajikSKUValidationResult.combine(super.validateSelf(), ...)`.
 - Keep runtime capabilities in `MajikSKUCapabilityRegistry`, outside metadata and JSON.
 - Preserve MajikSKU rollback/timestamp behavior for rejected updates.
+
+## Phase 10 protocol and serialization
+
+- Keep `schemaVersion` owned by MajikService and `baseSchemaVersion` owned by MajikSKU; validate both independently.
+- Keep ServiceBooking V1 and ServiceRentalAgreement V1 independent from the service and MajikSKU versions.
+- Serialize only schema-defined service configuration; omit runtime capabilities, callbacks, operational histories, plans and derived finance results.
+- Project all schema-defined Money leaves to canonical integer-minor-unit DTOs and reconstruct them through MajikMoney; never recursively reinterpret arbitrary attribute or extension-configuration JSON.
+- Bound the full payload and Money amount strings; reject unknown fields, accessors, unsupported values, malformed markers and unsupported versions before returning a service.
+- Preserve caller-assigned service identity and canonical MajikSKU root projections.
 
 ## Phase 8 planning
 

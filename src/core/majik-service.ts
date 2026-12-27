@@ -20,6 +20,7 @@ import type {
   MajikSKUCapability
 } from "@thezelijah/majik-sku/capabilities";
 import type { ServiceType } from "./constants/service.js";
+import { MAJIK_SERVICE_SCHEMA_VERSION } from "./constants/service-protocol.js";
 import {
   MAJIK_SERVICE_LIMITS
 } from "./constants/service.js";
@@ -837,14 +838,26 @@ export class MajikService<
     }
   }
 
-  /** Validate the complete service before returning the inherited base SKU JSON projection. */
+  /** Return the complete MajikService V1 envelope with canonical Money DTOs. */
   override toJSON(): MajikSKUBaseJSON<
     ServiceMetadata<TType, TAttributes>,
     ServiceSettings,
     TId
-  > {
+  > & {
+    readonly schemaVersion: typeof MAJIK_SERVICE_SCHEMA_VERSION;
+  } {
     this.assertValid();
-    return super.toJSON();
+    const base = super.toJSON();
+    return Object.freeze({
+      schemaVersion: MAJIK_SERVICE_SCHEMA_VERSION,
+      ...base
+    }) as MajikSKUBaseJSON<
+      ServiceMetadata<TType, TAttributes>,
+      ServiceSettings,
+      TId
+    > & {
+      readonly schemaVersion: typeof MAJIK_SERVICE_SCHEMA_VERSION;
+    };
   }
 }
 
